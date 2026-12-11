@@ -1,0 +1,40 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { renderRoute } from '@/test/renderRoute';
+
+describe('routes', () => {
+  it('shows the home page at /', () => {
+    renderRoute('/');
+
+    expect(screen.getByRole('heading', { name: '首頁' })).toBeInTheDocument();
+  });
+
+  it('shows the penpal page with the id from the URL', () => {
+    renderRoute('/penpals/abc');
+
+    expect(screen.getByRole('heading', { name: '筆友頁' })).toBeInTheDocument();
+    expect(screen.getByText(/abc/)).toBeInTheDocument();
+  });
+
+  it('shows the not found page for unknown paths', () => {
+    renderRoute('/no-such-page');
+
+    expect(
+      screen.getByRole('heading', { name: '找不到這個頁面' }),
+    ).toBeInTheDocument();
+  });
+
+  it('switches pages with the bottom navigation', async () => {
+    const user = userEvent.setup();
+    const router = renderRoute('/');
+
+    await user.click(screen.getByRole('link', { name: '設定' }));
+    expect(screen.getByRole('heading', { name: '設定' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/settings');
+
+    await user.click(screen.getByRole('link', { name: '首頁' }));
+    expect(screen.getByRole('heading', { name: '首頁' })).toBeInTheDocument();
+  });
+});

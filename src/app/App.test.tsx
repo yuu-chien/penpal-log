@@ -1,14 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import App from '@/App';
+import App from '@/app/App';
 
 describe('App', () => {
-  it('renders the app title', () => {
+  it('opens on the home page', () => {
     render(<App />);
 
-    expect(
-      screen.getByRole('heading', { name: 'penpal-log' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '首頁' })).toBeInTheDocument();
   });
 });
