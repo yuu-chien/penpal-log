@@ -1,0 +1,29 @@
+{
+  "common": {
+    "backHome": "Back to home"
+  },
+  "nav": {
+    "home": "Home",
+    "settings": "Settings"
+  },
+  "home": {
+    "title": "Home",
+    "placeholder": "Letters to reply to and letters you're waiting on will be listed here.",
+    "demoPenpal": "Sample pen pal page"
+  },
+  "penpal": {
+    "title": "Pen pal",
+    "placeholder": "The letter timeline and stats will go here. Pen pal id: {{id}}"
+  },
+  "settings": {
+    "title": "Settings",
+    "placeholder": "Language, sign-in status and export will go here."
+  },
+  "notFound": {
+    "title": "Page not found"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "message": "Reload the page, or go back home and try again."
+  }
+}
