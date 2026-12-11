@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   isRouteErrorResponse,
   Link as RouterLink,
@@ -9,6 +10,7 @@ import { Button, Stack, Typography } from '@mui/material';
 // Shown when a page throws while rendering, instead of a blank screen
 export function RouteErrorPage() {
   const error = useRouteError();
+  const { t } = useTranslation();
 
   const detail = isRouteErrorResponse(error)
     ? `${error.status} ${error.statusText}`
@@ -18,10 +20,8 @@ export function RouteErrorPage() {
 
   return (
     <Stack spacing={2} sx={{ alignItems: 'flex-start', p: 2 }}>
-      <Typography variant="h1">發生錯誤</Typography>
-      <Typography color="text.secondary">
-        請重新整理頁面，或回到首頁再試一次。
-      </Typography>
+      <Typography variant="h1">{t('error.title')}</Typography>
+      <Typography color="text.secondary">{t('error.message')}</Typography>
       {import.meta.env.DEV && detail && (
         <Typography
           component="pre"
@@ -33,7 +33,7 @@ export function RouteErrorPage() {
       )}
       {/* Navigating away resets the error boundary */}
       <Button component={RouterLink} to="/" variant="outlined">
-        回首頁
+        {t('common.backHome')}
       </Button>
     </Stack>
   );

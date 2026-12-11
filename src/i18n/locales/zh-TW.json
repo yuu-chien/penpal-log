@@ -1,0 +1,30 @@
+{
+  "common": {
+    "backHome": "回首頁"
+  },
+  "nav": {
+    "home": "首頁",
+    "settings": "設定"
+  },
+  "home": {
+    "title": "首頁",
+    "placeholder": "之後會放「待回」與「等待中」清單。",
+    "demoPenpal": "範例筆友頁"
+  },
+  "penpal": {
+    "title": "筆友頁",
+    "placeholder": "之後會放往來時間軸與統計。筆友 id：{{id}}"
+  },
+  "settings": {
+    "title": "設定",
+    "language": "語言",
+    "placeholder": "之後會放登入狀態與匯出。"
+  },
+  "notFound": {
+    "title": "找不到這個頁面"
+  },
+  "error": {
+    "title": "發生錯誤",
+    "message": "請重新整理頁面，或回到首頁再試一次。"
+  }
+}

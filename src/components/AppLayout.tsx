@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useLocation } from 'react-router';
 
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
@@ -20,6 +21,7 @@ function getActiveTab(pathname: string): 'home' | 'settings' {
 
 export function AppLayout() {
   const { pathname } = useLocation();
+  const { t } = useTranslation();
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
@@ -62,14 +64,14 @@ export function AppLayout() {
       >
         <BottomNavigation showLabels value={getActiveTab(pathname)}>
           <BottomNavigationAction
-            label="首頁"
+            label={t('nav.home')}
             value="home"
             icon={<HomeOutlined />}
             component={Link}
             to="/"
           />
           <BottomNavigationAction
-            label="設定"
+            label={t('nav.settings')}
             value="settings"
             icon={<SettingsOutlined />}
             component={Link}
