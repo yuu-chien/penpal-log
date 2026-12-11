@@ -17,7 +17,8 @@
   },
   "settings": {
     "title": "Settings",
-    "placeholder": "Language, sign-in status and export will go here."
+    "language": "Language",
+    "placeholder": "Sign-in status and export will go here."
   },
   "notFound": {
     "title": "Page not found"

@@ -17,7 +17,8 @@
   },
   "settings": {
     "title": "設定",
-    "placeholder": "之後會放語言切換、登入狀態與匯出。"
+    "language": "語言",
+    "placeholder": "之後會放登入狀態與匯出。"
   },
   "notFound": {
     "title": "找不到這個頁面"

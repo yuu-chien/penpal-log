@@ -9,7 +9,21 @@ import zhTW from './locales/zh-TW.json';
 export const supportedLanguages = ['zh-TW', 'en'] as const;
 export type Language = (typeof supportedLanguages)[number];
 
+// Each language's name in that language, so users can find their own
+// language whatever the current one is. Not translated on purpose.
+export const languageNames: Record<Language, string> = {
+  'zh-TW': '繁體中文',
+  en: 'English',
+};
+
 export const LANGUAGE_STORAGE_KEY = 'penpal-log.language';
+
+// Switch language and remember the user's choice on this device.
+// TODO: save to the spreadsheet's settings sheet so it syncs across devices
+export async function setLanguage(lng: Language) {
+  await i18n.changeLanguage(lng);
+  localStorage.setItem(LANGUAGE_STORAGE_KEY, lng);
+}
 
 // Any Chinese browser language (zh-TW, zh-Hant, zh-HK, zh-CN...) gets zh-TW;
 // everything else gets English.
