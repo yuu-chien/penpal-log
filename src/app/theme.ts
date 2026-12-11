@@ -8,25 +8,16 @@ const ink = '#2F2A24';
 const inkMuted = '#6B6258';
 const line = 'rgba(47, 42, 36, 0.14)';
 
-// System fonts only (no web font downloads). CJK fonts are listed so each
-// platform picks its own built-in Traditional Chinese font.
-const sansFont = [
-  '-apple-system',
+// One font stack for headings and body text. System fonts only: nothing is
+// downloaded, so Noto Sans TC is used only where it is already installed.
+const fontFamily = [
+  '"Noto Sans TC"', // if installed
+  '-apple-system', // Apple devices, Latin: San Francisco
   'BlinkMacSystemFont',
-  '"Segoe UI"',
-  '"PingFang TC"',
-  '"Noto Sans TC"',
-  '"Microsoft JhengHei"',
-  'sans-serif',
-].join(',');
-
-// Headings: Noto Sans TC if installed (not downloaded), then PingFang on
-// Apple devices, then PMingLiU on Windows.
-const headingFont = [
-  '"Noto Sans TC"',
-  '"PingFang TC"',
-  '"PMingLiU"',
-  'serif',
+  '"PingFang TC"', // Apple devices, Chinese
+  '"Segoe UI"', // Windows, Latin
+  '"Microsoft JhengHei"', // Windows, Chinese
+  'sans-serif', // Android falls back to Noto Sans CJK here
 ].join(',');
 
 export const theme = createTheme({
@@ -42,10 +33,10 @@ export const theme = createTheme({
     borderRadius: 6,
   },
   typography: {
-    fontFamily: sansFont,
-    h1: { fontFamily: headingFont, fontSize: '1.75rem', fontWeight: 600 },
-    h2: { fontFamily: headingFont, fontSize: '1.375rem', fontWeight: 600 },
-    h3: { fontFamily: headingFont, fontSize: '1.125rem', fontWeight: 600 },
+    fontFamily,
+    h1: { fontSize: '1.75rem', fontWeight: 600 },
+    h2: { fontSize: '1.375rem', fontWeight: 600 },
+    h3: { fontSize: '1.125rem', fontWeight: 600 },
     button: { textTransform: 'none' },
   },
   components: {
