@@ -20,12 +20,12 @@ const sansFont = [
   'sans-serif',
 ].join(',');
 
-const serifFont = [
-  '"Noto Serif TC"',
-  '"Songti TC"',
-  '"Hiragino Mincho ProN"',
+// Headings: Noto Sans TC if installed (not downloaded), then PingFang on
+// Apple devices, then PMingLiU on Windows.
+const headingFont = [
+  '"Noto Sans TC"',
+  '"PingFang TC"',
   '"PMingLiU"',
-  'Georgia',
   'serif',
 ].join(',');
 
@@ -43,9 +43,9 @@ export const theme = createTheme({
   },
   typography: {
     fontFamily: sansFont,
-    h1: { fontFamily: serifFont, fontSize: '1.75rem', fontWeight: 600 },
-    h2: { fontFamily: serifFont, fontSize: '1.375rem', fontWeight: 600 },
-    h3: { fontFamily: serifFont, fontSize: '1.125rem', fontWeight: 600 },
+    h1: { fontFamily: headingFont, fontSize: '1.75rem', fontWeight: 600 },
+    h2: { fontFamily: headingFont, fontSize: '1.375rem', fontWeight: 600 },
+    h3: { fontFamily: headingFont, fontSize: '1.125rem', fontWeight: 600 },
     button: { textTransform: 'none' },
   },
   components: {
