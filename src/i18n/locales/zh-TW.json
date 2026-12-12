@@ -1,8 +1,10 @@
 {
   "common": {
-    "backHome": "回首頁"
+    "backHome": "回首頁",
+    "close": "關閉"
   },
   "nav": {
+    "add": "記錄",
     "home": "首頁",
     "letters": "信件",
     "penpals": "筆友",
@@ -12,6 +14,10 @@
     "title": "首頁",
     "placeholder": "之後會放「待回」與「等待中」清單。",
     "demoPenpal": "範例筆友頁"
+  },
+  "recordLetter": {
+    "title": "記錄信件",
+    "placeholder": "之後會放記錄信件的表單。"
   },
   "letters": {
     "title": "信件",

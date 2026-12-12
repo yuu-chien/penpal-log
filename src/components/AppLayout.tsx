@@ -1,22 +1,27 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 
-import { AppBar, Box, Toolbar, Typography, useMediaQuery } from '@mui/material';
-import type { Theme } from '@mui/material/styles';
+import { AppBar, Box, Toolbar, Typography } from '@mui/material';
 
+import { useIsTabletUp } from '@/hooks/useIsTabletUp';
+
+import { AppDialog } from './AppDialog';
 import { BottomNav } from './BottomNav';
 import { SideNav } from './SideNav';
 
 export function AppLayout() {
-  const isTabletUp = useMediaQuery(
-    (theme: Theme) => theme.breakpoints.up('sm'),
-    { noSsr: true },
-  );
+  const isTabletUp = useIsTabletUp();
+  const { t } = useTranslation();
+  // Lives here because both navigations open the same dialog
+  const [isRecordOpen, setIsRecordOpen] = useState(false);
+  const openRecord = () => setIsRecordOpen(true);
 
   return (
     // Side nav on the left, everything else in a column on the right.
     // On phones there is no side nav, so the column takes the full width.
     <Box sx={{ display: 'flex', minHeight: '100dvh' }}>
-      {isTabletUp && <SideNav />}
+      {isTabletUp && <SideNav onAdd={openRecord} />}
 
       <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
         <AppBar position="sticky">
@@ -47,7 +52,18 @@ export function AppLayout() {
         </Box>
       </Box>
 
-      {!isTabletUp && <BottomNav />}
+      {!isTabletUp && <BottomNav onAdd={openRecord} />}
+
+      {/* TODO: replace the placeholder with the record-letter form */}
+      <AppDialog
+        open={isRecordOpen}
+        onClose={() => setIsRecordOpen(false)}
+        title={t('recordLetter.title')}
+      >
+        <Typography color="text.secondary">
+          {t('recordLetter.placeholder')}
+        </Typography>
+      </AppDialog>
     </Box>
   );
 }

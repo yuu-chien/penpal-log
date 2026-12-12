@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -61,5 +61,39 @@ describe('AppLayout', () => {
 
     expect(screen.getByRole('heading', { name: '信件' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/letters');
+  });
+
+  it('opens the record dialog full screen from the bottom navigation', async () => {
+    setScreenWidth(375);
+    const user = userEvent.setup();
+    renderRoute('/');
+
+    const { nav } = getNavigation();
+    await user.click(within(nav).getByRole('button', { name: '記錄信件' }));
+
+    const dialog = screen.getByRole('dialog', { name: '記錄信件' });
+    expect(dialog).toHaveClass('MuiDialog-paperFullScreen');
+
+    await user.click(within(dialog).getByRole('button', { name: '關閉' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  it('opens the record dialog centered from the side navigation', async () => {
+    setScreenWidth(1000);
+    const user = userEvent.setup();
+    renderRoute('/');
+
+    await user.click(screen.getByRole('button', { name: '記錄信件' }));
+
+    const dialog = screen.getByRole('dialog', { name: '記錄信件' });
+    expect(dialog).not.toHaveClass('MuiDialog-paperFullScreen');
+
+    // Esc closes it too
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 });

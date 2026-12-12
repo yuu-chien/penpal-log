@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 
+import AddRounded from '@mui/icons-material/AddRounded';
 import {
+  Button,
   Drawer,
   List,
   ListItemButton,
@@ -13,8 +15,12 @@ import { getActiveNavKey, navItems } from './navItems';
 
 const DRAWER_WIDTH = 160;
 
-// Tablets and up: navigation on the left
-export function SideNav() {
+interface SideNavProps {
+  onAdd: () => void;
+}
+
+// Tablets and up: navigation on the left, with the add button on top
+export function SideNav({ onAdd }: SideNavProps) {
   const { pathname } = useLocation();
   const { t } = useTranslation();
   const activeKey = getActiveNavKey(pathname);
@@ -28,6 +34,15 @@ export function SideNav() {
         '& .MuiDrawer-paper': { width: DRAWER_WIDTH, boxSizing: 'border-box' },
       }}
     >
+      <Button
+        variant="contained"
+        startIcon={<AddRounded />}
+        onClick={onAdd}
+        aria-label={t('recordLetter.title')}
+        sx={{ m: 2 }}
+      >
+        {t('nav.add')}
+      </Button>
       <List component="nav">
         {navItems.map(({ key, path, labelKey, icon: Icon }) => (
           <ListItemButton
