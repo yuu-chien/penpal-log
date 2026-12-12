@@ -9,7 +9,8 @@ import { theme } from './theme';
 function App() {
   return (
     <ThemeProvider theme={theme}>
-      <CssBaseline />
+      {/* enableColorScheme: native controls (date input, scrollbars) follow light/dark */}
+      <CssBaseline enableColorScheme />
       <RouterProvider router={router} />
     </ThemeProvider>
   );
