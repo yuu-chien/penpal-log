@@ -1,7 +1,8 @@
 {
   "common": {
     "backHome": "回首頁",
-    "close": "關閉"
+    "close": "關閉",
+    "save": "儲存"
   },
   "nav": {
     "add": "記錄",

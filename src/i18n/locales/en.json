@@ -1,7 +1,8 @@
 {
   "common": {
     "backHome": "Back to home",
-    "close": "Close"
+    "close": "Close",
+    "save": "Save"
   },
   "nav": {
     "add": "Record",
