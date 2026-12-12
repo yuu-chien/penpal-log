@@ -40,7 +40,7 @@ describe('routes', () => {
 
   it('switches pages with the bottom navigation', async () => {
     const user = userEvent.setup();
-    const router = renderRoute('/');
+    const { router } = renderRoute('/');
 
     await user.click(screen.getByRole('link', { name: '設定' }));
     expect(screen.getByRole('heading', { name: '設定' })).toBeInTheDocument();

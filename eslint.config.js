@@ -33,8 +33,8 @@ export default defineConfig([
             ['^\\u0000'],
             // React
             ['^react', '^react-dom'],
-            // MUI
-            ['^@mui'],
+            // MUI and Redux (react-redux matches longer here than '^react' above)
+            ['^@mui', '^@reduxjs', '^react-redux'],
             // Other packages
             ['^@?\\w'],
             // Project alias
