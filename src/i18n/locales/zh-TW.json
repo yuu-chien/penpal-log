@@ -11,6 +11,22 @@
     "penpals": "筆友",
     "settings": "設定"
   },
+  "signIn": {
+    "title": "記錄和筆友往來的信件",
+    "description": "資料存在你自己的 Google 雲端硬碟，App 只能存取它自己建立的那份試算表。",
+    "button": "用 Google 登入",
+    "signingIn": "登入中…",
+    "errors": {
+      "scriptLoadFailed": "無法連線到 Google，請確認網路後再試一次。",
+      "missingClientId": "App 還沒設定 Google 用戶端 ID（VITE_GOOGLE_CLIENT_ID）。",
+      "popupBlocked": "瀏覽器擋下了登入視窗，請允許這個網站彈出視窗後再試一次。",
+      "popupClosed": "登入視窗已關閉，請再試一次。",
+      "accessDenied": "你沒有允許存取，所以無法登入。",
+      "scopeNotGranted": "請勾選允許存取 Google 雲端硬碟，App 才能讀寫你的試算表。",
+      "notSignedIn": "登入已過期，請重新登入。",
+      "unknown": "登入時發生錯誤，請再試一次。"
+    }
+  },
   "home": {
     "title": "首頁",
     "placeholder": "之後會放「待回」與「等待中」清單。",

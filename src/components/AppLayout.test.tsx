@@ -54,7 +54,7 @@ describe('AppLayout', () => {
   it('switches pages with the side navigation', async () => {
     setScreenWidth(1000);
     const user = userEvent.setup();
-    const router = renderRoute('/');
+    const { router } = renderRoute('/');
 
     const { nav } = getNavigation();
     await user.click(within(nav).getByRole('link', { name: '信件' }));

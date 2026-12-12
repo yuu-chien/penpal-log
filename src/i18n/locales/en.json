@@ -11,6 +11,22 @@
     "penpals": "Pen pals",
     "settings": "Settings"
   },
+  "signIn": {
+    "title": "Keep track of letters with your pen pals",
+    "description": "Your data is kept in your own Google Drive. The app can only open the one spreadsheet it creates.",
+    "button": "Sign in with Google",
+    "signingIn": "Signing in…",
+    "errors": {
+      "scriptLoadFailed": "Couldn't reach Google. Check your connection and try again.",
+      "missingClientId": "The app's Google client ID isn't set (VITE_GOOGLE_CLIENT_ID).",
+      "popupBlocked": "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
+      "popupClosed": "The sign-in window was closed. Please try again.",
+      "accessDenied": "You didn't allow access, so you can't sign in.",
+      "scopeNotGranted": "Tick the Google Drive permission so the app can read and write your spreadsheet.",
+      "notSignedIn": "Your sign-in has expired. Please sign in again.",
+      "unknown": "Something went wrong while signing in. Please try again."
+    }
+  },
   "home": {
     "title": "Home",
     "placeholder": "Letters to reply to and letters you're waiting on will be listed here.",
