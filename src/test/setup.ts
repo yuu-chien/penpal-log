@@ -2,18 +2,25 @@
 import '@testing-library/jest-dom/vitest';
 
 import { cleanup } from '@testing-library/react';
-import { afterEach, beforeEach } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 
 import i18n from '@/i18n';
 
-// jsdom reports the browser language as English; tests use zh-TW unless they
-// switch language themselves
+import { setScreenWidth } from './setScreenWidth';
+
 beforeEach(async () => {
   localStorage.clear();
+  // jsdom reports the browser language as English; tests use zh-TW unless
+  // they switch language themselves
   await i18n.changeLanguage('zh-TW');
+  // The app is mobile first, so tests use a phone-sized screen unless they
+  // set another width themselves
+  setScreenWidth(375);
 });
 
-// Unmount rendered components after each test so tests don't affect each other
 afterEach(() => {
+  // Unmount rendered components so tests don't affect each other
   cleanup();
+  // Undo setScreenWidth
+  vi.unstubAllGlobals();
 });
