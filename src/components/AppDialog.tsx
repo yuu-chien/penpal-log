@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  type PaperProps,
   Typography,
 } from '@mui/material';
 
@@ -55,9 +56,21 @@ export function AppDialog({
       open={open}
       onClose={handleDialogClose}
       // The whole dialog is the <form>, so the save button below and the
-      // fields passed in as children belong to the same form
+      // fields passed in as children belong to the same form. noValidate:
+      // the form's own rules (Zod) validate, not the browser's popups, so
+      // fields can still be marked `required` to show the asterisk.
       slotProps={
-        onSubmit ? { paper: { component: 'form', onSubmit } } : undefined
+        onSubmit
+          ? {
+              // Typed as a form's props: the slot type doesn't know the
+              // paper became a <form>, so it would reject noValidate
+              paper: {
+                component: 'form',
+                onSubmit,
+                noValidate: true,
+              } as PaperProps<'form'>,
+            }
+          : undefined
       }
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center' }}>

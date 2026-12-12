@@ -1,0 +1,100 @@
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import { Stack, TextField } from '@mui/material';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import { AppDialog } from '@/components/AppDialog';
+
+import { penpalFormSchema, type PenpalFormValues } from './penpalFormSchema';
+
+const emptyValues: PenpalFormValues = {
+  name: '',
+  social: '',
+  postalCode: '',
+  address: '',
+  note: '',
+};
+
+interface PenpalFormDialogProps {
+  open: boolean;
+  onClose: () => void;
+  // Called with the trimmed, valid values; the form then clears itself
+  onSave: (values: PenpalFormValues) => void;
+}
+
+// Dialog for adding a pen pal. Validation follows penpalFormSchema.
+export function PenpalFormDialog({
+  open,
+  onClose,
+  onSave,
+}: PenpalFormDialogProps) {
+  const { t } = useTranslation();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<PenpalFormValues>({
+    resolver: zodResolver(penpalFormSchema),
+    defaultValues: emptyValues,
+  });
+
+  // Connect a field to a MUI TextField: RHF needs the real <input>, which
+  // TextField exposes as inputRef (its ref is the outer <div>). Without it,
+  // reset() wouldn't clear what's shown on screen.
+  const field = (name: keyof PenpalFormValues) => {
+    const { ref, ...rest } = register(name);
+    return { ...rest, inputRef: ref };
+  };
+
+  // Closing throws away what was typed, so the next open starts empty
+  const handleClose = () => {
+    reset();
+    onClose();
+  };
+
+  return (
+    <AppDialog
+      open={open}
+      onClose={handleClose}
+      title={t('penpalForm.addTitle')}
+      onSubmit={handleSubmit((values) => {
+        onSave(values);
+        reset();
+      })}
+    >
+      {/* pt: room for the first field's label, which sits on its border */}
+      <Stack spacing={2} sx={{ pt: 1 }}>
+        <TextField
+          label={t('penpalForm.name')}
+          required
+          {...field('name')}
+          error={!!errors.name}
+          helperText={errors.name && t('penpalForm.nameRequired')}
+        />
+        <TextField label={t('penpalForm.social')} {...field('social')} />
+        <TextField
+          label={t('penpalForm.postalCode')}
+          {...field('postalCode')}
+        />
+        <TextField
+          label={t('penpalForm.address')}
+          required
+          multiline
+          minRows={2}
+          {...field('address')}
+          error={!!errors.address}
+          helperText={errors.address && t('penpalForm.addressRequired')}
+        />
+        <TextField
+          label={t('penpalForm.note')}
+          multiline
+          minRows={3}
+          {...field('note')}
+        />
+      </Stack>
+    </AppDialog>
+  );
+}

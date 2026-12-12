@@ -41,6 +41,9 @@ describe('AppDialog', () => {
       </AppDialog>,
     );
 
+    // Validation is left to the form's own rules, not the browser's popups
+    expect(document.querySelector('form')).toHaveAttribute('novalidate');
+
     await user.click(screen.getByRole('button', { name: '儲存' }));
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
