@@ -4,7 +4,9 @@ import { AppLayout } from '@/components/AppLayout';
 import { NotFoundPage } from '@/components/NotFoundPage';
 import { RouteErrorPage } from '@/components/RouteErrorPage';
 import { HomePage } from '@/features/home/HomePage';
+import { LettersPage } from '@/features/letters/LettersPage';
 import { PenpalPage } from '@/features/penpals/PenpalPage';
+import { PenpalsPage } from '@/features/penpals/PenpalsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 
 // Exported separately so tests can render the same routes with a memory router
@@ -20,6 +22,8 @@ export const routes: RouteObject[] = [
         errorElement: <RouteErrorPage />,
         children: [
           { index: true, element: <HomePage /> },
+          { path: 'letters', element: <LettersPage /> },
+          { path: 'penpals', element: <PenpalsPage /> },
           { path: 'penpals/:penpalId', element: <PenpalPage /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: '*', element: <NotFoundPage /> },
