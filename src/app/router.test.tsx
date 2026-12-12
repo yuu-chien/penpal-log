@@ -11,6 +11,18 @@ describe('routes', () => {
     expect(screen.getByRole('heading', { name: '首頁' })).toBeInTheDocument();
   });
 
+  it('shows the letters page at /letters', () => {
+    renderRoute('/letters');
+
+    expect(screen.getByRole('heading', { name: '信件' })).toBeInTheDocument();
+  });
+
+  it('shows the pen pals page at /penpals', () => {
+    renderRoute('/penpals');
+
+    expect(screen.getByRole('heading', { name: '筆友' })).toBeInTheDocument();
+  });
+
   it('shows the penpal page with the id from the URL', () => {
     renderRoute('/penpals/abc');
 
@@ -33,6 +45,14 @@ describe('routes', () => {
     await user.click(screen.getByRole('link', { name: '設定' }));
     expect(screen.getByRole('heading', { name: '設定' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/settings');
+
+    await user.click(screen.getByRole('link', { name: '信件' }));
+    expect(screen.getByRole('heading', { name: '信件' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/letters');
+
+    await user.click(screen.getByRole('link', { name: '筆友' }));
+    expect(screen.getByRole('heading', { name: '筆友' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/penpals');
 
     await user.click(screen.getByRole('link', { name: '首頁' }));
     expect(screen.getByRole('heading', { name: '首頁' })).toBeInTheDocument();

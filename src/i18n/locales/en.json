@@ -1,15 +1,31 @@
 {
   "common": {
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "close": "Close"
   },
   "nav": {
+    "add": "Record",
     "home": "Home",
+    "letters": "Letters",
+    "penpals": "Pen pals",
     "settings": "Settings"
   },
   "home": {
     "title": "Home",
     "placeholder": "Letters to reply to and letters you're waiting on will be listed here.",
     "demoPenpal": "Sample pen pal page"
+  },
+  "recordLetter": {
+    "title": "Record a letter",
+    "placeholder": "The form for recording letters will go here."
+  },
+  "letters": {
+    "title": "Letters",
+    "placeholder": "All your letters will be listed here by month."
+  },
+  "penpals": {
+    "title": "Pen pals",
+    "placeholder": "All your pen pals will be listed here."
   },
   "penpal": {
     "title": "Pen pal",
