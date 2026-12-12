@@ -1,7 +1,8 @@
 {
   "common": {
     "backHome": "Back to home",
-    "close": "Close"
+    "close": "Close",
+    "save": "Save"
   },
   "nav": {
     "add": "Record",
@@ -25,7 +26,20 @@
   },
   "penpals": {
     "title": "Pen pals",
-    "placeholder": "All your pen pals will be listed here."
+    "add": "Add a pen pal",
+    "empty": "No pen pals yet. Add your first one to start keeping track of your letters.",
+    "addFirst": "Add your first pen pal",
+    "notSaved": "For now this list only lives on this screen and is gone after a reload."
+  },
+  "penpalForm": {
+    "addTitle": "Add a pen pal",
+    "name": "Recipient name",
+    "social": "Social account",
+    "postalCode": "Postal code",
+    "address": "Address",
+    "note": "Note",
+    "nameRequired": "Enter the recipient's name",
+    "addressRequired": "Enter the address"
   },
   "penpal": {
     "title": "Pen pal",
