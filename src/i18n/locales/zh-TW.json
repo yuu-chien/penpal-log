@@ -26,7 +26,10 @@
   },
   "penpals": {
     "title": "筆友",
-    "placeholder": "之後會列出所有筆友。"
+    "add": "新增筆友",
+    "empty": "還沒有筆友。新增第一位，開始記錄往來的信件吧。",
+    "addFirst": "新增第一位筆友",
+    "notSaved": "目前只存在這個畫面，重新整理後就會消失。"
   },
   "penpalForm": {
     "addTitle": "新增筆友",

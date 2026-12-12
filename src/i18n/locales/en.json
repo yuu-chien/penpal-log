@@ -26,7 +26,10 @@
   },
   "penpals": {
     "title": "Pen pals",
-    "placeholder": "All your pen pals will be listed here."
+    "add": "Add a pen pal",
+    "empty": "No pen pals yet. Add your first one to start keeping track of your letters.",
+    "addFirst": "Add your first pen pal",
+    "notSaved": "For now this list only lives on this screen and is gone after a reload."
   },
   "penpalForm": {
     "addTitle": "Add a pen pal",
