@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 
-import { AppBar, Box, Toolbar, Typography } from '@mui/material';
+import AddRounded from '@mui/icons-material/AddRounded';
+import { AppBar, Box, Button, Toolbar, Typography } from '@mui/material';
 
 import { useIsTabletUp } from '@/hooks/useIsTabletUp';
 
@@ -13,7 +14,8 @@ import { SideNav } from './SideNav';
 export function AppLayout() {
   const isTabletUp = useIsTabletUp();
   const { t } = useTranslation();
-  // Lives here because both navigations open the same dialog
+  // Lives here because the header button (tablets and up) and the bottom
+  // navigation (phones) open the same dialog
   const [isRecordOpen, setIsRecordOpen] = useState(false);
   const openRecord = () => setIsRecordOpen(true);
 
@@ -21,15 +23,26 @@ export function AppLayout() {
     // Side nav on the left, everything else in a column on the right.
     // On phones there is no side nav, so the column takes the full width.
     <Box sx={{ display: 'flex', minHeight: '100dvh' }}>
-      {isTabletUp && <SideNav onAdd={openRecord} />}
+      {isTabletUp && <SideNav />}
 
       <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
         <AppBar position="sticky">
-          <Toolbar>
+          <Toolbar sx={{ justifyContent: 'space-between' }}>
             {/* TODO: replace with the app's display name once decided */}
             <Typography variant="h6" component="div">
               penpal-log
             </Typography>
+            {/* Phones use the + in the bottom navigation instead */}
+            {isTabletUp && (
+              <Button
+                variant="contained"
+                startIcon={<AddRounded />}
+                onClick={openRecord}
+                aria-label={t('recordLetter.title')}
+              >
+                {t('nav.add')}
+              </Button>
+            )}
           </Toolbar>
         </AppBar>
 

@@ -68,6 +68,12 @@ describe('AppLayout', () => {
     const user = userEvent.setup();
     renderRoute('/');
 
+    // Phones have only the + in the bottom navigation, not one in the header
+    const header = screen.getByRole('banner');
+    expect(
+      within(header).queryByRole('button', { name: '記錄信件' }),
+    ).not.toBeInTheDocument();
+
     const { nav } = getNavigation();
     await user.click(within(nav).getByRole('button', { name: '記錄信件' }));
 
@@ -80,12 +86,13 @@ describe('AppLayout', () => {
     });
   });
 
-  it('opens the record dialog centered from the side navigation', async () => {
+  it('opens the record dialog centered from the header', async () => {
     setScreenWidth(1000);
     const user = userEvent.setup();
     renderRoute('/');
 
-    await user.click(screen.getByRole('button', { name: '記錄信件' }));
+    const header = screen.getByRole('banner');
+    await user.click(within(header).getByRole('button', { name: '記錄信件' }));
 
     const dialog = screen.getByRole('dialog', { name: '記錄信件' });
     expect(dialog).not.toHaveClass('MuiDialog-paperFullScreen');
