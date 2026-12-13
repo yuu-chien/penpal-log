@@ -1,5 +1,5 @@
 import { googleFetch } from './googleApi';
-import { letterSchema, type Penpal, penpalSchema } from './models';
+import { type Letter, letterSchema, type Penpal, penpalSchema } from './models';
 import { LETTER_COLUMNS, parseRows, PENPAL_COLUMNS, toRow } from './rows';
 import type { LoadedData, StorageAdapter } from './StorageAdapter';
 
@@ -63,6 +63,21 @@ export class SheetsAdapter implements StorageAdapter {
     await googleFetch(
       `${SHEETS_API}/${id}/values/${range('penpals', 'A1')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
       { method: 'POST', body: { values: [toRow(penpal, PENPAL_COLUMNS)] } },
+    );
+  }
+
+  async addLetters(letters: Letter[]): Promise<void> {
+    if (letters.length === 0) return;
+    const id = await this.getSpreadsheetId();
+    // One append with every row, in the order given
+    await googleFetch(
+      `${SHEETS_API}/${id}/values/${range('letters', 'A1')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      {
+        method: 'POST',
+        body: {
+          values: letters.map((letter) => toRow(letter, LETTER_COLUMNS)),
+        },
+      },
     );
   }
 }

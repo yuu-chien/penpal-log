@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GoogleApiError, googleFetch } from './googleApi';
-import type { Penpal } from './models';
+import type { Letter, Penpal } from './models';
 import { LETTER_COLUMNS, PENPAL_COLUMNS } from './rows';
 import { SheetsAdapter } from './SheetsAdapter';
 
@@ -227,6 +227,49 @@ describe('SheetsAdapter', () => {
       expect(append?.body).toEqual({
         values: [['p9', '小華', '@hua', '', '高雄市', '喜歡貓', false, T1, T1]],
       });
+    });
+  });
+
+  describe('addLetters', () => {
+    const letter = (id: string, direction: 'received' | 'sent'): Letter => ({
+      id,
+      penpalId: 'p1',
+      direction,
+      type: 'postcard',
+      date: '2026-12-12',
+      summary: '',
+      noReplyNeeded: false,
+      createdAt: T1,
+      updatedAt: T1,
+    });
+
+    it('appends every letter in one request, in order', async () => {
+      fakeGoogle();
+
+      await new SheetsAdapter().addLetters([
+        letter('l1', 'received'),
+        letter('l2', 'sent'),
+      ]);
+
+      const appends = calls().filter((c) => c.url.includes(':append'));
+      expect(appends).toHaveLength(1);
+      expect(appends[0]?.url).toContain(
+        '/spreadsheets/sheet-1/values/letters!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',
+      );
+      expect(appends[0]?.body).toEqual({
+        values: [
+          ['l1', 'p1', 'received', 'postcard', '2026-12-12', '', false, T1, T1],
+          ['l2', 'p1', 'sent', 'postcard', '2026-12-12', '', false, T1, T1],
+        ],
+      });
+    });
+
+    it('calls nothing for no letters', async () => {
+      fakeGoogle();
+
+      await new SheetsAdapter().addLetters([]);
+
+      expect(mockedFetch).not.toHaveBeenCalled();
     });
   });
 });

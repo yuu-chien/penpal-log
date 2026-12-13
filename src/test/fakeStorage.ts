@@ -22,5 +22,9 @@ export function fakeStorage(data: Partial<LoadedData> = {}) {
       stored.penpals.push(penpal);
       return Promise.resolve();
     }),
+    addLetters: vi.fn<StorageAdapter['addLetters']>((letters) => {
+      stored.letters.push(...letters);
+      return Promise.resolve();
+    }),
   } satisfies StorageAdapter & { stored: LoadedData };
 }
