@@ -18,6 +18,12 @@ import { useIsTabletUp } from '@/hooks/useIsTabletUp';
 import { BottomNav } from './BottomNav';
 import { SideNav } from './SideNav';
 
+// What pages can use from the layout, through useOutletContext()
+export interface AppLayoutContext {
+  // Open the record letters dialog, e.g. from an empty state
+  openRecord: () => void;
+}
+
 export function AppLayout() {
   const isTabletUp = useIsTabletUp();
   const { t } = useTranslation();
@@ -83,7 +89,7 @@ export function AppLayout() {
               : 'calc(56px + 16px + env(safe-area-inset-bottom))',
           }}
         >
-          <Outlet />
+          <Outlet context={{ openRecord } satisfies AppLayoutContext} />
         </Box>
       </Box>
 

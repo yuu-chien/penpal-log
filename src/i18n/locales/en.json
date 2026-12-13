@@ -75,7 +75,20 @@
   },
   "letters": {
     "title": "Letters",
-    "placeholder": "All your letters will be listed here by month."
+    "empty": "No letters recorded yet. Note them down as they come and go.",
+    "recordFirst": "Record your first letter",
+    "month": "{{monthName}} {{year}}",
+    "day": "{{monthName}} {{day}}",
+    "unknownPenpal": "(pen pal not found)",
+    "filters": {
+      "direction": "Type",
+      "all": "All",
+      "penpal": "Pen pal",
+      "allPenpals": "All pen pals",
+      "unreplied": "Not replied to yet",
+      "noMatch": "No letters match.",
+      "clear": "Clear filters"
+    }
   },
   "penpals": {
     "title": "Pen pals",
