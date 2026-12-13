@@ -43,13 +43,35 @@
   },
   "recordLetter": {
     "title": "記錄信件",
-    "placeholder": "之後會放記錄信件的表單。",
+    "direction": "類型",
+    "received": "收到",
+    "sent": "寄出",
+    "sender": "寄件人",
+    "recipient": "收件人",
+    "date": "日期",
+    "type": "種類",
+    "addAnother": "再加一封",
+    "removeRow": "刪除這一封",
+    "noPenpals": "還沒有筆友。請先新增筆友，再來記錄往來的信件。",
+    "goToPenpals": "前往筆友頁",
+    "saved_one": "已記錄 {{count}} 封信",
+    "saved_other": "已記錄 {{count}} 封信",
+    "saveErrors": {
+      "notSignedIn": "登入已過期，這次輸入的內容沒有存下來。請重新整理頁面後再登入。",
+      "network": "無法連線到 Google，還沒有存下來。請確認網路後再按一次儲存。",
+      "unknown": "儲存時發生錯誤，還沒有存下來。請再按一次儲存。"
+    },
     "errors": {
       "penpalRequired": "請選擇筆友",
       "dateRequired": "請選擇日期",
       "dateInFuture": "不能選未來的日期",
       "typeRequired": "請選擇種類"
     }
+  },
+  "letterTypes": {
+    "letter": "信函",
+    "postcard": "明信片",
+    "small_packet": "小包"
   },
   "letters": {
     "title": "信件",

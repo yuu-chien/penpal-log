@@ -26,5 +26,9 @@ export const recordLettersSchema = z.object({
   letters: z.array(rowSchema).min(1),
 });
 
+// The error messages above, all keys under recordLetter.errors
+export type RecordLetterErrorKey =
+  'penpalRequired' | 'dateRequired' | 'dateInFuture' | 'typeRequired';
+
 export type RecordLettersValues = z.infer<typeof recordLettersSchema>;
 export type RecordLetterRow = RecordLettersValues['letters'][number];
