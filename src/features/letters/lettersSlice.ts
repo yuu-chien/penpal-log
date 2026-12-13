@@ -1,10 +1,16 @@
-import { createEntityAdapter, createSlice } from '@reduxjs/toolkit';
+import {
+  createEntityAdapter,
+  createSelector,
+  createSlice,
+} from '@reduxjs/toolkit';
 
 import { createAppAsyncThunk } from '@/app/createAppAsyncThunk';
 import type { RootState } from '@/app/store';
 import { loadData } from '@/storage/dataSlice';
 import { toStorageErrorCode } from '@/storage/errors';
 import type { Letter } from '@/storage/models';
+
+import { sortNewestFirst, unrepliedLetterIds } from './letterQueries';
 
 // Letters by id, kept in the order they were added
 const lettersAdapter = createEntityAdapter<Letter>();
@@ -62,4 +68,16 @@ export const lettersReducer = lettersSlice.reducer;
 
 export const { selectAll: selectAllLetters } = lettersAdapter.getSelectors(
   (state: RootState) => state.letters,
+);
+
+// Every letter, newest first. Recomputed only when the letters change.
+export const selectLettersNewestFirst = createSelector(
+  [selectAllLetters],
+  sortNewestFirst,
+);
+
+// Ids of the letters not replied to yet
+export const selectUnrepliedLetterIds = createSelector(
+  [selectAllLetters],
+  unrepliedLetterIds,
 );

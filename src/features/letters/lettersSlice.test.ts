@@ -4,7 +4,13 @@ import { makeStore } from '@/app/store';
 import { GoogleApiError } from '@/storage/googleApi';
 import { fakeStorage } from '@/test/fakeStorage';
 
-import { addLetters, type NewLetter, selectAllLetters } from './lettersSlice';
+import {
+  addLetters,
+  type NewLetter,
+  selectAllLetters,
+  selectLettersNewestFirst,
+  selectUnrepliedLetterIds,
+} from './lettersSlice';
 
 const rows: NewLetter[] = [
   { direction: 'received', penpalId: 'p1', date: '2026-12-12', type: 'letter' },
@@ -68,6 +74,21 @@ describe('addLetters', () => {
     void store.dispatch(addLetters(rows));
 
     expect(selectAllLetters(store.getState())).toEqual([]);
+  });
+
+  it('lists letters newest first and finds the unreplied ones', async () => {
+    const store = makeStore(undefined, fakeStorage());
+    await store.dispatch(addLetters(rows)).unwrap();
+    const [received, sent] = selectAllLetters(store.getState());
+
+    expect(selectLettersNewestFirst(store.getState())).toEqual([
+      sent,
+      received,
+    ]);
+    // p1 wrote and hasn't been written back to; p2 was only written to
+    expect(selectUnrepliedLetterIds(store.getState())).toEqual(
+      new Set([received.id]),
+    );
   });
 
   it('rejects with a code and adds nothing when saving fails', async () => {

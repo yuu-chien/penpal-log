@@ -15,3 +15,17 @@ export function toLocalDate(now: Date): string {
 export function todayLocal(): string {
   return toLocalDate(new Date());
 }
+
+// The name of a date's month in the given language, e.g. "Dec" or
+// "December" for '2026-12-13'. For translations that spell months out.
+export function monthName(
+  date: string,
+  locale: string,
+  width: 'short' | 'long',
+): string {
+  // Read and format in UTC, so the user's time zone can't shift the month
+  return new Intl.DateTimeFormat(locale, {
+    month: width,
+    timeZone: 'UTC',
+  }).format(new Date(`${date.slice(0, 7)}-01T00:00:00Z`));
+}

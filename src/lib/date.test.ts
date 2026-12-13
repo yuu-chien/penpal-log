@@ -1,6 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { todayLocal, toLocalDate } from './date';
+import { monthName, todayLocal, toLocalDate } from './date';
+
+describe('monthName', () => {
+  it('names the month in the given language', () => {
+    expect(monthName('2026-12-13', 'en', 'short')).toBe('Dec');
+    expect(monthName('2026-12-13', 'en', 'long')).toBe('December');
+  });
+
+  it('keeps the month at its first and last days', () => {
+    expect(monthName('2026-01-01', 'en', 'long')).toBe('January');
+    expect(monthName('2026-12-31', 'en', 'long')).toBe('December');
+  });
+});
 
 afterEach(() => {
   vi.useRealTimers();

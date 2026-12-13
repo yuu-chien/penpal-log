@@ -75,7 +75,20 @@
   },
   "letters": {
     "title": "信件",
-    "placeholder": "之後會依月份列出所有往來的信件。"
+    "empty": "還沒有記錄任何信件。收到或寄出信的時候，記下來吧。",
+    "recordFirst": "記錄第一封信",
+    "month": "{{year}} 年 {{month}} 月",
+    "day": "{{month}} 月 {{day}} 日",
+    "unknownPenpal": "（找不到這位筆友）",
+    "filters": {
+      "direction": "類型",
+      "all": "全部",
+      "penpal": "筆友",
+      "allPenpals": "所有筆友",
+      "unreplied": "尚未回覆",
+      "noMatch": "沒有符合的信件。",
+      "clear": "清除篩選"
+    }
   },
   "penpals": {
     "title": "筆友",

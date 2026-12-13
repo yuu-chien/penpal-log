@@ -1,0 +1,245 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import type { RootState } from '@/app/store';
+import type { Letter, Penpal } from '@/storage/models';
+import { renderRoute } from '@/test/renderRoute';
+
+const T1 = '2026-12-01T08:30:00.000Z';
+const penpal = (id: string, name: string): Penpal => ({
+  id,
+  name,
+  social: '',
+  postalCode: '',
+  address: '台北市',
+  note: '',
+  archived: false,
+  createdAt: T1,
+  updatedAt: T1,
+});
+
+const letter = (fields: Partial<Letter> & Pick<Letter, 'id'>): Letter => ({
+  direction: 'received',
+  penpalId: 'p1',
+  date: '2026-12-01',
+  type: 'letter',
+  summary: '',
+  noReplyNeeded: false,
+  createdAt: T1,
+  updatedAt: T1,
+  ...fields,
+});
+
+// A store with Ming and Hua, and the given letters
+function stateWith(letters: Letter[]): Partial<RootState> {
+  return {
+    penpals: {
+      ids: ['p1', 'p2'],
+      entities: { p1: penpal('p1', '小明'), p2: penpal('p2', '小華') },
+    },
+    letters: {
+      ids: letters.map((l) => l.id),
+      entities: Object.fromEntries(letters.map((l) => [l.id, l])),
+    },
+  };
+}
+
+describe('LettersPage', () => {
+  it('guides to the first letter, and the button opens the record dialog', async () => {
+    const user = userEvent.setup();
+    renderRoute('/letters');
+
+    expect(
+      screen.getByText('還沒有記錄任何信件。收到或寄出信的時候，記下來吧。'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '記錄第一封信' }));
+
+    expect(
+      screen.getByRole('dialog', { name: '記錄信件' }),
+    ).toBeInTheDocument();
+  });
+
+  it('groups letters by month, newest first', () => {
+    renderRoute(
+      '/letters',
+      stateWith([
+        letter({ id: 'nov', date: '2026-11-20' }),
+        letter({ id: 'dec13', date: '2026-12-13', penpalId: 'p2' }),
+        letter({ id: 'dec1', date: '2026-12-01' }),
+      ]),
+    );
+
+    expect(
+      screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
+    ).toEqual(['2026 年 12 月', '2026 年 11 月']);
+    const december = within(
+      screen.getByRole('list', { name: '2026 年 12 月' }),
+    ).getAllByRole('listitem');
+    expect(december).toHaveLength(2);
+    expect(december[0]).toHaveTextContent('小華');
+    expect(december[0]).toHaveTextContent('12 月 13 日');
+    expect(december[1]).toHaveTextContent('12 月 1 日');
+    expect(
+      within(screen.getByRole('list', { name: '2026 年 11 月' })).getAllByRole(
+        'listitem',
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('shows the direction, pen pal, kind and summary of each letter', () => {
+    renderRoute(
+      '/letters',
+      stateWith([
+        letter({
+          id: 'a',
+          date: '2026-12-02',
+          direction: 'sent',
+          type: 'postcard',
+          summary: '聊了冬天的計畫',
+        }),
+        letter({ id: 'b', date: '2026-12-01' }),
+      ]),
+    );
+
+    const [sent, received] = screen.getAllByRole('listitem');
+    expect(
+      within(sent!).getByRole('img', { name: '寄出' }),
+    ).toBeInTheDocument();
+    expect(sent).toHaveTextContent('小明 · 明信片');
+    expect(sent).toHaveTextContent('聊了冬天的計畫');
+    expect(
+      within(received!).getByRole('img', { name: '收到' }),
+    ).toBeInTheDocument();
+    expect(received).toHaveTextContent('小明 · 信函');
+  });
+
+  it('shows hand-typed kinds as they are, and missing pen pals as such', () => {
+    renderRoute(
+      '/letters',
+      stateWith([letter({ id: 'a', penpalId: 'gone', type: '卡片' })]),
+    );
+
+    expect(screen.getByRole('listitem')).toHaveTextContent(
+      '（找不到這位筆友） · 卡片',
+    );
+  });
+
+  describe('filters', () => {
+    // Ming wrote on 12/5 after our 11/20 letter: not replied to yet.
+    // Hua wrote on 12/1 and we wrote back on 12/3.
+    const letters = [
+      letter({ id: 'ming-in', date: '2026-12-05', penpalId: 'p1' }),
+      letter({
+        id: 'hua-out',
+        date: '2026-12-03',
+        penpalId: 'p2',
+        direction: 'sent',
+      }),
+      letter({ id: 'hua-in', date: '2026-12-01', penpalId: 'p2' }),
+      letter({
+        id: 'ming-out',
+        date: '2026-11-20',
+        penpalId: 'p1',
+        direction: 'sent',
+      }),
+    ];
+
+    const count = () => screen.queryAllByRole('listitem').length;
+
+    it('start cleared, showing every letter', () => {
+      renderRoute('/letters', stateWith(letters));
+
+      expect(count()).toBe(4);
+      expect(screen.getByRole('button', { name: '全部' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(screen.getByRole('button', { name: '尚未回覆' })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+    });
+
+    it('filter by direction', async () => {
+      const user = userEvent.setup();
+      renderRoute('/letters', stateWith(letters));
+
+      await user.click(screen.getByRole('button', { name: '寄出' }));
+      expect(count()).toBe(2);
+      for (const item of screen.getAllByRole('listitem')) {
+        expect(within(item).getByRole('img', { name: '寄出' })).toBeTruthy();
+      }
+
+      await user.click(screen.getByRole('button', { name: '收到' }));
+      expect(count()).toBe(2);
+
+      // Pressing the chosen one again keeps it chosen
+      await user.click(screen.getByRole('button', { name: '收到' }));
+      expect(count()).toBe(2);
+    });
+
+    it('filter by pen pal', async () => {
+      const user = userEvent.setup();
+      renderRoute('/letters', stateWith(letters));
+
+      await user.click(screen.getByRole('combobox', { name: '筆友' }));
+      await user.click(screen.getByRole('option', { name: '小華' }));
+
+      expect(count()).toBe(2);
+      for (const item of screen.getAllByRole('listitem')) {
+        expect(item).toHaveTextContent('小華');
+      }
+    });
+
+    it('show only the letters not replied to yet', async () => {
+      const user = userEvent.setup();
+      renderRoute('/letters', stateWith(letters));
+
+      await user.click(screen.getByRole('button', { name: '尚未回覆' }));
+
+      expect(screen.getByRole('button', { name: '尚未回覆' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      const items = screen.getAllByRole('listitem');
+      expect(items).toHaveLength(1);
+      expect(items[0]).toHaveTextContent('小明');
+      expect(items[0]).toHaveTextContent('12 月 5 日');
+    });
+
+    it('say when nothing matches, and clear back to every letter', async () => {
+      const user = userEvent.setup();
+      renderRoute('/letters', stateWith(letters));
+
+      // Letters sent are never waiting for a reply
+      await user.click(screen.getByRole('button', { name: '寄出' }));
+      await user.click(screen.getByRole('button', { name: '尚未回覆' }));
+
+      expect(screen.getByText('沒有符合的信件。')).toBeInTheDocument();
+      expect(count()).toBe(0);
+
+      await user.click(screen.getByRole('button', { name: '清除篩選' }));
+
+      expect(count()).toBe(4);
+      expect(screen.queryByText('沒有符合的信件。')).not.toBeInTheDocument();
+    });
+
+    it('are hidden while there are no letters at all', () => {
+      renderRoute('/letters');
+
+      expect(
+        screen.queryByRole('button', { name: '尚未回覆' }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it('has no empty state once there are letters', () => {
+    renderRoute('/letters', stateWith([letter({ id: 'a' })]));
+
+    expect(
+      screen.queryByRole('button', { name: '記錄第一封信' }),
+    ).not.toBeInTheDocument();
+  });
+});
