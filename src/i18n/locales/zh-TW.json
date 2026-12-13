@@ -27,6 +27,15 @@
       "unknown": "登入時發生錯誤，請再試一次。"
     }
   },
+  "data": {
+    "loading": "正在讀取你的試算表…",
+    "retry": "再試一次",
+    "errors": {
+      "notSignedIn": "登入已過期，請重新整理頁面後再登入。",
+      "network": "無法連線到 Google，請確認網路後再試一次。",
+      "unknown": "讀取資料時發生錯誤，請再試一次。"
+    }
+  },
   "home": {
     "title": "首頁",
     "placeholder": "之後會放「待回」與「等待中」清單。",
@@ -44,8 +53,7 @@
     "title": "筆友",
     "add": "新增筆友",
     "empty": "還沒有筆友。新增第一位，開始記錄往來的信件吧。",
-    "addFirst": "新增第一位筆友",
-    "notSaved": "目前只存在這個畫面，重新整理後就會消失。"
+    "addFirst": "新增第一位筆友"
   },
   "penpalForm": {
     "addTitle": "新增筆友",
@@ -55,7 +63,12 @@
     "address": "地址",
     "note": "備註",
     "nameRequired": "請填寫收件姓名",
-    "addressRequired": "請填寫地址"
+    "addressRequired": "請填寫地址",
+    "saveErrors": {
+      "notSignedIn": "登入已過期，這次輸入的內容沒有存下來。請重新整理頁面後再登入。",
+      "network": "無法連線到 Google，還沒有存下來。請確認網路後再按一次儲存。",
+      "unknown": "儲存時發生錯誤，還沒有存下來。請再按一次儲存。"
+    }
   },
   "penpal": {
     "title": "筆友頁",

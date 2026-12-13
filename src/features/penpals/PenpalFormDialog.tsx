@@ -1,11 +1,13 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { Stack, TextField } from '@mui/material';
+import { Alert, Stack, TextField } from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { AppDialog } from '@/components/AppDialog';
+import type { StorageErrorCode } from '@/storage/errors';
 
 import { penpalFormSchema, type PenpalFormValues } from './penpalFormSchema';
 
@@ -20,8 +22,10 @@ const emptyValues: PenpalFormValues = {
 interface PenpalFormDialogProps {
   open: boolean;
   onClose: () => void;
-  // Called with the trimmed, valid values; the form then clears itself
-  onSave: (values: PenpalFormValues) => void;
+  // Called with the trimmed, valid values. Resolve once saved, and the form
+  // clears itself; reject with a StorageErrorCode, and it stays as it is
+  // and shows why.
+  onSave: (values: PenpalFormValues) => Promise<void>;
 }
 
 // Dialog for adding a pen pal. Validation follows penpalFormSchema.
@@ -31,11 +35,12 @@ export function PenpalFormDialog({
   onSave,
 }: PenpalFormDialogProps) {
   const { t } = useTranslation();
+  const [saveError, setSaveError] = useState<StorageErrorCode | null>(null);
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<PenpalFormValues>({
     resolver: zodResolver(penpalFormSchema),
     defaultValues: emptyValues,
@@ -52,7 +57,20 @@ export function PenpalFormDialog({
   // Closing throws away what was typed, so the next open starts empty
   const handleClose = () => {
     reset();
+    setSaveError(null);
     onClose();
+  };
+
+  // isSubmitting stays true until this finishes, so the button spins
+  const save = async (values: PenpalFormValues) => {
+    setSaveError(null);
+    try {
+      await onSave(values);
+      reset();
+    } catch (code) {
+      // Keep what was typed, so pressing save again is enough
+      setSaveError(code as StorageErrorCode);
+    }
   };
 
   return (
@@ -60,13 +78,16 @@ export function PenpalFormDialog({
       open={open}
       onClose={handleClose}
       title={t('penpalForm.addTitle')}
-      onSubmit={handleSubmit((values) => {
-        onSave(values);
-        reset();
-      })}
+      onSubmit={handleSubmit(save)}
+      saving={isSubmitting}
     >
       {/* pt: room for the first field's label, which sits on its border */}
       <Stack spacing={2} sx={{ pt: 1 }}>
+        {saveError && (
+          <Alert severity="error">
+            {t(`penpalForm.saveErrors.${saveError}`)}
+          </Alert>
+        )}
         <TextField
           label={t('penpalForm.name')}
           required

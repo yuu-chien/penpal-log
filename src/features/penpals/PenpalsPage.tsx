@@ -11,24 +11,24 @@ import {
   Typography,
 } from '@mui/material';
 
+import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
+
 import { PenpalFormDialog } from './PenpalFormDialog';
 import type { PenpalFormValues } from './penpalFormSchema';
-
-// TODO: replace with the Penpal type from the data layer
-type Penpal = PenpalFormValues & { id: string };
+import { addPenpal, selectAllPenpals } from './penpalsSlice';
 
 export function PenpalsPage() {
   const { t } = useTranslation();
-  // TODO: keep pen pals in the spreadsheet once the data layer exists.
-  // Until then they only live in this state and are gone after a reload.
-  const [penpals, setPenpals] = useState<Penpal[]>([]);
+  const dispatch = useAppDispatch();
+  const penpals = useAppSelector(selectAllPenpals);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const openForm = () => setIsFormOpen(true);
 
-  const handleSave = (values: PenpalFormValues) => {
-    // A new array, not push(): React only re-renders when the state changes
-    setPenpals((prev) => [...prev, { id: crypto.randomUUID(), ...values }]);
+  // Close only once the spreadsheet has it. If saving fails, unwrap()
+  // throws the error code, the dialog stays open and shows why.
+  const handleSave = async (values: PenpalFormValues) => {
+    await dispatch(addPenpal(values)).unwrap();
     setIsFormOpen(false);
   };
 
@@ -64,21 +64,13 @@ export function PenpalsPage() {
           </Button>
         </Stack>
       ) : (
-        <>
-          <Typography variant="body2" color="text.secondary">
-            {t('penpals.notSaved')}
-          </Typography>
-          <List disablePadding>
-            {penpals.map((penpal) => (
-              <ListItem key={penpal.id} disableGutters>
-                <ListItemText
-                  primary={penpal.name}
-                  secondary={penpal.address}
-                />
-              </ListItem>
-            ))}
-          </List>
-        </>
+        <List disablePadding>
+          {penpals.map((penpal) => (
+            <ListItem key={penpal.id} disableGutters>
+              <ListItemText primary={penpal.name} secondary={penpal.address} />
+            </ListItem>
+          ))}
+        </List>
       )}
 
       <PenpalFormDialog
