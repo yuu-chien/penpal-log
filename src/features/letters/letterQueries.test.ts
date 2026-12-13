@@ -4,6 +4,8 @@ import type { Letter } from '@/storage/models';
 
 import {
   groupByMonth,
+  matchesFilter,
+  NO_FILTER,
   sortNewestFirst,
   unrepliedLetterIds,
 } from './letterQueries';
@@ -112,6 +114,43 @@ describe('groupByMonth', () => {
 
   it('gives no groups for no letters', () => {
     expect(groupByMonth([])).toEqual([]);
+  });
+});
+
+describe('matchesFilter', () => {
+  const received = letter({ id: 'r', date: '2026-12-01', penpalId: 'p1' });
+  const sent = letter({
+    id: 's',
+    date: '2026-12-01',
+    penpalId: 'p2',
+    direction: 'sent',
+  });
+  const unreplied = new Set(['r']);
+
+  it('lets every letter through with no filter', () => {
+    expect(matchesFilter(received, NO_FILTER, unreplied)).toBe(true);
+    expect(matchesFilter(sent, NO_FILTER, unreplied)).toBe(true);
+  });
+
+  it('checks each part, and needs all of them to pass', () => {
+    const filter = (changes: object) => ({ ...NO_FILTER, ...changes });
+
+    expect(
+      matchesFilter(sent, filter({ direction: 'received' }), unreplied),
+    ).toBe(false);
+    expect(matchesFilter(sent, filter({ penpalId: 'p1' }), unreplied)).toBe(
+      false,
+    );
+    expect(
+      matchesFilter(sent, filter({ unrepliedOnly: true }), unreplied),
+    ).toBe(false);
+    expect(
+      matchesFilter(
+        received,
+        filter({ direction: 'received', penpalId: 'p1', unrepliedOnly: true }),
+        unreplied,
+      ),
+    ).toBe(true);
   });
 });
 

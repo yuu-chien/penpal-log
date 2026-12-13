@@ -1,4 +1,4 @@
-import type { Letter } from '@/storage/models';
+import type { Direction, Letter } from '@/storage/models';
 
 // Pure functions over letters, for the letters list and later the home page.
 
@@ -56,4 +56,30 @@ export function unrepliedLetterIds(letters: readonly Letter[]): Set<string> {
     }
   }
   return ids;
+}
+
+// The letters list filters
+export interface LetterFilter {
+  direction: 'all' | Direction;
+  penpalId: string; // '' for every pen pal
+  unrepliedOnly: boolean;
+}
+
+export const NO_FILTER: LetterFilter = {
+  direction: 'all',
+  penpalId: '',
+  unrepliedOnly: false,
+};
+
+// Whether a letter passes every part of the filter
+export function matchesFilter(
+  letter: Letter,
+  filter: LetterFilter,
+  unrepliedIds: ReadonlySet<string>,
+): boolean {
+  return (
+    (filter.direction === 'all' || letter.direction === filter.direction) &&
+    (filter.penpalId === '' || letter.penpalId === filter.penpalId) &&
+    (!filter.unrepliedOnly || unrepliedIds.has(letter.id))
+  );
 }
