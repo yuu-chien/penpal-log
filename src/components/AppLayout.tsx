@@ -3,11 +3,18 @@ import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 
 import AddRounded from '@mui/icons-material/AddRounded';
-import { AppBar, Box, Button, Toolbar, Typography } from '@mui/material';
+import {
+  AppBar,
+  Box,
+  Button,
+  Snackbar,
+  Toolbar,
+  Typography,
+} from '@mui/material';
 
+import { RecordLetterDialog } from '@/features/letters/RecordLetterDialog';
 import { useIsTabletUp } from '@/hooks/useIsTabletUp';
 
-import { AppDialog } from './AppDialog';
 import { BottomNav } from './BottomNav';
 import { SideNav } from './SideNav';
 
@@ -17,7 +24,22 @@ export function AppLayout() {
   // Lives here because the header button (tablets and up) and the bottom
   // navigation (phones) open the same dialog
   const [isRecordOpen, setIsRecordOpen] = useState(false);
-  const openRecord = () => setIsRecordOpen(true);
+  // A new key on each opening builds the dialog afresh (see RecordLetterDialog)
+  const [recordKey, setRecordKey] = useState(0);
+  const openRecord = () => {
+    setRecordKey((key) => key + 1);
+    setIsRecordOpen(true);
+  };
+  // "Recorded 2 letters" after saving. The count stays while the message
+  // fades out, so the text doesn't change as it closes.
+  const [isSavedShown, setIsSavedShown] = useState(false);
+  const [savedCount, setSavedCount] = useState(0);
+
+  const handleSaved = (count: number) => {
+    setIsRecordOpen(false);
+    setSavedCount(count);
+    setIsSavedShown(true);
+  };
 
   return (
     // Side nav on the left, everything else in a column on the right.
@@ -67,16 +89,26 @@ export function AppLayout() {
 
       {!isTabletUp && <BottomNav onAdd={openRecord} />}
 
-      {/* TODO: replace the placeholder with the record-letter form */}
-      <AppDialog
+      <RecordLetterDialog
+        key={recordKey}
         open={isRecordOpen}
         onClose={() => setIsRecordOpen(false)}
-        title={t('recordLetter.title')}
-      >
-        <Typography color="text.secondary">
-          {t('recordLetter.placeholder')}
-        </Typography>
-      </AppDialog>
+        onSaved={handleSaved}
+      />
+
+      <Snackbar
+        open={isSavedShown}
+        autoHideDuration={4000}
+        onClose={() => setIsSavedShown(false)}
+        message={t('recordLetter.saved', { count: savedCount })}
+        // On phones, sit above the bottom navigation
+        sx={{
+          bottom: {
+            xs: 'calc(56px + 16px + env(safe-area-inset-bottom))',
+            sm: 24,
+          },
+        }}
+      />
     </Box>
   );
 }

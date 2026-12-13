@@ -13,4 +13,6 @@ export interface LoadedData {
 export interface StorageAdapter {
   loadAll(): Promise<LoadedData>;
   addPenpal(penpal: Penpal): Promise<void>;
+  // All at once: one request however many letters
+  addLetters(letters: Letter[]): Promise<void>;
 }

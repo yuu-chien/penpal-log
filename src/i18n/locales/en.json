@@ -43,7 +43,35 @@
   },
   "recordLetter": {
     "title": "Record a letter",
-    "placeholder": "The form for recording letters will go here."
+    "direction": "Type",
+    "received": "Received",
+    "sent": "Sent",
+    "sender": "From",
+    "recipient": "To",
+    "date": "Date",
+    "type": "Kind",
+    "addAnother": "Add another letter",
+    "removeRow": "Remove this letter",
+    "noPenpals": "No pen pals yet. Add a pen pal first, then record your letters.",
+    "goToPenpals": "Go to pen pals",
+    "saved_one": "Recorded {{count}} letter",
+    "saved_other": "Recorded {{count}} letters",
+    "saveErrors": {
+      "notSignedIn": "Your sign-in has expired, so this wasn't saved. Reload the page and sign in again.",
+      "network": "Couldn't reach Google, so this isn't saved yet. Check your connection and press Save again.",
+      "unknown": "Something went wrong, so this isn't saved yet. Press Save again."
+    },
+    "errors": {
+      "penpalRequired": "Choose a pen pal",
+      "dateRequired": "Choose a date",
+      "dateInFuture": "The date can't be in the future",
+      "typeRequired": "Choose a kind"
+    }
+  },
+  "letterTypes": {
+    "letter": "Letter",
+    "postcard": "Postcard",
+    "small_packet": "Small packet"
   },
   "letters": {
     "title": "Letters",
