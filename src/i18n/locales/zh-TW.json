@@ -43,7 +43,13 @@
   },
   "recordLetter": {
     "title": "記錄信件",
-    "placeholder": "之後會放記錄信件的表單。"
+    "placeholder": "之後會放記錄信件的表單。",
+    "errors": {
+      "penpalRequired": "請選擇筆友",
+      "dateRequired": "請選擇日期",
+      "dateInFuture": "不能選未來的日期",
+      "typeRequired": "請選擇種類"
+    }
   },
   "letters": {
     "title": "信件",

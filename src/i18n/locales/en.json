@@ -43,7 +43,13 @@
   },
   "recordLetter": {
     "title": "Record a letter",
-    "placeholder": "The form for recording letters will go here."
+    "placeholder": "The form for recording letters will go here.",
+    "errors": {
+      "penpalRequired": "Choose a pen pal",
+      "dateRequired": "Choose a date",
+      "dateInFuture": "The date can't be in the future",
+      "typeRequired": "Choose a kind"
+    }
   },
   "letters": {
     "title": "Letters",
