@@ -27,6 +27,15 @@
       "unknown": "Something went wrong while signing in. Please try again."
     }
   },
+  "data": {
+    "loading": "Opening your spreadsheet…",
+    "retry": "Try again",
+    "errors": {
+      "notSignedIn": "Your sign-in has expired. Reload the page and sign in again.",
+      "network": "Couldn't reach Google. Check your connection and try again.",
+      "unknown": "Something went wrong while loading your data. Please try again."
+    }
+  },
   "home": {
     "title": "Home",
     "placeholder": "Letters to reply to and letters you're waiting on will be listed here.",
@@ -44,8 +53,7 @@
     "title": "Pen pals",
     "add": "Add a pen pal",
     "empty": "No pen pals yet. Add your first one to start keeping track of your letters.",
-    "addFirst": "Add your first pen pal",
-    "notSaved": "For now this list only lives on this screen and is gone after a reload."
+    "addFirst": "Add your first pen pal"
   },
   "penpalForm": {
     "addTitle": "Add a pen pal",
@@ -55,7 +63,12 @@
     "address": "Address",
     "note": "Note",
     "nameRequired": "Enter the recipient's name",
-    "addressRequired": "Enter the address"
+    "addressRequired": "Enter the address",
+    "saveErrors": {
+      "notSignedIn": "Your sign-in has expired, so this wasn't saved. Reload the page and sign in again.",
+      "network": "Couldn't reach Google, so this isn't saved yet. Check your connection and press Save again.",
+      "unknown": "Something went wrong, so this isn't saved yet. Press Save again."
+    }
   },
   "penpal": {
     "title": "Pen pal",

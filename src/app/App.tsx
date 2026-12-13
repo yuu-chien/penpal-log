@@ -5,6 +5,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import { Provider } from 'react-redux';
 
 import { AuthGate } from '@/auth/AuthGate';
+import { DataGate } from '@/storage/DataGate';
 
 import { router } from './router';
 import { makeStore } from './store';
@@ -19,7 +20,9 @@ function App() {
         {/* enableColorScheme: native controls (date input, scrollbars) follow light/dark */}
         <CssBaseline enableColorScheme />
         <AuthGate>
-          <RouterProvider router={router} />
+          <DataGate>
+            <RouterProvider router={router} />
+          </DataGate>
         </AuthGate>
       </ThemeProvider>
     </Provider>

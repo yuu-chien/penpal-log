@@ -22,6 +22,8 @@ interface AppDialogProps {
   children: ReactNode;
   // Given for forms: the dialog becomes a <form> with a save button
   onSubmit?: SubmitEventHandler<HTMLElement>;
+  // While saving, the save button spins and can't be pressed again
+  saving?: boolean;
 }
 
 // The one dialog used across the app: full screen on phones, centered on
@@ -33,6 +35,7 @@ export function AppDialog({
   title,
   children,
   onSubmit,
+  saving = false,
 }: AppDialogProps) {
   const isTabletUp = useIsTabletUp();
   const { t } = useTranslation();
@@ -92,7 +95,7 @@ export function AppDialog({
       {onSubmit && (
         // Keep clear of the iPhone home indicator when full screen
         <DialogActions sx={{ pb: 'calc(8px + env(safe-area-inset-bottom))' }}>
-          <Button type="submit" variant="contained">
+          <Button type="submit" variant="contained" loading={saving}>
             {t('common.save')}
           </Button>
         </DialogActions>
