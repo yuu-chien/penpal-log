@@ -22,6 +22,9 @@ import { SideNav } from './SideNav';
 export interface AppLayoutContext {
   // Open the record letters dialog, e.g. from an empty state
   openRecord: () => void;
+  // A short message at the bottom that goes away by itself, e.g. after
+  // saving or deleting
+  showMessage: (message: string) => void;
 }
 
 export function AppLayout() {
@@ -36,15 +39,19 @@ export function AppLayout() {
     setRecordKey((key) => key + 1);
     setIsRecordOpen(true);
   };
-  // "Recorded 2 letters" after saving. The count stays while the message
-  // fades out, so the text doesn't change as it closes.
-  const [isSavedShown, setIsSavedShown] = useState(false);
-  const [savedCount, setSavedCount] = useState(0);
+  // The message at the bottom. Its text stays while it fades out, so the
+  // text doesn't change as it closes.
+  const [isMessageShown, setIsMessageShown] = useState(false);
+  const [message, setMessage] = useState('');
+  const showMessage = (text: string) => {
+    setMessage(text);
+    setIsMessageShown(true);
+  };
 
+  // "Recorded 2 letters" after saving
   const handleSaved = (count: number) => {
     setIsRecordOpen(false);
-    setSavedCount(count);
-    setIsSavedShown(true);
+    showMessage(t('recordLetter.saved', { count }));
   };
 
   return (
@@ -89,7 +96,9 @@ export function AppLayout() {
               : 'calc(56px + 16px + env(safe-area-inset-bottom))',
           }}
         >
-          <Outlet context={{ openRecord } satisfies AppLayoutContext} />
+          <Outlet
+            context={{ openRecord, showMessage } satisfies AppLayoutContext}
+          />
         </Box>
       </Box>
 
@@ -103,10 +112,10 @@ export function AppLayout() {
       />
 
       <Snackbar
-        open={isSavedShown}
+        open={isMessageShown}
         autoHideDuration={4000}
-        onClose={() => setIsSavedShown(false)}
-        message={t('recordLetter.saved', { count: savedCount })}
+        onClose={() => setIsMessageShown(false)}
+        message={message}
         // On phones, sit above the bottom navigation
         sx={{
           bottom: {

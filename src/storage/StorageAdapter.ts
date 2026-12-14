@@ -15,4 +15,9 @@ export interface StorageAdapter {
   addPenpal(penpal: Penpal): Promise<void>;
   // All at once: one request however many letters
   addLetters(letters: Letter[]): Promise<void>;
+  // Replaces the stored letter with the same id. Throws NotFoundError
+  // when there is none.
+  updateLetter(letter: Letter): Promise<void>;
+  // Removes the letter with this id. Done already if there is none.
+  deleteLetter(id: string): Promise<void>;
 }

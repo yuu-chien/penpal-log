@@ -1,11 +1,5 @@
 import { useState } from 'react';
-import {
-  type Control,
-  Controller,
-  useFieldArray,
-  useForm,
-  useWatch,
-} from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
@@ -16,13 +10,8 @@ import {
   Box,
   Button,
   Divider,
-  FormControlLabel,
   IconButton,
-  MenuItem,
-  Radio,
-  RadioGroup,
   Stack,
-  TextField,
   Typography,
 } from '@mui/material';
 
@@ -33,12 +22,10 @@ import { selectAllPenpals } from '@/features/penpals/penpalsSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 import { todayLocal } from '@/lib/date';
 import type { StorageErrorCode } from '@/storage/errors';
-import { BUILT_IN_LETTER_TYPES, type Penpal } from '@/storage/models';
 
+import { LetterFields } from './LetterFields';
 import { addLetters } from './lettersSlice';
 import {
-  type RecordLetterErrorKey,
-  type RecordLetterRow,
   recordLettersSchema,
   type RecordLettersValues,
 } from './recordLettersSchema';
@@ -143,12 +130,21 @@ export function RecordLetterDialog({
         {fields.map((row, index) => (
           <Stack key={row.id} spacing={2}>
             {index > 0 && <Divider />}
-            <LetterRowFields
-              index={index}
+            <LetterFields
               control={control}
+              prefix={`letters.${index}.`}
               penpals={penpals}
-              // Only when there is more than one row
-              onRemove={fields.length > 1 ? () => remove(index) : undefined}
+              action={
+                // Only when there is more than one row
+                fields.length > 1 && (
+                  <IconButton
+                    onClick={() => remove(index)}
+                    aria-label={t('recordLetter.removeRow')}
+                  >
+                    <DeleteOutlineRounded />
+                  </IconButton>
+                )
+              }
             />
           </Stack>
         ))}
@@ -159,137 +155,5 @@ export function RecordLetterDialog({
         </Box>
       </Stack>
     </AppDialog>
-  );
-}
-
-interface LetterRowFieldsProps {
-  index: number;
-  control: Control<RecordLettersValues>;
-  penpals: Penpal[];
-  onRemove?: () => void;
-}
-
-// The four fields of one row: direction, pen pal, date and kind
-function LetterRowFields({
-  index,
-  control,
-  penpals,
-  onRemove,
-}: LetterRowFieldsProps) {
-  const { t } = useTranslation();
-  // Re-renders this row when its direction changes, to switch the label
-  const direction = useWatch({ control, name: `letters.${index}.direction` });
-  // Every field is a Controller: radios and selects need value/onChange.
-  // `ref` goes to inputRef, the real input, so a failed save can focus it.
-  const name = <K extends keyof RecordLetterRow>(key: K) =>
-    `letters.${index}.${key}` as const;
-  // Zod's messages are keys under recordLetter.errors
-  const errorText = (error?: { message?: string }) =>
-    error && t(`recordLetter.errors.${error.message as RecordLetterErrorKey}`);
-
-  return (
-    <>
-      <Stack
-        direction="row"
-        sx={{ justifyContent: 'space-between', alignItems: 'center' }}
-      >
-        <Controller
-          name={name('direction')}
-          control={control}
-          render={({ field }) => (
-            <RadioGroup row {...field} aria-label={t('recordLetter.direction')}>
-              <FormControlLabel
-                value="received"
-                control={<Radio />}
-                label={t('recordLetter.received')}
-              />
-              <FormControlLabel
-                value="sent"
-                control={<Radio />}
-                label={t('recordLetter.sent')}
-              />
-            </RadioGroup>
-          )}
-        />
-        {onRemove && (
-          <IconButton
-            onClick={onRemove}
-            aria-label={t('recordLetter.removeRow')}
-          >
-            <DeleteOutlineRounded />
-          </IconButton>
-        )}
-      </Stack>
-
-      <Controller
-        name={name('penpalId')}
-        control={control}
-        render={({ field: { ref, ...field }, fieldState: { error } }) => (
-          <TextField
-            select
-            required
-            label={
-              direction === 'received'
-                ? t('recordLetter.sender')
-                : t('recordLetter.recipient')
-            }
-            {...field}
-            inputRef={ref}
-            error={!!error}
-            helperText={errorText(error)}
-          >
-            {penpals.map((penpal) => (
-              <MenuItem key={penpal.id} value={penpal.id}>
-                {penpal.name}
-              </MenuItem>
-            ))}
-          </TextField>
-        )}
-      />
-
-      <Controller
-        name={name('date')}
-        control={control}
-        render={({ field: { ref, ...field }, fieldState: { error } }) => (
-          <TextField
-            type="date"
-            required
-            label={t('recordLetter.date')}
-            {...field}
-            inputRef={ref}
-            error={!!error}
-            helperText={errorText(error)}
-            slotProps={{
-              // The picker itself won't offer days after today
-              htmlInput: { max: todayLocal() },
-              // Keep the label above, clear of the browser's yyyy/mm/dd
-              inputLabel: { shrink: true },
-            }}
-          />
-        )}
-      />
-
-      <Controller
-        name={name('type')}
-        control={control}
-        render={({ field: { ref, ...field }, fieldState: { error } }) => (
-          <TextField
-            select
-            required
-            label={t('recordLetter.type')}
-            {...field}
-            inputRef={ref}
-            error={!!error}
-            helperText={errorText(error)}
-          >
-            {BUILT_IN_LETTER_TYPES.map((code) => (
-              <MenuItem key={code} value={code}>
-                {t(`letterTypes.${code}`)}
-              </MenuItem>
-            ))}
-          </TextField>
-        )}
-      />
-    </>
   );
 }

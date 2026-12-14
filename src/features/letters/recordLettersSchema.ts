@@ -4,8 +4,9 @@ import { todayLocal } from '@/lib/date';
 import { DIRECTIONS } from '@/storage/models';
 
 // One row: one letter. Error messages are keys under recordLetter.errors,
-// so the form can tell an empty date from a future one.
-const rowSchema = z.object({
+// so the form can tell an empty date from a future one. The edit form in
+// the letter detail dialog uses the same rules (editLetterSchema).
+export const letterRowSchema = z.object({
   direction: z.enum(DIRECTIONS),
   // '' until a pen pal is picked
   penpalId: z.string().min(1, 'penpalRequired'),
@@ -23,7 +24,7 @@ const rowSchema = z.object({
 // Fields and rules of the record letters form: one or more rows.
 // The rows sit under `letters`, as useFieldArray needs a named field.
 export const recordLettersSchema = z.object({
-  letters: z.array(rowSchema).min(1),
+  letters: z.array(letterRowSchema).min(1),
 });
 
 // The error messages above, all keys under recordLetter.errors

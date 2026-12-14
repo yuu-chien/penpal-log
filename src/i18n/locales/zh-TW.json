@@ -1,6 +1,7 @@
 {
   "common": {
     "backHome": "回首頁",
+    "cancel": "取消",
     "close": "關閉",
     "save": "儲存"
   },
@@ -79,6 +80,7 @@
     "recordFirst": "記錄第一封信",
     "month": "{{year}} 年 {{month}} 月",
     "day": "{{month}} 月 {{day}} 日",
+    "fullDate": "{{year}} 年 {{month}} 月 {{day}} 日",
     "unknownPenpal": "（找不到這位筆友）",
     "filters": {
       "direction": "類型",
@@ -88,6 +90,27 @@
       "unreplied": "尚未回覆",
       "noMatch": "沒有符合的信件。",
       "clear": "清除篩選"
+    }
+  },
+  "letterDetail": {
+    "receivedTitle": "收到的信",
+    "sentTitle": "寄出的信",
+    "editTitle": "編輯信件",
+    "summary": "摘要",
+    "edit": "編輯",
+    "delete": "刪除",
+    "confirmDelete": "確定刪除？",
+    "deleted": "已刪除這封信",
+    "deleteErrors": {
+      "notSignedIn": "登入已過期，還沒有刪除。請重新整理頁面後再登入。",
+      "network": "無法連線到 Google，還沒有刪除。請確認網路後再按一次。",
+      "unknown": "刪除時發生錯誤，還沒有刪除。請再按一次。"
+    },
+    "saveErrors": {
+      "notSignedIn": "登入已過期，這次的修改沒有存下來。請重新整理頁面後再登入。",
+      "network": "無法連線到 Google，還沒有存下來。請確認網路後再按一次儲存。",
+      "notFound": "找不到這封信，可能已在試算表中刪除。請重新整理頁面。",
+      "unknown": "儲存時發生錯誤，還沒有存下來。請再按一次儲存。"
     }
   },
   "penpals": {

@@ -7,7 +7,11 @@ import {
 import { createAppAsyncThunk } from '@/app/createAppAsyncThunk';
 import type { RootState } from '@/app/store';
 import { loadData } from '@/storage/dataSlice';
-import { toStorageErrorCode } from '@/storage/errors';
+import {
+  toStorageErrorCode,
+  toUpdateErrorCode,
+  type UpdateErrorCode,
+} from '@/storage/errors';
 import type { Letter } from '@/storage/models';
 
 import { sortNewestFirst, unrepliedLetterIds } from './letterQueries';
@@ -49,6 +53,54 @@ export const addLetters = createAppAsyncThunk(
   },
 );
 
+// What the detail dialog's edit form can change
+export type LetterChanges = Pick<
+  Letter,
+  'direction' | 'penpalId' | 'date' | 'type' | 'summary'
+>;
+
+// Thunks that change an existing letter, which can also fail with notFound
+const createUpdateThunk = createAppAsyncThunk.withTypes<{
+  rejectValue: UpdateErrorCode;
+}>();
+
+// Save changes to one letter. Like addLetters, the store only changes once
+// the spreadsheet has them; the dialog awaits it with .unwrap().
+export const updateLetter = createUpdateThunk(
+  'letters/update',
+  async (
+    { id, changes }: { id: string; changes: LetterChanges },
+    { getState, extra, rejectWithValue },
+  ) => {
+    const current = getState().letters.entities[id];
+    if (!current) return rejectWithValue('notFound');
+    const letter: Letter = {
+      ...current,
+      ...changes,
+      updatedAt: new Date().toISOString(),
+    };
+    try {
+      await extra.storage.updateLetter(letter);
+      return letter;
+    } catch (error) {
+      return rejectWithValue(toUpdateErrorCode(error));
+    }
+  },
+);
+
+// Delete one letter for good: there is no undo
+export const deleteLetter = createAppAsyncThunk(
+  'letters/delete',
+  async (id: string, { extra, rejectWithValue }) => {
+    try {
+      await extra.storage.deleteLetter(id);
+      return id;
+    } catch (error) {
+      return rejectWithValue(toStorageErrorCode(error));
+    }
+  },
+);
+
 const lettersSlice = createSlice({
   name: 'letters',
   initialState: lettersAdapter.getInitialState(),
@@ -60,6 +112,12 @@ const lettersSlice = createSlice({
       })
       .addCase(addLetters.fulfilled, (state, action) => {
         lettersAdapter.addMany(state, action.payload);
+      })
+      .addCase(updateLetter.fulfilled, (state, action) => {
+        lettersAdapter.setOne(state, action.payload);
+      })
+      .addCase(deleteLetter.fulfilled, (state, action) => {
+        lettersAdapter.removeOne(state, action.payload);
       });
   },
 });

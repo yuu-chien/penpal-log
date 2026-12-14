@@ -1,15 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeStore } from '@/app/store';
+import { loadData } from '@/storage/dataSlice';
 import { GoogleApiError } from '@/storage/googleApi';
+import type { Letter } from '@/storage/models';
 import { fakeStorage } from '@/test/fakeStorage';
 
 import {
   addLetters,
+  deleteLetter,
+  type LetterChanges,
   type NewLetter,
   selectAllLetters,
   selectLettersNewestFirst,
   selectUnrepliedLetterIds,
+  updateLetter,
 } from './lettersSlice';
 
 const rows: NewLetter[] = [
@@ -100,5 +105,124 @@ describe('addLetters', () => {
       'network',
     );
     expect(selectAllLetters(store.getState())).toEqual([]);
+  });
+});
+
+// A store that has loaded two letters, as after signing in
+async function storeWithLetters() {
+  const stored: Letter[] = [
+    {
+      id: 'l1',
+      penpalId: 'p1',
+      direction: 'received',
+      type: 'letter',
+      date: '2026-12-10',
+      summary: '',
+      noReplyNeeded: false,
+      createdAt: '2026-12-10T01:00:00.000Z',
+      updatedAt: '2026-12-10T01:00:00.000Z',
+    },
+    {
+      id: 'l2',
+      penpalId: 'p2',
+      direction: 'sent',
+      type: 'postcard',
+      date: '2026-12-11',
+      summary: '',
+      noReplyNeeded: false,
+      createdAt: '2026-12-11T01:00:00.000Z',
+      updatedAt: '2026-12-11T01:00:00.000Z',
+    },
+  ];
+  const storage = fakeStorage({ letters: stored });
+  const store = makeStore(undefined, storage);
+  await store.dispatch(loadData()).unwrap();
+  return { storage, store };
+}
+
+const changes: LetterChanges = {
+  direction: 'sent',
+  penpalId: 'p2',
+  date: '2026-12-12',
+  type: 'postcard',
+  summary: '聊到貓',
+};
+
+describe('updateLetter', () => {
+  it('saves the changes with a new updatedAt, then puts them in the store', async () => {
+    const { storage, store } = await storeWithLetters();
+
+    const letter = await store
+      .dispatch(updateLetter({ id: 'l1', changes }))
+      .unwrap();
+
+    expect(letter).toEqual({
+      ...changes,
+      id: 'l1',
+      noReplyNeeded: false,
+      createdAt: '2026-12-10T01:00:00.000Z',
+      updatedAt: '2026-12-13T08:30:00.000Z',
+    });
+    expect(storage.updateLetter).toHaveBeenCalledWith(letter);
+    expect(store.getState().letters.entities.l1).toEqual(letter);
+  });
+
+  it('changes nothing in the store until the storage has it', async () => {
+    const { storage, store } = await storeWithLetters();
+    storage.updateLetter.mockReturnValue(new Promise(() => {}));
+    const before = store.getState().letters.entities.l1;
+
+    void store.dispatch(updateLetter({ id: 'l1', changes }));
+
+    expect(store.getState().letters.entities.l1).toBe(before);
+  });
+
+  it('rejects with notFound when the row is gone from the sheet', async () => {
+    const { storage, store } = await storeWithLetters();
+    storage.stored.letters = [];
+
+    await expect(
+      store.dispatch(updateLetter({ id: 'l1', changes })).unwrap(),
+    ).rejects.toBe('notFound');
+    expect(store.getState().letters.entities.l1?.summary).toBe('');
+  });
+
+  it('rejects with notFound, calling nothing, for a letter not in the store', async () => {
+    const { storage, store } = await storeWithLetters();
+
+    await expect(
+      store.dispatch(updateLetter({ id: 'l9', changes })).unwrap(),
+    ).rejects.toBe('notFound');
+    expect(storage.updateLetter).not.toHaveBeenCalled();
+  });
+
+  it('rejects with a code when saving fails', async () => {
+    const { storage, store } = await storeWithLetters();
+    storage.updateLetter.mockRejectedValue(new GoogleApiError(0, 'offline'));
+
+    await expect(
+      store.dispatch(updateLetter({ id: 'l1', changes })).unwrap(),
+    ).rejects.toBe('network');
+  });
+});
+
+describe('deleteLetter', () => {
+  it('deletes it from the storage, then from the store', async () => {
+    const { storage, store } = await storeWithLetters();
+
+    await store.dispatch(deleteLetter('l1')).unwrap();
+
+    expect(storage.deleteLetter).toHaveBeenCalledWith('l1');
+    expect(selectAllLetters(store.getState()).map((l) => l.id)).toEqual(['l2']);
+  });
+
+  it('keeps it in the store and rejects with a code when deleting fails', async () => {
+    const { storage, store } = await storeWithLetters();
+    storage.deleteLetter.mockRejectedValue(new GoogleApiError(0, 'offline'));
+
+    await expect(store.dispatch(deleteLetter('l1')).unwrap()).rejects.toBe(
+      'network',
+    );
+    expect(selectAllLetters(store.getState())).toHaveLength(2);
   });
 });

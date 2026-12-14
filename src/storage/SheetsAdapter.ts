@@ -1,6 +1,14 @@
+import { NotFoundError } from './errors';
 import { googleFetch } from './googleApi';
 import { type Letter, letterSchema, type Penpal, penpalSchema } from './models';
-import { LETTER_COLUMNS, parseRows, PENPAL_COLUMNS, toRow } from './rows';
+import {
+  findRowIndex,
+  LETTER_COLUMNS,
+  parseRows,
+  PENPAL_COLUMNS,
+  toRow,
+  toRowByHeader,
+} from './rows';
 import type { LoadedData, StorageAdapter } from './StorageAdapter';
 
 // Storage in a spreadsheet in the user's own Google Drive.
@@ -80,6 +88,74 @@ export class SheetsAdapter implements StorageAdapter {
       },
     );
   }
+
+  async updateLetter(letter: Letter): Promise<void> {
+    const id = await this.getSpreadsheetId();
+    // Rows can be moved or sorted by hand, so the row is looked up by id
+    // each time rather than remembered
+    const values = await readTab(id, 'letters');
+    const index = findRowIndex(values, letter.id);
+    if (index === null) {
+      throw new NotFoundError(`No letter with id ${letter.id}`);
+    }
+    // Only that row, its cells in the sheet's own column order
+    await googleFetch(
+      `${SHEETS_API}/${id}/values/${range('letters', `A${index + 1}`)}?valueInputOption=RAW`,
+      {
+        method: 'PUT',
+        body: { values: [toRowByHeader(letter, values[0] ?? [])] },
+      },
+    );
+  }
+
+  async deleteLetter(letterId: string): Promise<void> {
+    const id = await this.getSpreadsheetId();
+    // Deleting a row needs the tab's numeric id, not its name. Both
+    // lookups at once.
+    const [values, tabId] = await Promise.all([
+      readTab(id, 'letters'),
+      getTabId(id, 'letters'),
+    ]);
+    const index = findRowIndex(values, letterId);
+    if (index === null) return; // Gone already
+    // Removes the whole row: the rows below move up, leaving no gap
+    await googleFetch(`${SHEETS_API}/${id}:batchUpdate`, {
+      method: 'POST',
+      body: {
+        requests: [
+          {
+            deleteDimension: {
+              range: {
+                sheetId: tabId,
+                dimension: 'ROWS',
+                startIndex: index, // 0-based, the end not included
+                endIndex: index + 1,
+              },
+            },
+          },
+        ],
+      },
+    });
+  }
+}
+
+// Every row of a tab, header row first
+async function readTab(spreadsheetId: string, tab: TabName) {
+  const { values = [] } = await googleFetch<{ values?: string[][] }>(
+    `${SHEETS_API}/${spreadsheetId}/values/${range(tab)}`,
+  );
+  return values;
+}
+
+// A tab's numeric id (sheetId), which requests that change the sheet's
+// structure use instead of its name
+async function getTabId(spreadsheetId: string, tab: TabName) {
+  const { sheets } = await googleFetch<{
+    sheets: { properties: { sheetId: number; title: string } }[];
+  }>(`${SHEETS_API}/${spreadsheetId}?fields=sheets.properties(sheetId,title)`);
+  const found = sheets.find((sheet) => sheet.properties.title === tab);
+  if (!found) throw new NotFoundError(`No ${tab} tab`);
+  return found.properties.sheetId;
 }
 
 async function findOrCreateSpreadsheet(): Promise<string> {

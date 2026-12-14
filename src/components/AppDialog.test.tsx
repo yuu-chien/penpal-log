@@ -49,6 +49,42 @@ describe('AppDialog', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
+  it('puts extra actions in the bottom bar, before the save button', () => {
+    render(
+      <AppDialog
+        open
+        onClose={() => {}}
+        title="編輯"
+        onSubmit={() => {}}
+        actions={<button type="button">取消</button>}
+      >
+        內容
+      </AppDialog>,
+    );
+
+    expect(
+      screen.getAllByRole('button').map((button) => button.textContent),
+    ).toEqual(['', '取消', '儲存']); // The first is the close icon
+  });
+
+  it('shows actions without a form, and no save button', () => {
+    render(
+      <AppDialog
+        open
+        onClose={() => {}}
+        title="說明"
+        actions={<button type="button">編輯</button>}
+      >
+        內容
+      </AppDialog>,
+    );
+
+    expect(screen.getByRole('button', { name: '編輯' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '儲存' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('closes a form with the close button and Esc, but not by clicking outside', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
