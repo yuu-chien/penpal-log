@@ -6,7 +6,8 @@ import type { Letter, Penpal } from './models';
 //
 // Each sheet's first row holds the column names (English codes). Reading
 // goes by those names rather than by position, so the app still works if
-// someone moves a column by hand. Writing uses the order below.
+// someone moves a column by hand. Adding rows uses the order below;
+// changing a row follows the sheet's header row (toRowByHeader).
 
 export const PENPAL_COLUMNS = [
   'id',
@@ -40,6 +41,32 @@ export function toRow<T extends Record<string, Cell>>(
   columns: readonly (keyof T)[],
 ): Cell[] {
   return columns.map((column) => item[column]);
+}
+
+// One item as a row, following a header row read from the sheet, so the
+// values land in the right columns even if someone moved them by hand.
+// Columns the item doesn't have get null, which the Sheets API leaves as
+// they are: a column the user added keeps what they wrote in it.
+export function toRowByHeader<T extends Record<string, Cell>>(
+  item: T,
+  header: readonly string[],
+): (Cell | null)[] {
+  return header.map((name) => {
+    const column = name.trim();
+    return Object.hasOwn(item, column) ? item[column]! : null;
+  });
+}
+
+// Where the row with this id is, as an index into the rows the Sheets API
+// returned (header row first, so 0 is the header): the sheet's row number
+// minus one. null when no row has it. The first one wins if the id was
+// copied to several rows.
+export function findRowIndex(values: string[][], id: string): number | null {
+  const [header = [], ...rows] = values;
+  const idColumn = header.findIndex((name) => name.trim() === 'id');
+  if (idColumn === -1) return null;
+  const found = rows.findIndex((row) => row[idColumn]?.trim() === id);
+  return found === -1 ? null : found + 1;
 }
 
 // Rows as the Sheets API returns them, header row first. Rows that break the

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { letterSchema, type Penpal, penpalSchema } from './models';
-import { LETTER_COLUMNS, parseRows, PENPAL_COLUMNS, toRow } from './rows';
+import {
+  findRowIndex,
+  LETTER_COLUMNS,
+  parseRows,
+  PENPAL_COLUMNS,
+  toRow,
+  toRowByHeader,
+} from './rows';
 
 const T1 = '2026-12-13T08:30:00.000Z';
 
@@ -178,6 +185,63 @@ describe('parseRows: letters', () => {
 
     expect(parseRows([header, custom], letterSchema).items[0]?.type).toBe(
       '卡片',
+    );
+  });
+});
+
+describe('toRowByHeader', () => {
+  it("follows the sheet's column order", () => {
+    expect(toRowByHeader(penpal, ['name', 'id', 'archived'])).toEqual([
+      '小明',
+      'p1',
+      false,
+    ]);
+  });
+
+  it('ignores spaces around column names', () => {
+    expect(toRowByHeader(penpal, [' id ', 'name'])).toEqual(['p1', '小明']);
+  });
+
+  it("leaves columns the item doesn't have as null, so they are kept", () => {
+    expect(toRowByHeader(penpal, ['id', 'myNotes', '', 'name'])).toEqual([
+      'p1',
+      null,
+      null,
+      '小明',
+    ]);
+  });
+});
+
+describe('findRowIndex', () => {
+  const values = [
+    ['name', 'id'],
+    ['小明', 'p1'],
+    ['小華', 'p2'],
+  ];
+
+  it('finds the row by its id column, wherever that column is', () => {
+    expect(findRowIndex(values, 'p2')).toBe(2);
+  });
+
+  it('returns null when no row has the id', () => {
+    expect(findRowIndex(values, 'p9')).toBeNull();
+  });
+
+  it('never matches the header row', () => {
+    expect(findRowIndex(values, 'id')).toBeNull();
+  });
+
+  it('returns null without an id column', () => {
+    expect(findRowIndex([['name'], ['小明']], 'p1')).toBeNull();
+  });
+
+  it('picks the first row when an id was copied', () => {
+    expect(findRowIndex([...values, ['複製', 'p1']], 'p1')).toBe(1);
+  });
+
+  it('skips short rows and ignores spaces around ids', () => {
+    expect(findRowIndex([['name', 'id'], ['空'], ['小明', ' p1 ']], 'p1')).toBe(
+      2,
     );
   });
 });

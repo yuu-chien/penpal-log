@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { NotFoundError } from './errors';
 import { GoogleApiError, googleFetch } from './googleApi';
 import type { Letter, Penpal } from './models';
 import { LETTER_COLUMNS, PENPAL_COLUMNS } from './rows';
@@ -46,6 +47,17 @@ function fakeGoogle({
     if (url.includes('values:batchGet')) {
       return Promise.resolve({
         valueRanges: [{ values: penpals }, { values: letters }],
+      });
+    }
+    if (method === 'GET' && url.endsWith('/values/letters')) {
+      return Promise.resolve({ values: letters });
+    }
+    if (url.includes('?fields=sheets.properties')) {
+      return Promise.resolve({
+        sheets: [
+          { properties: { sheetId: 0, title: 'penpals' } },
+          { properties: { sheetId: 42, title: 'letters' } },
+        ],
       });
     }
     return Promise.resolve({});
@@ -270,6 +282,126 @@ describe('SheetsAdapter', () => {
       await new SheetsAdapter().addLetters([]);
 
       expect(mockedFetch).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateLetter', () => {
+    const edited: Letter = {
+      id: 'l2',
+      penpalId: 'p1',
+      direction: 'sent',
+      type: 'postcard',
+      date: '2026-12-11',
+      summary: '聊到貓',
+      noReplyNeeded: false,
+      createdAt: T1,
+      updatedAt: '2026-12-14T01:00:00.000Z',
+    };
+    const otherRow = ['l2', 'p1', 'received', 'letter', '2026-12-10'];
+
+    it('overwrites only the row with that id', async () => {
+      fakeGoogle({ letters: [[...LETTER_COLUMNS], letterRow, otherRow] });
+
+      await new SheetsAdapter().updateLetter(edited);
+
+      const writes = calls().filter((c) => c.method !== 'GET');
+      expect(writes).toHaveLength(1);
+      expect(writes[0]?.method).toBe('PUT');
+      expect(writes[0]?.url).toContain(
+        '/spreadsheets/sheet-1/values/letters!A3?valueInputOption=RAW',
+      );
+      expect(writes[0]?.body).toEqual({
+        values: [
+          [
+            'l2',
+            'p1',
+            'sent',
+            'postcard',
+            '2026-12-11',
+            '聊到貓',
+            false,
+            T1,
+            '2026-12-14T01:00:00.000Z',
+          ],
+        ],
+      });
+    });
+
+    it("writes in the sheet's column order and keeps columns it doesn't know", async () => {
+      fakeGoogle({
+        letters: [
+          ['date', 'myNotes', 'id', 'summary'],
+          ['2026-12-10', '自己的筆記', 'l2', ''],
+        ],
+      });
+
+      await new SheetsAdapter().updateLetter(edited);
+
+      const write = calls().find((c) => c.method === 'PUT');
+      expect(write?.url).toContain('letters!A2');
+      expect(write?.body).toEqual({
+        values: [['2026-12-11', null, 'l2', '聊到貓']],
+      });
+    });
+
+    it('throws NotFoundError and writes nothing when no row has the id', async () => {
+      fakeGoogle();
+
+      await expect(
+        new SheetsAdapter().updateLetter(edited),
+      ).rejects.toBeInstanceOf(NotFoundError);
+      expect(calls().some((c) => c.method !== 'GET')).toBe(false);
+    });
+  });
+
+  describe('deleteLetter', () => {
+    it("deletes the letter's whole row from the letters tab", async () => {
+      fakeGoogle({
+        letters: [[...LETTER_COLUMNS], ['l0', 'p1'], letterRow],
+      });
+
+      await new SheetsAdapter().deleteLetter('l1');
+
+      const writes = calls().filter((c) => c.method !== 'GET');
+      expect(writes).toHaveLength(1);
+      expect(writes[0]?.url).toContain('/spreadsheets/sheet-1:batchUpdate');
+      expect(writes[0]?.body).toEqual({
+        requests: [
+          {
+            deleteDimension: {
+              range: {
+                sheetId: 42,
+                dimension: 'ROWS',
+                startIndex: 2,
+                endIndex: 3,
+              },
+            },
+          },
+        ],
+      });
+    });
+
+    it('does nothing when the letter is gone already', async () => {
+      fakeGoogle();
+
+      await expect(
+        new SheetsAdapter().deleteLetter('l9'),
+      ).resolves.toBeUndefined();
+      expect(calls().some((c) => c.method !== 'GET')).toBe(false);
+    });
+
+    it('throws NotFoundError when the letters tab is missing', async () => {
+      fakeGoogle();
+      const answer = mockedFetch.getMockImplementation()!;
+      mockedFetch.mockImplementation((url, init) =>
+        url.includes('?fields=sheets.properties')
+          ? Promise.resolve({ sheets: [] })
+          : answer(url, init),
+      );
+
+      await expect(
+        new SheetsAdapter().deleteLetter('l1'),
+      ).rejects.toBeInstanceOf(NotFoundError);
     });
   });
 });
