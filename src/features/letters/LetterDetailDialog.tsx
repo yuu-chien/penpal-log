@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
 import EditRounded from '@mui/icons-material/EditRounded';
 import { Alert, Button, Stack, TextField, Typography } from '@mui/material';
 
@@ -10,7 +11,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AppDialog } from '@/components/AppDialog';
 import { selectAllPenpals } from '@/features/penpals/penpalsSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
-import type { UpdateErrorCode } from '@/storage/errors';
+import type { StorageErrorCode, UpdateErrorCode } from '@/storage/errors';
 import {
   BUILT_IN_LETTER_TYPES,
   type Letter,
@@ -19,7 +20,7 @@ import {
 
 import { editLetterSchema, type EditLetterValues } from './editLetterSchema';
 import { LetterFields } from './LetterFields';
-import { updateLetter } from './lettersSlice';
+import { deleteLetter, updateLetter } from './lettersSlice';
 import { useLetterLabels } from './useLetterLabels';
 
 // The edit form, filled in from the letter. A pen pal that is gone (removed
@@ -42,26 +43,41 @@ interface LetterDetailDialogProps {
   letterId: string | null;
   open: boolean;
   onClose: () => void;
+  // Called once the letter is deleted; close the dialog then
+  onDeleted: () => void;
 }
 
 // One letter, opened from the list. Shows it first; the edit button turns
-// the dialog into a form for it.
+// the dialog into a form for it, and the delete button deletes it after
+// asking once more.
 //
 // Give it a new `key` each time it opens, so it always opens showing the
-// letter rather than still editing from last time.
+// letter rather than still editing, or still asking, from last time.
 export function LetterDetailDialog({
   letterId,
   open,
   onClose,
+  onDeleted,
 }: LetterDetailDialogProps) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const penpals = useAppSelector(selectAllPenpals);
   const { fullDateLabel, typeLabel, penpalName } = useLetterLabels();
   // Read from the store, so the dialog shows changes as soon as they're saved
-  const letter = useAppSelector((state) =>
+  const storedLetter = useAppSelector((state) =>
     letterId ? state.letters.entities[letterId] : undefined,
   );
+  // Once deleted, the letter leaves the store while the dialog is still
+  // fading out: keep showing it as it was until then. (Updating state while
+  // rendering is how React suggests following a value like this.)
+  const [lastLetter, setLastLetter] = useState(storedLetter);
+  if (storedLetter && storedLetter !== lastLetter) setLastLetter(storedLetter);
+  const letter = storedLetter ?? lastLetter;
+
+  // Deleting takes two presses: the first only asks "Delete for good?"
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<StorageErrorCode | null>(null);
 
   const [isEditing, setIsEditing] = useState(false);
   const [saveError, setSaveError] = useState<UpdateErrorCode | null>(null);
@@ -77,7 +93,29 @@ export function LetterDetailDialog({
     if (!letter) return;
     reset(toFormValues(letter, penpals));
     setSaveError(null);
+    // Coming back from editing, the delete button asks from the start again
+    setIsConfirmingDelete(false);
+    setDeleteError(null);
     setIsEditing(true);
+  };
+
+  const handleDelete = async () => {
+    if (!letterId) return;
+    if (!isConfirmingDelete) {
+      setIsConfirmingDelete(true);
+      return;
+    }
+    setDeleteError(null);
+    setIsDeleting(true);
+    try {
+      await dispatch(deleteLetter(letterId)).unwrap();
+      onDeleted();
+    } catch (code) {
+      // Still asking, so pressing once more tries again
+      setDeleteError(code as StorageErrorCode);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   // Back to showing the letter; whatever was typed is dropped
@@ -145,13 +183,29 @@ export function LetterDetailDialog({
             {t('common.cancel')}
           </Button>
         ) : (
-          <Button
-            variant="contained"
-            startIcon={<EditRounded />}
-            onClick={startEditing}
-          >
-            {t('letterDetail.edit')}
-          </Button>
+          <>
+            {/* On the far left, away from the edit button */}
+            <Button
+              color="error"
+              variant={isConfirmingDelete ? 'contained' : 'text'}
+              startIcon={<DeleteOutlineRounded />}
+              onClick={() => void handleDelete()}
+              loading={isDeleting}
+              sx={{ mr: 'auto' }}
+            >
+              {isConfirmingDelete
+                ? t('letterDetail.confirmDelete')
+                : t('letterDetail.delete')}
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<EditRounded />}
+              onClick={startEditing}
+              disabled={isDeleting}
+            >
+              {t('letterDetail.edit')}
+            </Button>
+          </>
         )
       }
     >
@@ -182,26 +236,37 @@ export function LetterDetailDialog({
           />
         </Stack>
       ) : (
-        // A description list: each label (dt) names the value after it (dd)
-        <Stack component="dl" spacing={2} sx={{ m: 0 }}>
-          {fields.map(({ label, value }) => (
-            <div key={label}>
-              <Typography component="dt" variant="body2" color="text.secondary">
-                {label}
-              </Typography>
-              <Typography
-                component="dd"
-                // Keep the line breaks typed into a summary
-                sx={{
-                  m: 0,
-                  whiteSpace: 'pre-wrap',
-                  overflowWrap: 'anywhere',
-                }}
-              >
-                {value}
-              </Typography>
-            </div>
-          ))}
+        <Stack spacing={2}>
+          {deleteError && (
+            <Alert severity="error">
+              {t(`letterDetail.deleteErrors.${deleteError}`)}
+            </Alert>
+          )}
+          {/* A description list: each label (dt) names the value after it (dd) */}
+          <Stack component="dl" spacing={2} sx={{ m: 0 }}>
+            {fields.map(({ label, value }) => (
+              <div key={label}>
+                <Typography
+                  component="dt"
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  {label}
+                </Typography>
+                <Typography
+                  component="dd"
+                  // Keep the line breaks typed into a summary
+                  sx={{
+                    m: 0,
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {value}
+                </Typography>
+              </div>
+            ))}
+          </Stack>
         </Stack>
       )}
     </AppDialog>

@@ -98,6 +98,14 @@
     "editTitle": "編輯信件",
     "summary": "摘要",
     "edit": "編輯",
+    "delete": "刪除",
+    "confirmDelete": "確定刪除？",
+    "deleted": "已刪除這封信",
+    "deleteErrors": {
+      "notSignedIn": "登入已過期，還沒有刪除。請重新整理頁面後再登入。",
+      "network": "無法連線到 Google，還沒有刪除。請確認網路後再按一次。",
+      "unknown": "刪除時發生錯誤，還沒有刪除。請再按一次。"
+    },
     "saveErrors": {
       "notSignedIn": "登入已過期，這次的修改沒有存下來。請重新整理頁面後再登入。",
       "network": "無法連線到 Google，還沒有存下來。請確認網路後再按一次儲存。",

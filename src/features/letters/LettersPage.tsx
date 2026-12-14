@@ -37,7 +37,7 @@ import { useLetterLabels } from './useLetterLabels';
 // Tapping a letter opens it in a dialog.
 export function LettersPage() {
   const { t } = useTranslation();
-  const { openRecord } = useOutletContext<AppLayoutContext>();
+  const { openRecord, showMessage } = useOutletContext<AppLayoutContext>();
   const letters = useAppSelector(selectLettersNewestFirst);
   const unrepliedIds = useAppSelector(selectUnrepliedLetterIds);
   const { monthLabel, dayLabel, typeLabel, penpalName } = useLetterLabels();
@@ -139,6 +139,10 @@ export function LettersPage() {
         letterId={detailId}
         open={isDetailOpen}
         onClose={() => setIsDetailOpen(false)}
+        onDeleted={() => {
+          setIsDetailOpen(false);
+          showMessage(t('letterDetail.deleted'));
+        }}
       />
     </Stack>
   );

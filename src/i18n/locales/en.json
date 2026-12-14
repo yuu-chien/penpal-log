@@ -98,6 +98,14 @@
     "editTitle": "Edit letter",
     "summary": "Summary",
     "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete for good?",
+    "deleted": "Letter deleted",
+    "deleteErrors": {
+      "notSignedIn": "Your sign-in has expired, so the letter wasn't deleted. Reload the page and sign in again.",
+      "network": "Couldn't reach Google, so the letter isn't deleted yet. Check your connection and press it again.",
+      "unknown": "Something went wrong, so the letter isn't deleted yet. Press it again."
+    },
     "saveErrors": {
       "notSignedIn": "Your sign-in has expired, so your changes weren't saved. Reload the page and sign in again.",
       "network": "Couldn't reach Google, so this isn't saved yet. Check your connection and press Save again.",

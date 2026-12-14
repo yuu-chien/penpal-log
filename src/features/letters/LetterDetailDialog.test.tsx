@@ -353,3 +353,97 @@ describe('editing a letter', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('deleting a letter', () => {
+  const dialog = () => screen.getByRole('dialog');
+  const button = (name: string) =>
+    within(dialog()).getByRole('button', { name });
+
+  it('asks once more before deleting', async () => {
+    const { user, storage } = await openLetter([letter({ id: 'a' })]);
+
+    await user.click(button('刪除'));
+
+    expect(button('確定刪除？')).toBeInTheDocument();
+    expect(storage.deleteLetter).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole('dialog', { name: '收到的信' }),
+    ).toBeInTheDocument();
+  });
+
+  it('deletes on the second press, closes and says so', async () => {
+    const { user, storage } = await openLetter([
+      letter({ id: 'a', date: '2026-12-13' }),
+      letter({ id: 'b', date: '2026-12-01' }),
+    ]);
+
+    await user.click(button('刪除'));
+    await user.click(button('確定刪除？'));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(storage.deleteLetter).toHaveBeenCalledExactlyOnceWith('a');
+    expect(screen.getByText('已刪除這封信')).toBeInTheDocument();
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent('12 月 1 日');
+  });
+
+  it('keeps the letter, still asking, when deleting fails', async () => {
+    const { user, storage } = await openLetter([letter({ id: 'a' })]);
+    storage.deleteLetter.mockRejectedValueOnce(
+      new GoogleApiError(0, 'offline'),
+    );
+
+    await user.click(button('刪除'));
+    await user.click(button('確定刪除？'));
+
+    expect(
+      await within(dialog()).findByText(
+        '無法連線到 Google，還沒有刪除。請確認網路後再按一次。',
+      ),
+    ).toBeInTheDocument();
+    expect(shownFields(dialog())).toHaveLength(3);
+
+    // One more press tries again
+    await user.click(button('確定刪除？'));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(storage.deleteLetter).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks from the start again after editing', async () => {
+    const { user } = await openLetter([letter({ id: 'a' })]);
+
+    await user.click(button('刪除'));
+    await user.click(button('編輯'));
+    await user.click(button('取消'));
+
+    expect(button('刪除')).toBeInTheDocument();
+  });
+
+  it('asks from the start again when opened again', async () => {
+    const { user } = await openLetter([letter({ id: 'a' })]);
+
+    await user.click(button('刪除'));
+    await user.click(button('關閉'));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    await user.click(within(screen.getByRole('listitem')).getByRole('button'));
+
+    expect(button('刪除')).toBeInTheDocument();
+  });
+
+  it('is not offered while editing', async () => {
+    const { user } = await openLetter([letter({ id: 'a' })]);
+
+    await user.click(button('編輯'));
+
+    expect(
+      within(dialog()).queryByRole('button', { name: '刪除' }),
+    ).not.toBeInTheDocument();
+  });
+});
