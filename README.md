@@ -18,6 +18,16 @@ npm run dev
 
 The app runs at `http://localhost:5173`. That origin must be listed under "Authorized JavaScript origins" in your Google OAuth client.
 
+## Deployment
+
+Every push to `main` that passes the checks is deployed to GitHub Pages by `.github/workflows/ci.yml`. To deploy your own copy:
+
+1. **Settings → Pages → Build and deployment → Source**: choose "GitHub Actions".
+2. **Settings → Secrets and variables → Actions → Variables**: add `VITE_GOOGLE_CLIENT_ID` with your OAuth Client ID. It is a variable rather than a secret because the ID ends up in the built JavaScript anyway.
+3. In your Google OAuth client, add `https://<your-user>.github.io` to "Authorized JavaScript origins" (the origin only, without the repository path).
+
+The build is served from `/<repository>/`, set by `base` in `vite.config.ts`. Change it if your repository has another name.
+
 ## License
 
 [MIT](./LICENSE)

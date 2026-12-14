@@ -6,10 +6,11 @@ on:
   push:
     branches: [main]
 
-# Cancel an older run on the same branch when a new commit is pushed
+# A new commit on a pull request cancels the older run. On main every run
+# finishes, so a deploy is never cut off halfway.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -45,3 +46,39 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # A repository variable (Settings > Secrets and variables > Actions >
+          # Variables), not a secret: the client ID ends up in the built
+          # JavaScript anyway. Kept out of the repo so forks use their own.
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+
+      # Only on main: hand the built site to the deploy job below
+      - name: Upload site
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: deploy
+    # Only after every check passed, and only for main
+    needs: checks
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # Publish to GitHub Pages
+      id-token: write # Prove to Pages that this run is from this repo
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Without it, sign-in on the site would only show an error
+      - name: Check the Google client ID is set
+        if: vars.VITE_GOOGLE_CLIENT_ID == ''
+        run: |
+          echo "::error::Add the repository variable VITE_GOOGLE_CLIENT_ID first."
+          exit 1
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
