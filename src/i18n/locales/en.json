@@ -1,6 +1,7 @@
 {
   "common": {
     "backHome": "Back to home",
+    "cancel": "Cancel",
     "close": "Close",
     "save": "Save"
   },
@@ -94,7 +95,15 @@
   "letterDetail": {
     "receivedTitle": "Letter received",
     "sentTitle": "Letter sent",
-    "summary": "Summary"
+    "editTitle": "Edit letter",
+    "summary": "Summary",
+    "edit": "Edit",
+    "saveErrors": {
+      "notSignedIn": "Your sign-in has expired, so your changes weren't saved. Reload the page and sign in again.",
+      "network": "Couldn't reach Google, so this isn't saved yet. Check your connection and press Save again.",
+      "notFound": "This letter can't be found. It may have been deleted in the spreadsheet. Reload the page.",
+      "unknown": "Something went wrong, so this isn't saved yet. Press Save again."
+    }
   },
   "penpals": {
     "title": "Pen pals",

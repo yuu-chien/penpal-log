@@ -1,6 +1,7 @@
 {
   "common": {
     "backHome": "回首頁",
+    "cancel": "取消",
     "close": "關閉",
     "save": "儲存"
   },
@@ -94,7 +95,15 @@
   "letterDetail": {
     "receivedTitle": "收到的信",
     "sentTitle": "寄出的信",
-    "summary": "摘要"
+    "editTitle": "編輯信件",
+    "summary": "摘要",
+    "edit": "編輯",
+    "saveErrors": {
+      "notSignedIn": "登入已過期，這次的修改沒有存下來。請重新整理頁面後再登入。",
+      "network": "無法連線到 Google，還沒有存下來。請確認網路後再按一次儲存。",
+      "notFound": "找不到這封信，可能已在試算表中刪除。請重新整理頁面。",
+      "unknown": "儲存時發生錯誤，還沒有存下來。請再按一次儲存。"
+    }
   },
   "penpals": {
     "title": "筆友",

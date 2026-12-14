@@ -46,8 +46,11 @@ export function LettersPage() {
   // dialog keeps showing it while it fades out.
   const [detailId, setDetailId] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  // A new key on each opening builds the dialog afresh (see LetterDetailDialog)
+  const [detailKey, setDetailKey] = useState(0);
   const openDetail = (id: string) => {
     setDetailId(id);
+    setDetailKey((key) => key + 1);
     setIsDetailOpen(true);
   };
 
@@ -132,6 +135,7 @@ export function LettersPage() {
       ))}
 
       <LetterDetailDialog
+        key={detailKey}
         letterId={detailId}
         open={isDetailOpen}
         onClose={() => setIsDetailOpen(false)}
