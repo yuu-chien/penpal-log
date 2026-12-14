@@ -79,6 +79,7 @@
     "recordFirst": "記錄第一封信",
     "month": "{{year}} 年 {{month}} 月",
     "day": "{{month}} 月 {{day}} 日",
+    "fullDate": "{{year}} 年 {{month}} 月 {{day}} 日",
     "unknownPenpal": "（找不到這位筆友）",
     "filters": {
       "direction": "類型",
@@ -89,6 +90,11 @@
       "noMatch": "沒有符合的信件。",
       "clear": "清除篩選"
     }
+  },
+  "letterDetail": {
+    "receivedTitle": "收到的信",
+    "sentTitle": "寄出的信",
+    "summary": "摘要"
   },
   "penpals": {
     "title": "筆友",

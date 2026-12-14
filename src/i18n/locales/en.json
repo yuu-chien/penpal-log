@@ -79,6 +79,7 @@
     "recordFirst": "Record your first letter",
     "month": "{{monthName}} {{year}}",
     "day": "{{monthName}} {{day}}",
+    "fullDate": "{{monthName}} {{day}}, {{year}}",
     "unknownPenpal": "(pen pal not found)",
     "filters": {
       "direction": "Type",
@@ -89,6 +90,11 @@
       "noMatch": "No letters match.",
       "clear": "Clear filters"
     }
+  },
+  "letterDetail": {
+    "receivedTitle": "Letter received",
+    "sentTitle": "Letter sent",
+    "summary": "Summary"
   },
   "penpals": {
     "title": "Pen pals",
