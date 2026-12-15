@@ -13,8 +13,8 @@ import { MailOpen, MailSend } from 'lucide-react';
 
 import type { Letter } from '@/storage/models';
 
-import { groupByMonth } from './letterQueries';
-import { useLetterLabels } from './useLetterLabels';
+import { useLetterLabels } from '../hooks/useLetterLabels';
+import { groupByMonth } from '../store/letterQueries';
 
 type LetterListProps = {
   // Already sorted, newest first

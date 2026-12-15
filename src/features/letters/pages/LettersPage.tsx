@@ -9,14 +9,18 @@ import { MailPlus } from 'lucide-react';
 import type { AppLayoutContext } from '@/components/AppLayout';
 import { useAppSelector } from '@/hooks/storeHooks';
 
-import { LetterDetailDialog } from './LetterDetailDialog';
-import { LetterFilters } from './LetterFilters';
-import { LetterList } from './LetterList';
-import { type LetterFilter, matchesFilter, NO_FILTER } from './letterQueries';
+import { LetterDetailDialog } from '../components/LetterDetailDialog';
+import { LetterFilters } from '../components/LetterFilters';
+import { LetterList } from '../components/LetterList';
+import {
+  type LetterFilter,
+  matchesFilter,
+  NO_FILTER,
+} from '../store/letterQueries';
 import {
   selectLettersNewestFirst,
   selectUnrepliedLetterIds,
-} from './lettersSlice';
+} from '../store/lettersSlice';
 
 export function LettersPage() {
   const { t } = useTranslation();

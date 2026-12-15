@@ -15,7 +15,7 @@ import type { Letter, Penpal } from '@/storage/models';
 import { fakeStorage } from '@/test/fakeStorage';
 import { renderRoute } from '@/test/renderRoute';
 
-import { updateLetter } from './lettersSlice';
+import { updateLetter } from '../store/lettersSlice';
 
 const T1 = '2026-12-01T08:30:00.000Z';
 const ming: Penpal = {

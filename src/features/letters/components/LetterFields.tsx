@@ -23,7 +23,7 @@ import { BUILT_IN_LETTER_TYPES, type Penpal } from '@/storage/models';
 import type {
   RecordLetterErrorKey,
   RecordLetterRow,
-} from './recordLettersSchema';
+} from '../schemas/recordLettersSchema';
 
 interface LetterFieldsProps<T extends FieldValues> {
   control: Control<T>;

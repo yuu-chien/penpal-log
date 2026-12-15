@@ -17,17 +17,18 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { StickyNotePlus, StickyNoteX } from 'lucide-react';
 
 import { AppDialog } from '@/components/AppDialog';
-import { selectAllPenpals } from '@/features/penpals/penpalsSlice';
+import { selectAllPenpals } from '@/features/penpals/store/penpalsSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 import { todayLocal } from '@/lib/date';
 import type { StorageErrorCode } from '@/storage/errors';
 
-import { LetterFields } from './LetterFields';
-import { addLetters } from './lettersSlice';
 import {
   recordLettersSchema,
   type RecordLettersValues,
-} from './recordLettersSchema';
+} from '../schemas/recordLettersSchema';
+import { addLetters } from '../store/lettersSlice';
+
+import { LetterFields } from './LetterFields';
 
 const emptyForm = (): RecordLettersValues => ({
   letters: [

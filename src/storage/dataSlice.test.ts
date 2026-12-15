@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { makeStore } from '@/app/store';
 import { AuthError } from '@/auth/googleAuth';
-import { selectAllLetters } from '@/features/letters/lettersSlice';
-import { selectAllPenpals } from '@/features/penpals/penpalsSlice';
+import { selectAllLetters } from '@/features/letters/store/lettersSlice';
+import { selectAllPenpals } from '@/features/penpals/store/penpalsSlice';
 import { fakeStorage } from '@/test/fakeStorage';
 
 import {

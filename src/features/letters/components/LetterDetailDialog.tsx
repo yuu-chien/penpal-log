@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { MailPen, MailX } from 'lucide-react';
 
 import { AppDialog } from '@/components/AppDialog';
-import { selectAllPenpals } from '@/features/penpals/penpalsSlice';
+import { selectAllPenpals } from '@/features/penpals/store/penpalsSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 import type { StorageErrorCode, UpdateErrorCode } from '@/storage/errors';
 import {
@@ -17,10 +17,14 @@ import {
   type Penpal,
 } from '@/storage/models';
 
-import { editLetterSchema, type EditLetterValues } from './editLetterSchema';
+import { useLetterLabels } from '../hooks/useLetterLabels';
+import {
+  editLetterSchema,
+  type EditLetterValues,
+} from '../schemas/editLetterSchema';
+import { deleteLetter, updateLetter } from '../store/lettersSlice';
+
 import { LetterFields } from './LetterFields';
-import { deleteLetter, updateLetter } from './lettersSlice';
-import { useLetterLabels } from './useLetterLabels';
 
 // A pen pal removed from the sheet by hand can't be picked, so that field starts empty
 function toFormValues(letter: Letter, penpals: Penpal[]): EditLetterValues {

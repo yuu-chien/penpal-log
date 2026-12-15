@@ -9,10 +9,10 @@ import {
   ToggleButtonGroup,
 } from '@mui/material';
 
-import { selectAllPenpals } from '@/features/penpals/penpalsSlice';
+import { selectAllPenpals } from '@/features/penpals/store/penpalsSlice';
 import { useAppSelector } from '@/hooks/storeHooks';
 
-import type { LetterFilter } from './letterQueries';
+import type { LetterFilter } from '../store/letterQueries';
 
 interface LetterFiltersProps {
   value: LetterFilter;

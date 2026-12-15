@@ -16,9 +16,9 @@ import { UserRoundPlus } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 
-import { PenpalFormDialog } from './PenpalFormDialog';
-import type { PenpalFormValues } from './penpalFormSchema';
-import { addPenpal, selectAllPenpals } from './penpalsSlice';
+import { PenpalFormDialog } from '../components/PenpalFormDialog';
+import type { PenpalFormValues } from '../schemas/penpalFormSchema';
+import { addPenpal, selectAllPenpals } from '../store/penpalsSlice';
 
 export function PenpalsPage() {
   const { t } = useTranslation();

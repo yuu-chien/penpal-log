@@ -6,7 +6,7 @@ import { loadData } from '@/storage/dataSlice';
 import { toStorageErrorCode } from '@/storage/errors';
 import type { Penpal } from '@/storage/models';
 
-import type { PenpalFormValues } from './penpalFormSchema';
+import type { PenpalFormValues } from '../schemas/penpalFormSchema';
 
 const penpalsAdapter = createEntityAdapter<Penpal>();
 
