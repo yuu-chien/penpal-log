@@ -7,12 +7,12 @@ import { Button, Stack, Typography } from '@mui/material';
 import { ArrowLeft, MailPlus } from 'lucide-react';
 
 import type { AppLayoutContext } from '@/components/AppLayout';
-import { LetterDetailDialog } from '@/features/letters/LetterDetailDialog';
-import { LetterList } from '@/features/letters/LetterList';
-import { selectLettersForPenpal } from '@/features/letters/lettersSlice';
+import { LetterDetailDialog } from '@/features/letters/components/LetterDetailDialog';
+import { LetterList } from '@/features/letters/components/LetterList';
+import { selectLettersForPenpal } from '@/features/letters/store/lettersSlice';
 import { useAppSelector } from '@/hooks/storeHooks';
 
-import { selectPenpalById } from './penpalsSlice';
+import { selectPenpalById } from '../store/penpalsSlice';
 
 export function PenpalPage() {
   const { t } = useTranslation();

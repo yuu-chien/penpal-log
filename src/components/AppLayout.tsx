@@ -13,7 +13,7 @@ import {
 
 import { Menu } from 'lucide-react';
 
-import { RecordLetterDialog } from '@/features/letters/RecordLetterDialog';
+import { RecordLetterDialog } from '@/features/letters/components/RecordLetterDialog';
 import { useIsTabletUp } from '@/hooks/useIsTabletUp';
 
 import { MenuDrawer } from './MenuDrawer';

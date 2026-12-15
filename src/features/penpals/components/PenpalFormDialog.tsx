@@ -9,7 +9,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AppDialog } from '@/components/AppDialog';
 import type { StorageErrorCode } from '@/storage/errors';
 
-import { penpalFormSchema, type PenpalFormValues } from './penpalFormSchema';
+import {
+  penpalFormSchema,
+  type PenpalFormValues,
+} from '../schemas/penpalFormSchema';
 
 const emptyValues: PenpalFormValues = {
   name: '',

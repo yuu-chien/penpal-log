@@ -1,8 +1,8 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 
 import { authReducer } from '@/auth/authSlice';
-import { lettersReducer } from '@/features/letters/lettersSlice';
-import { penpalsReducer } from '@/features/penpals/penpalsSlice';
+import { lettersReducer } from '@/features/letters/store/lettersSlice';
+import { penpalsReducer } from '@/features/penpals/store/penpalsSlice';
 import { dataReducer } from '@/storage/dataSlice';
 import { SheetsAdapter } from '@/storage/SheetsAdapter';
 import type { StorageAdapter } from '@/storage/StorageAdapter';
