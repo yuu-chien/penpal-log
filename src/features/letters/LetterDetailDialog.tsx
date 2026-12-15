@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
-import EditRounded from '@mui/icons-material/EditRounded';
 import { Alert, Button, Stack, TextField, Typography } from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { MailPen, MailX } from 'lucide-react';
 
 import { AppDialog } from '@/components/AppDialog';
 import { selectAllPenpals } from '@/features/penpals/penpalsSlice';
@@ -188,7 +187,7 @@ export function LetterDetailDialog({
             <Button
               color="error"
               variant={isConfirmingDelete ? 'contained' : 'text'}
-              startIcon={<DeleteOutlineRounded />}
+              startIcon={<MailX />}
               onClick={() => void handleDelete()}
               loading={isDeleting}
               sx={{ mr: 'auto' }}
@@ -199,7 +198,7 @@ export function LetterDetailDialog({
             </Button>
             <Button
               variant="contained"
-              startIcon={<EditRounded />}
+              startIcon={<MailPen />}
               onClick={startEditing}
               disabled={isDeleting}
             >

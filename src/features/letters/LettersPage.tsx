@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext } from 'react-router';
 
-import AddRounded from '@mui/icons-material/AddRounded';
 import { Button, Stack, Typography } from '@mui/material';
+
+import { MailPlus } from 'lucide-react';
 
 import type { AppLayoutContext } from '@/components/AppLayout';
 import { useAppSelector } from '@/hooks/storeHooks';
@@ -53,7 +54,7 @@ export function LettersPage() {
           <Typography color="text.secondary">{t('letters.empty')}</Typography>
           <Button
             variant="contained"
-            startIcon={<AddRounded />}
+            startIcon={<MailPlus />}
             onClick={openRecord}
           >
             {t('letters.recordFirst')}

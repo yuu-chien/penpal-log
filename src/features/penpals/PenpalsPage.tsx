@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 
-import AddRounded from '@mui/icons-material/AddRounded';
 import {
   Button,
   List,
@@ -12,6 +11,8 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
+
+import { UserRoundPlus } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 
@@ -45,7 +46,7 @@ export function PenpalsPage() {
         {penpals.length > 0 && (
           <Button
             variant="contained"
-            startIcon={<AddRounded />}
+            startIcon={<UserRoundPlus />}
             onClick={openForm}
           >
             {t('penpals.add')}
@@ -59,7 +60,7 @@ export function PenpalsPage() {
           <Typography color="text.secondary">{t('penpals.empty')}</Typography>
           <Button
             variant="contained"
-            startIcon={<AddRounded />}
+            startIcon={<UserRoundPlus />}
             onClick={openForm}
           >
             {t('penpals.addFirst')}

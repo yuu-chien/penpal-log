@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 
-import AddRounded from '@mui/icons-material/AddRounded';
 import {
   AppBar,
   Box,
@@ -11,6 +10,8 @@ import {
   Toolbar,
   Typography,
 } from '@mui/material';
+
+import { MailPlus } from 'lucide-react';
 
 import { RecordLetterDialog } from '@/features/letters/RecordLetterDialog';
 import { useIsTabletUp } from '@/hooks/useIsTabletUp';
@@ -71,7 +72,7 @@ export function AppLayout() {
             {isTabletUp && (
               <Button
                 variant="contained"
-                startIcon={<AddRounded />}
+                startIcon={<MailPlus />}
                 onClick={openRecord}
                 aria-label={t('recordLetter.title')}
               >

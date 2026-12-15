@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useOutletContext, useParams } from 'react-router';
 
-import AddRounded from '@mui/icons-material/AddRounded';
-import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
 import { Button, Stack, Typography } from '@mui/material';
+
+import { ArrowLeft, MailPlus } from 'lucide-react';
 
 import type { AppLayoutContext } from '@/components/AppLayout';
 import { LetterDetailDialog } from '@/features/letters/LetterDetailDialog';
@@ -41,7 +41,7 @@ export function PenpalPage() {
     <Button
       component={RouterLink}
       to="/penpals"
-      startIcon={<ArrowBackRounded />}
+      startIcon={<ArrowLeft />}
       sx={{ alignSelf: 'flex-start' }}
     >
       {t('penpal.back')}
@@ -74,7 +74,7 @@ export function PenpalPage() {
           </Typography>
           <Button
             variant="contained"
-            startIcon={<AddRounded />}
+            startIcon={<MailPlus />}
             onClick={openRecord}
           >
             {t('letters.recordFirst')}

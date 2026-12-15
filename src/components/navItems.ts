@@ -1,29 +1,31 @@
-import HomeOutlined from '@mui/icons-material/HomeOutlined';
-import MailOutlined from '@mui/icons-material/MailOutlined';
-import PeopleOutlined from '@mui/icons-material/PeopleOutlined';
-import SettingsOutlined from '@mui/icons-material/SettingsOutlined';
+import {
+  FolderOpen,
+  Mailbox,
+  SlidersHorizontal,
+  UsersCollaboration,
+} from 'lucide-react';
 
 // The one list of navigation destinations. The bottom bar (phones) and the
 // side bar (tablets and up) both render from it.
 export const navItems = [
-  { key: 'home', path: '/', labelKey: 'nav.home', icon: HomeOutlined },
+  { key: 'home', path: '/', labelKey: 'nav.home', icon: Mailbox },
   {
     key: 'letters',
     path: '/letters',
     labelKey: 'nav.letters',
-    icon: MailOutlined,
+    icon: FolderOpen,
   },
   {
     key: 'penpals',
     path: '/penpals',
     labelKey: 'nav.penpals',
-    icon: PeopleOutlined,
+    icon: UsersCollaboration,
   },
   {
     key: 'settings',
     path: '/settings',
     labelKey: 'nav.settings',
-    icon: SettingsOutlined,
+    icon: SlidersHorizontal,
   },
 ] as const;
 

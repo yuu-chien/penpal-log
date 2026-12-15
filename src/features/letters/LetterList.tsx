@@ -1,7 +1,5 @@
 import { useTranslation } from 'react-i18next';
 
-import CallMadeRounded from '@mui/icons-material/CallMadeRounded';
-import CallReceivedRounded from '@mui/icons-material/CallReceivedRounded';
 import {
   List,
   ListItem,
@@ -10,6 +8,8 @@ import {
   ListItemText,
   Typography,
 } from '@mui/material';
+
+import { MailOpen, MailSend } from 'lucide-react';
 
 import type { Letter } from '@/storage/models';
 
@@ -50,13 +50,15 @@ export function LetterList({
               sx={{ px: 1, borderRadius: 1 }}
             >
               <ListItemIcon>
-                {/* titleAccess names the icon for screen readers */}
+                {/* role and aria-label name the icon for screen readers;
+                    without them Lucide hides it with aria-hidden */}
                 {letter.direction === 'received' ? (
-                  <CallReceivedRounded
-                    titleAccess={t('recordLetter.received')}
+                  <MailOpen
+                    role="img"
+                    aria-label={t('recordLetter.received')}
                   />
                 ) : (
-                  <CallMadeRounded titleAccess={t('recordLetter.sent')} />
+                  <MailSend role="img" aria-label={t('recordLetter.sent')} />
                 )}
               </ListItemIcon>
               <ListItemText
