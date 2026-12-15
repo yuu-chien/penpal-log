@@ -81,12 +81,5 @@ export const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
     },
-    MuiBottomNavigation: {
-      styleOverrides: {
-        root: ({ theme }) => ({
-          backgroundColor: theme.vars.palette.background.default,
-        }),
-      },
-    },
   },
 });

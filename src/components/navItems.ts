@@ -1,12 +1,17 @@
 import {
+  BadgeInfo,
+  BookKey,
   FolderOpen,
   Mailbox,
   SlidersHorizontal,
   UsersCollaboration,
 } from 'lucide-react';
 
-// The one list of navigation destinations. The bottom bar (phones) and the
-// side bar (tablets and up) both render from it.
+// Width of the side bar (tablets and up) and of the menu (phones)
+export const NAV_WIDTH = 160;
+
+// The one list of navigation destinations. The side bar (tablets and up)
+// and the menu (phones) both render from it, through NavList.
 export const navItems = [
   { key: 'home', path: '/', labelKey: 'nav.home', icon: Mailbox },
   {
@@ -26,6 +31,20 @@ export const navItems = [
     path: '/settings',
     labelKey: 'nav.settings',
     icon: SlidersHorizontal,
+  },
+  {
+    // About page
+    key: 'about',
+    path: '/about',
+    labelKey: 'nav.about',
+    icon: BadgeInfo,
+  },
+  {
+    // Privacy page
+    key: 'privacy',
+    path: '/privacy',
+    labelKey: 'nav.privacy',
+    icon: BookKey,
   },
 ] as const;
 

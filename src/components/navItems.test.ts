@@ -9,6 +9,8 @@ describe('getActiveNavKey', () => {
     ['/penpals', 'penpals'],
     ['/penpals/abc', 'penpals'],
     ['/settings', 'settings'],
+    ['/about', 'about'],
+    ['/privacy', 'privacy'],
   ])('highlights the right item for %s', (pathname, expected) => {
     expect(getActiveNavKey(pathname)).toBe(expected);
   });
