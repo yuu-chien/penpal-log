@@ -19,31 +19,25 @@ import { useIsTabletUp } from '@/hooks/useIsTabletUp';
 import { MenuDrawer } from './MenuDrawer';
 import { SideNav } from './SideNav';
 
-// What pages can use from the layout, through useOutletContext()
+// Given to pages through useOutletContext()
 export interface AppLayoutContext {
-  // Open the record letters dialog, e.g. from an empty state
   openRecord: () => void;
-  // A short message at the bottom that goes away by itself, e.g. after
-  // saving or deleting
   showMessage: (message: string) => void;
 }
 
 export function AppLayout() {
   const isTabletUp = useIsTabletUp();
   const { t } = useTranslation();
-  // Phones only: the menu that slides in from the left
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  // Lives here because the header button and pages (e.g. an empty state)
-  // open the same dialog
+  // Lives here so that any page can open it through the outlet context
   const [isRecordOpen, setIsRecordOpen] = useState(false);
-  // A new key on each opening builds the dialog afresh (see RecordLetterDialog)
+  // A new key on each opening rebuilds the dialog, instead of resetting it in an effect
   const [recordKey, setRecordKey] = useState(0);
   const openRecord = () => {
     setRecordKey((key) => key + 1);
     setIsRecordOpen(true);
   };
-  // The message at the bottom. Its text stays while it fades out, so the
-  // text doesn't change as it closes.
+  // Separate from isMessageShown, so the text stays while the message fades out
   const [isMessageShown, setIsMessageShown] = useState(false);
   const [message, setMessage] = useState('');
   const showMessage = (text: string) => {
@@ -51,16 +45,12 @@ export function AppLayout() {
     setIsMessageShown(true);
   };
 
-  // "Recorded 2 letters" after saving
   const handleSaved = (count: number) => {
     setIsRecordOpen(false);
     showMessage(t('recordLetter.saved', { count }));
   };
 
   return (
-    // Side nav on the left, everything else in a column on the right.
-    // On phones the side nav is a menu instead, so the column takes the
-    // full width.
     <Box sx={{ display: 'flex', minHeight: '100dvh' }}>
       {isTabletUp ? (
         <SideNav />

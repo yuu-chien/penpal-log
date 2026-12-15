@@ -53,9 +53,7 @@ describe('routes', () => {
     const user = userEvent.setup();
     const { router } = renderRoute('/');
 
-    // Phone width in tests: each page is picked from the menu. While the
-    // menu is open, the rest of the page is hidden from screen readers, so
-    // wait for it to close before looking at the page.
+    // The open menu hides the page from screen readers, so wait for it to close
     const goTo = async (name: string) => {
       await user.click(screen.getByRole('button', { name: '開啟選單' }));
       await user.click(screen.getByRole('link', { name }));

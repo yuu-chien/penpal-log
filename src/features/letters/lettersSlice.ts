@@ -16,18 +16,14 @@ import type { Letter } from '@/storage/models';
 
 import { sortNewestFirst, unrepliedLetterIds } from './letterQueries';
 
-// Letters by id, kept in the order they were added
 const lettersAdapter = createEntityAdapter<Letter>();
 
-// What the record form fills in for each letter; the rest is set here
 export type NewLetter = Pick<
   Letter,
   'direction' | 'penpalId' | 'date' | 'type'
 >;
 
-// Save several letters in one request. The store only changes once the
-// spreadsheet has them: await dispatch(addLetters(rows)).unwrap() in the
-// form, so it can stay open and keep the input if saving fails.
+// The store only changes once the spreadsheet has them, so a failed save keeps the form open
 export const addLetters = createAppAsyncThunk(
   'letters/add',
   async (newLetters: NewLetter[], { extra, rejectWithValue }) => {
@@ -53,19 +49,16 @@ export const addLetters = createAppAsyncThunk(
   },
 );
 
-// What the detail dialog's edit form can change
 export type LetterChanges = Pick<
   Letter,
   'direction' | 'penpalId' | 'date' | 'type' | 'summary'
 >;
 
-// Thunks that change an existing letter, which can also fail with notFound
+// Changing an existing letter can also fail with notFound
 const createUpdateThunk = createAppAsyncThunk.withTypes<{
   rejectValue: UpdateErrorCode;
 }>();
 
-// Save changes to one letter. Like addLetters, the store only changes once
-// the spreadsheet has them; the dialog awaits it with .unwrap().
 export const updateLetter = createUpdateThunk(
   'letters/update',
   async (
@@ -88,7 +81,6 @@ export const updateLetter = createUpdateThunk(
   },
 );
 
-// Delete one letter for good: there is no undo
 export const deleteLetter = createAppAsyncThunk(
   'letters/delete',
   async (id: string, { extra, rejectWithValue }) => {
@@ -128,21 +120,17 @@ export const { selectAll: selectAllLetters } = lettersAdapter.getSelectors(
   (state: RootState) => state.letters,
 );
 
-// Every letter, newest first. Recomputed only when the letters change.
 export const selectLettersNewestFirst = createSelector(
   [selectAllLetters],
   sortNewestFirst,
 );
 
-// One pen pal's letters, newest first:
-// useAppSelector((state) => selectLettersForPenpal(state, penpalId))
 export const selectLettersForPenpal = createSelector(
   [selectLettersNewestFirst, (_state: RootState, penpalId: string) => penpalId],
   (letters, penpalId) =>
     letters.filter((letter) => letter.penpalId === penpalId),
 );
 
-// Ids of the letters not replied to yet
 export const selectUnrepliedLetterIds = createSelector(
   [selectAllLetters],
   unrepliedLetterIds,

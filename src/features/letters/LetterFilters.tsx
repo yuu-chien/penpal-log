@@ -19,8 +19,6 @@ interface LetterFiltersProps {
   onChange: (value: LetterFilter) => void;
 }
 
-// Direction, pen pal and "not replied to yet", in one row that wraps on
-// narrow screens
 export function LetterFilters({ value, onChange }: LetterFiltersProps) {
   const { t } = useTranslation();
   const penpals = useAppSelector(selectAllPenpals);
@@ -37,7 +35,7 @@ export function LetterFilters({ value, onChange }: LetterFiltersProps) {
         exclusive
         size="small"
         value={value.direction}
-        // Pressing the selected button again gives null: keep the choice
+        // Pressing the selected button again gives null; keep the choice
         onChange={(_event, direction: LetterFilter['direction'] | null) => {
           if (direction) set({ direction });
         }}
@@ -71,7 +69,7 @@ export function LetterFilters({ value, onChange }: LetterFiltersProps) {
         variant={value.unrepliedOnly ? 'filled' : 'outlined'}
         color={value.unrepliedOnly ? 'primary' : 'default'}
         onClick={() => set({ unrepliedOnly: !value.unrepliedOnly })}
-        // Tells screen readers it is an on / off button, and which
+        // A Chip doesn't tell screen readers it's a toggle by itself
         aria-pressed={value.unrepliedOnly}
       />
     </Stack>

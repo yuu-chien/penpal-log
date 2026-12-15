@@ -12,7 +12,6 @@ const row: RecordLetterRow = {
   type: 'letter',
 };
 
-// The error messages (translation keys) for a form with these rows
 function errorsFor(...rows: object[]) {
   const result = recordLettersSchema.safeParse({ letters: rows });
   return result.success ? [] : result.error.issues.map((i) => i.message);
@@ -20,7 +19,7 @@ function errorsFor(...rows: object[]) {
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
-  // Local time: 13 December 2026, 7:30 in the morning
+  // Before 8:00 in Taiwan, UTC is still the day before
   vi.setSystemTime(new Date(2026, 11, 13, 7, 30));
 });
 

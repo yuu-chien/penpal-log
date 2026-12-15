@@ -8,11 +8,11 @@ import {
   requestAccessToken,
 } from './googleAuth';
 
-// What the app knows about signing in. The token itself is not here: Redux
-// DevTools shows the whole store, so the token stays in googleAuth.ts.
+// No token here: Redux DevTools shows the whole store, so it stays in
+// googleAuth.ts
 export interface AuthState {
   status: 'signedOut' | 'signingIn' | 'signedIn' | 'error';
-  expiresAt: number | null; // When the token expires, in ms since 1970
+  expiresAt: number | null; // ms since 1970
   error: AuthErrorCode | null;
 }
 
@@ -22,9 +22,8 @@ const initialState: AuthState = {
   error: null,
 };
 
-// Open Google's popup and sign in. Dispatch it directly in a click handler:
-// createAsyncThunk runs the function below right away, inside the click, so
-// the browser lets the popup open.
+// Dispatch it in a click handler: createAsyncThunk runs the function right
+// away, still inside the click, so the browser lets the popup open
 export const signIn = createAsyncThunk<
   number,
   void,

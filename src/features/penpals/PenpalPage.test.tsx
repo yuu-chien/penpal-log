@@ -32,7 +32,6 @@ const letter = (fields: Partial<Letter> & Pick<Letter, 'id'>): Letter => ({
   ...fields,
 });
 
-// A store with Ming and Hua, and the given letters
 function stateWith(letters: Letter[]): Partial<RootState> {
   return {
     penpals: {
@@ -70,7 +69,6 @@ describe('PenpalPage', () => {
     expect(december).toHaveLength(2);
     expect(december[0]).toHaveTextContent('12 月 5 日');
     expect(december[1]).toHaveTextContent('12 月 1 日');
-    // Hua's letter is not here
     expect(screen.queryByText(/12 月 10 日/)).not.toBeInTheDocument();
   });
 

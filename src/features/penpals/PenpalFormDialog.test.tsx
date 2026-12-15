@@ -19,8 +19,7 @@ function renderDialog() {
   return { onSave, onClose, user: userEvent.setup() };
 }
 
-// Required fields carry an asterisk in their accessible name, so match
-// labels by their start
+// Required fields' names end with an asterisk, so match by the start
 const nameField = () => screen.getByRole('textbox', { name: /^收件姓名/ });
 const addressField = () => screen.getByRole('textbox', { name: /^地址/ });
 
@@ -57,7 +56,6 @@ describe('PenpalFormDialog', () => {
     expect(await screen.findByText('請填寫收件姓名')).toBeInTheDocument();
     expect(screen.getByText('請填寫地址')).toBeInTheDocument();
     expect(onSave).not.toHaveBeenCalled();
-    // The first invalid field gets the focus, so the user can type right away
     expect(nameField()).toHaveFocus();
   });
 
@@ -73,7 +71,6 @@ describe('PenpalFormDialog', () => {
     expect(addressField()).toHaveValue('');
   });
 
-  // The cancel button at the bottom does what the close button does
   it.each(['關閉', '取消'])('clears what was typed on %s', async (button) => {
     const { onClose, user } = renderDialog();
 

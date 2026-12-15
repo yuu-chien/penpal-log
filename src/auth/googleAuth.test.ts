@@ -4,8 +4,7 @@ type GoogleAuth = typeof import('./googleAuth');
 
 const NOW = 1_800_000_000_000;
 
-// A stand-in for Google's GIS library. respond() and fail() play the part of
-// Google calling back once the user is done with the popup.
+// respond() and fail() play Google calling back after the popup
 function fakeGis({ grantAll = true } = {}) {
   let config:
     | {

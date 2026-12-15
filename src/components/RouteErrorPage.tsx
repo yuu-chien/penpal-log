@@ -7,7 +7,6 @@ import {
 
 import { Button, Stack, Typography } from '@mui/material';
 
-// Shown when a page throws while rendering, instead of a blank screen
 export function RouteErrorPage() {
   const error = useRouteError();
   const { t } = useTranslation();

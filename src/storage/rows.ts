@@ -2,12 +2,8 @@ import type { z } from 'zod';
 
 import type { Letter, Penpal } from './models';
 
-// Turning spreadsheet rows into data and back.
-//
-// Each sheet's first row holds the column names (English codes). Reading
-// goes by those names rather than by position, so the app still works if
-// someone moves a column by hand. Adding rows uses the order below;
-// changing a row follows the sheet's header row (toRowByHeader).
+// Reading goes by header names, not position, so columns moved by hand
+// still work.
 
 export const PENPAL_COLUMNS = [
   'id',
@@ -35,7 +31,6 @@ export const LETTER_COLUMNS = [
 
 export type Cell = string | boolean;
 
-// One item as a row, in the given column order
 export function toRow<T extends Record<string, Cell>>(
   item: T,
   columns: readonly (keyof T)[],
@@ -43,10 +38,8 @@ export function toRow<T extends Record<string, Cell>>(
   return columns.map((column) => item[column]);
 }
 
-// One item as a row, following a header row read from the sheet, so the
-// values land in the right columns even if someone moved them by hand.
-// Columns the item doesn't have get null, which the Sheets API leaves as
-// they are: a column the user added keeps what they wrote in it.
+// Unknown columns get null, which the Sheets API skips, so a column the user
+// added keeps its content
 export function toRowByHeader<T extends Record<string, Cell>>(
   item: T,
   header: readonly string[],
@@ -57,10 +50,8 @@ export function toRowByHeader<T extends Record<string, Cell>>(
   });
 }
 
-// Where the row with this id is, as an index into the rows the Sheets API
-// returned (header row first, so 0 is the header): the sheet's row number
-// minus one. null when no row has it. The first one wins if the id was
-// copied to several rows.
+// Index into values (0 is the header), i.e. the sheet's row number minus one.
+// The first match wins if an id was copied to several rows.
 export function findRowIndex(values: string[][], id: string): number | null {
   const [header = [], ...rows] = values;
   const idColumn = header.findIndex((name) => name.trim() === 'id');
@@ -69,8 +60,7 @@ export function findRowIndex(values: string[][], id: string): number | null {
   return found === -1 ? null : found + 1;
 }
 
-// Rows as the Sheets API returns them, header row first. Rows that break the
-// schema are skipped and counted, so one bad row doesn't break the app.
+// Bad rows are skipped and counted, so one doesn't break the app
 export function parseRows<T>(
   values: string[][],
   schema: z.ZodType<T>,

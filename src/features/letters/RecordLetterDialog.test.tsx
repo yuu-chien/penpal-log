@@ -30,13 +30,11 @@ const withPenpals: Partial<RootState> = {
   },
 };
 
-// Open the dialog with the record button on the letters page
 async function openDialog(user: User) {
   await user.click(screen.getByRole('button', { name: '記錄信件' }));
   return screen.getByRole('dialog', { name: '記錄信件' });
 }
 
-// Pick an option from the select labelled `label` in row `row` (0-based)
 async function pick(user: User, label: RegExp, option: string, row = 0) {
   const dialog = screen.getByRole('dialog');
   await user.click(
@@ -52,7 +50,7 @@ const dateInputs = () =>
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
-  // Local time: 13 December 2026, 7:30 in the morning
+  // Before 8:00 in Taiwan, UTC is still the day before
   vi.setSystemTime(new Date(2026, 11, 13, 7, 30));
 });
 
@@ -94,7 +92,6 @@ describe('RecordLetterDialog', () => {
     expect(within(dialog).getByRole('radio', { name: '收到' })).toBeChecked();
     expect(dateInputs()).toHaveLength(1);
     expect(dateInputs()[0]).toHaveValue('2026-12-13');
-    // The picker won't offer days after today
     expect(dateInputs()[0]).toHaveAttribute('max', '2026-12-13');
     expect(
       within(dialog).queryByRole('button', { name: '刪除這一封' }),
@@ -162,11 +159,9 @@ describe('RecordLetterDialog', () => {
     ).toBeChecked();
     const kinds = within(dialog).getAllByRole('combobox', { name: /種類/ });
     expect(kinds[1]).toHaveTextContent('明信片');
-    // The pen pal starts empty
     const penpals = within(dialog).getAllByRole('combobox', { name: /收件人/ });
     expect(penpals[1]).not.toHaveTextContent('小明');
 
-    // With two rows, each can be removed
     const removeButtons = within(dialog).getAllByRole('button', {
       name: '刪除這一封',
     });
@@ -233,7 +228,6 @@ describe('RecordLetterDialog', () => {
       within(dialog).getByRole('combobox', { name: /寄件人/ }),
     ).toHaveTextContent('小明');
 
-    // Saving again works
     await user.click(within(dialog).getByRole('button', { name: '儲存' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -241,7 +235,6 @@ describe('RecordLetterDialog', () => {
     expect(storage.stored.letters).toHaveLength(1);
   });
 
-  // The cancel button at the bottom does what the close button does
   it.each(['關閉', '取消'])('starts fresh after %s', async (button) => {
     const user = userEvent.setup();
     renderRoute('/letters', withPenpals);

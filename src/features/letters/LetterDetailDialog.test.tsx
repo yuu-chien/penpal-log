@@ -54,8 +54,7 @@ function stateWith(letters: Letter[]): Partial<RootState> {
   };
 }
 
-// Open the letters page and tap the letter at this position. The storage
-// holds the same letters, so they can be changed.
+// The storage holds the same letters, so they can be changed
 async function openLetter(letters: Letter[], index = 0) {
   const user = userEvent.setup();
   const rendered = renderRoute(
@@ -68,7 +67,6 @@ async function openLetter(letters: Letter[], index = 0) {
   return { user, ...rendered };
 }
 
-// Each label (dt) with the value after it (dd), as pairs
 function shownFields(dialog: HTMLElement) {
   return within(dialog)
     .getAllByRole('term')
@@ -406,7 +404,6 @@ describe('deleting a letter', () => {
     ).toBeInTheDocument();
     expect(shownFields(dialog())).toHaveLength(3);
 
-    // One more press tries again
     await user.click(button('確定刪除？'));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

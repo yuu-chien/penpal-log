@@ -2,9 +2,7 @@ import { defineConfig, mergeConfig } from 'vitest/config';
 
 import viteConfig from './vite.config.ts';
 
-// Reuse vite.config.ts (plugins, @ alias) and add test-only settings.
-// vite.config.ts is a function (its base depends on build or dev), so it is
-// called with the same arguments first.
+// vite.config.ts is a function, so call it before merging
 export default defineConfig((configEnv) =>
   mergeConfig(
     viteConfig(configEnv),

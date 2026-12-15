@@ -14,8 +14,6 @@ import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 
 import { loadData, selectDataError, selectDataStatus } from './dataSlice';
 
-// After signing in: load everything from the spreadsheet before showing
-// the app, with a spinner while loading and a retry when it fails
 export function DataGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
