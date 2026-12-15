@@ -40,15 +40,11 @@ export function LettersPage() {
   );
 
   return (
-    <>
+    <Stack spacing={2}>
       <Stack
         direction="row"
         spacing={1}
-        sx={{
-          mb: 2,
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
+        sx={{ justifyContent: 'space-between', alignItems: 'center' }}
       >
         <Typography variant="h1">{t('letters.title')}</Typography>
         <Button
@@ -99,6 +95,6 @@ export function LettersPage() {
           showMessage(t('letterDetail.deleted'));
         }}
       />
-    </>
+    </Stack>
   );
 }
