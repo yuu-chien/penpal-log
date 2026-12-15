@@ -12,6 +12,7 @@ import {
   type LetterChanges,
   type NewLetter,
   selectAllLetters,
+  selectLettersForPenpal,
   selectLettersNewestFirst,
   selectUnrepliedLetterIds,
   updateLetter,
@@ -203,6 +204,56 @@ describe('updateLetter', () => {
     await expect(
       store.dispatch(updateLetter({ id: 'l1', changes })).unwrap(),
     ).rejects.toBe('network');
+  });
+});
+
+describe('selectLettersForPenpal', () => {
+  const newLetters: NewLetter[] = [
+    {
+      direction: 'received',
+      penpalId: 'p1',
+      date: '2026-12-01',
+      type: 'letter',
+    },
+    { direction: 'sent', penpalId: 'p2', date: '2026-12-05', type: 'letter' },
+    { direction: 'sent', penpalId: 'p1', date: '2026-12-08', type: 'postcard' },
+    {
+      direction: 'received',
+      penpalId: 'p1',
+      date: '2026-12-08',
+      type: 'letter',
+    },
+  ];
+
+  it("lists only that pen pal's letters, newest first", async () => {
+    const store = makeStore(undefined, fakeStorage());
+    const [first, , second, third] = await store
+      .dispatch(addLetters(newLetters))
+      .unwrap();
+
+    // Same day: the one recorded later comes first
+    expect(selectLettersForPenpal(store.getState(), 'p1')).toEqual([
+      third,
+      second,
+      first,
+    ]);
+  });
+
+  it('gives an empty list for a pen pal with no letters', async () => {
+    const store = makeStore(undefined, fakeStorage());
+    await store.dispatch(addLetters(newLetters)).unwrap();
+
+    expect(selectLettersForPenpal(store.getState(), 'p9')).toEqual([]);
+  });
+
+  it('gives back the same array while nothing changes', async () => {
+    const store = makeStore(undefined, fakeStorage());
+    await store.dispatch(addLetters(newLetters)).unwrap();
+    const state = store.getState();
+
+    expect(selectLettersForPenpal(state, 'p1')).toBe(
+      selectLettersForPenpal(state, 'p1'),
+    );
   });
 });
 

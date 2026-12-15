@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router';
 
 import AddRounded from '@mui/icons-material/AddRounded';
 import {
   Button,
   List,
   ListItem,
+  ListItemButton,
   ListItemText,
   Stack,
   Typography,
@@ -66,8 +68,18 @@ export function PenpalsPage() {
       ) : (
         <List disablePadding>
           {penpals.map((penpal) => (
-            <ListItem key={penpal.id} disableGutters>
-              <ListItemText primary={penpal.name} secondary={penpal.address} />
+            // The whole row is a link to the pen pal's page
+            <ListItem key={penpal.id} disablePadding>
+              <ListItemButton
+                component={RouterLink}
+                to={`/penpals/${penpal.id}`}
+                sx={{ px: 1, borderRadius: 1 }}
+              >
+                <ListItemText
+                  primary={penpal.name}
+                  secondary={penpal.address}
+                />
+              </ListItemButton>
             </ListItem>
           ))}
         </List>

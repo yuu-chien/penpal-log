@@ -23,11 +23,13 @@ describe('routes', () => {
     expect(screen.getByRole('heading', { name: '筆友' })).toBeInTheDocument();
   });
 
-  it('shows the penpal page with the id from the URL', () => {
+  it('shows the penpal page for the id in the URL', () => {
+    // No pen pal with this id in an empty store
     renderRoute('/penpals/abc');
 
-    expect(screen.getByRole('heading', { name: '筆友頁' })).toBeInTheDocument();
-    expect(screen.getByText(/abc/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: '找不到這位筆友' }),
+    ).toBeInTheDocument();
   });
 
   it('shows the not found page for unknown paths', () => {

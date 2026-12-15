@@ -39,8 +39,7 @@
   },
   "home": {
     "title": "Home",
-    "placeholder": "Letters to reply to and letters you're waiting on will be listed here.",
-    "demoPenpal": "Sample pen pal page"
+    "placeholder": "Letters to reply to and letters you're waiting on will be listed here."
   },
   "recordLetter": {
     "title": "Record a letter",
@@ -135,8 +134,10 @@
     }
   },
   "penpal": {
-    "title": "Pen pal",
-    "placeholder": "The letter timeline and stats will go here. Pen pal id: {{id}}"
+    "back": "All pen pals",
+    "empty": "No letters with {{name}} yet. Note them down as they come and go.",
+    "notFound": "Pen pal not found",
+    "notFoundHint": "They may have been deleted from the spreadsheet. Have a look at the pen pals list."
   },
   "settings": {
     "title": "Settings",

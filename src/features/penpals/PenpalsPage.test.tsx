@@ -60,6 +60,17 @@ describe('PenpalsPage', () => {
     expect(screen.getByText('台北市中正區')).toBeInTheDocument();
   });
 
+  it("opens a pen pal's page when the row is tapped", async () => {
+    const user = userEvent.setup();
+    const { router } = renderRoute('/penpals', {
+      penpals: { ids: ['p1'], entities: { p1: ming } },
+    });
+
+    await user.click(screen.getByRole('link', { name: /小明/ }));
+
+    expect(router.state.location.pathname).toBe('/penpals/p1');
+  });
+
   it('saves pen pals to the storage and lists them', async () => {
     const user = userEvent.setup();
     const { storage } = renderRoute('/penpals');

@@ -134,6 +134,14 @@ export const selectLettersNewestFirst = createSelector(
   sortNewestFirst,
 );
 
+// One pen pal's letters, newest first:
+// useAppSelector((state) => selectLettersForPenpal(state, penpalId))
+export const selectLettersForPenpal = createSelector(
+  [selectLettersNewestFirst, (_state: RootState, penpalId: string) => penpalId],
+  (letters, penpalId) =>
+    letters.filter((letter) => letter.penpalId === penpalId),
+);
+
 // Ids of the letters not replied to yet
 export const selectUnrepliedLetterIds = createSelector(
   [selectAllLetters],
