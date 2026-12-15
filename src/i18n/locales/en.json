@@ -39,8 +39,7 @@
   },
   "home": {
     "title": "Home",
-    "placeholder": "Letters to reply to and letters you're waiting on will be listed here.",
-    "demoPenpal": "Sample pen pal page"
+    "placeholder": "Letters to reply to and letters you're waiting on will be listed here."
   },
   "recordLetter": {
     "title": "Record a letter",
