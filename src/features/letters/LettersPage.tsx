@@ -45,8 +45,26 @@ export function LettersPage() {
   );
 
   return (
-    <Stack spacing={2}>
-      <Typography variant="h1">{t('letters.title')}</Typography>
+    <>
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{
+          mb: 2,
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <Typography variant="h1">{t('letters.title')}</Typography>
+        <Button
+          variant="contained"
+          startIcon={<MailPlus />}
+          onClick={openRecord}
+          aria-label={t('recordLetter.title')}
+        >
+          {t('nav.add')}
+        </Button>
+      </Stack>
 
       {letters.length === 0 ? (
         // Empty state: one line on what to do, and a button to do it
@@ -88,6 +106,6 @@ export function LettersPage() {
           showMessage(t('letterDetail.deleted'));
         }}
       />
-    </Stack>
+    </>
   );
 }

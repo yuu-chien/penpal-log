@@ -6,10 +6,13 @@
     "save": "儲存"
   },
   "nav": {
+    "about": "關於",
     "add": "記錄",
     "home": "首頁",
     "letters": "信件",
+    "openMenu": "開啟選單",
     "penpals": "筆友",
+    "privacy": "隱私權",
     "settings": "設定"
   },
   "signIn": {
@@ -143,6 +146,14 @@
     "title": "設定",
     "language": "語言",
     "placeholder": "之後會放登入狀態與匯出。"
+  },
+  "about": {
+    "title": "關於",
+    "placeholder": "之後會放 PenpalLog 的介紹。"
+  },
+  "privacy": {
+    "title": "隱私權政策",
+    "placeholder": "之後會放隱私權政策。"
   },
   "notFound": {
     "title": "找不到這個頁面"

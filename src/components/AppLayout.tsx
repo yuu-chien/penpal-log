@@ -5,18 +5,18 @@ import { Outlet } from 'react-router';
 import {
   AppBar,
   Box,
-  Button,
+  IconButton,
   Snackbar,
   Toolbar,
   Typography,
 } from '@mui/material';
 
-import { MailPlus } from 'lucide-react';
+import { Menu } from 'lucide-react';
 
 import { RecordLetterDialog } from '@/features/letters/RecordLetterDialog';
 import { useIsTabletUp } from '@/hooks/useIsTabletUp';
 
-import { BottomNav } from './BottomNav';
+import { MenuDrawer } from './MenuDrawer';
 import { SideNav } from './SideNav';
 
 // What pages can use from the layout, through useOutletContext()
@@ -31,8 +31,10 @@ export interface AppLayoutContext {
 export function AppLayout() {
   const isTabletUp = useIsTabletUp();
   const { t } = useTranslation();
-  // Lives here because the header button (tablets and up) and the bottom
-  // navigation (phones) open the same dialog
+  // Phones only: the menu that slides in from the left
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // Lives here because the header button and pages (e.g. an empty state)
+  // open the same dialog
   const [isRecordOpen, setIsRecordOpen] = useState(false);
   // A new key on each opening builds the dialog afresh (see RecordLetterDialog)
   const [recordKey, setRecordKey] = useState(0);
@@ -57,28 +59,33 @@ export function AppLayout() {
 
   return (
     // Side nav on the left, everything else in a column on the right.
-    // On phones there is no side nav, so the column takes the full width.
+    // On phones the side nav is a menu instead, so the column takes the
+    // full width.
     <Box sx={{ display: 'flex', minHeight: '100dvh' }}>
-      {isTabletUp && <SideNav />}
+      {isTabletUp ? (
+        <SideNav />
+      ) : (
+        <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+      )}
 
       <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
         <AppBar position="sticky">
-          <Toolbar sx={{ justifyContent: 'space-between' }}>
-            {/* TODO: replace with the app's display name once decided */}
-            <Typography variant="h6" component="div">
-              penpal-log
-            </Typography>
-            {/* Phones use the + in the bottom navigation instead */}
-            {isTabletUp && (
-              <Button
-                variant="contained"
-                startIcon={<MailPlus />}
-                onClick={openRecord}
-                aria-label={t('recordLetter.title')}
+          <Toolbar>
+            {!isTabletUp && (
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={() => setIsMenuOpen(true)}
+                aria-label={t('nav.openMenu')}
+                aria-expanded={isMenuOpen}
+                sx={{ mr: 1 }}
               >
-                {t('nav.add')}
-              </Button>
+                <Menu />
+              </IconButton>
             )}
+            <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+              PenpalLog
+            </Typography>
           </Toolbar>
         </AppBar>
 
@@ -87,14 +94,8 @@ export function AppLayout() {
           sx={{
             flexGrow: 1,
             width: '100%',
-            maxWidth: 720,
-            mx: 'auto',
-            px: 2,
-            pt: 2,
-            // On phones, leave room for the fixed bottom navigation
-            pb: isTabletUp
-              ? 2
-              : 'calc(56px + 16px + env(safe-area-inset-bottom))',
+            py: 3,
+            px: isTabletUp ? 4 : 3,
           }}
         >
           <Outlet
@@ -102,8 +103,6 @@ export function AppLayout() {
           />
         </Box>
       </Box>
-
-      {!isTabletUp && <BottomNav onAdd={openRecord} />}
 
       <RecordLetterDialog
         key={recordKey}
@@ -117,13 +116,6 @@ export function AppLayout() {
         autoHideDuration={4000}
         onClose={() => setIsMessageShown(false)}
         message={message}
-        // On phones, sit above the bottom navigation
-        sx={{
-          bottom: {
-            xs: 'calc(56px + 16px + env(safe-area-inset-bottom))',
-            sm: 24,
-          },
-        }}
       />
     </Box>
   );

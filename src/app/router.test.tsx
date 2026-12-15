@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -32,6 +32,15 @@ describe('routes', () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    ['/about', '關於'],
+    ['/privacy', '隱私權政策'],
+  ])('shows the page at %s', (path, heading) => {
+    renderRoute(path);
+
+    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+  });
+
   it('shows the not found page for unknown paths', () => {
     renderRoute('/no-such-page');
 
@@ -40,23 +49,34 @@ describe('routes', () => {
     ).toBeInTheDocument();
   });
 
-  it('switches pages with the bottom navigation', async () => {
+  it('switches pages with the menu', async () => {
     const user = userEvent.setup();
     const { router } = renderRoute('/');
 
-    await user.click(screen.getByRole('link', { name: '設定' }));
+    // Phone width in tests: each page is picked from the menu. While the
+    // menu is open, the rest of the page is hidden from screen readers, so
+    // wait for it to close before looking at the page.
+    const goTo = async (name: string) => {
+      await user.click(screen.getByRole('button', { name: '開啟選單' }));
+      await user.click(screen.getByRole('link', { name }));
+      await waitFor(() => {
+        expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+      });
+    };
+
+    await goTo('設定');
     expect(screen.getByRole('heading', { name: '設定' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/settings');
 
-    await user.click(screen.getByRole('link', { name: '信件' }));
+    await goTo('信件');
     expect(screen.getByRole('heading', { name: '信件' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/letters');
 
-    await user.click(screen.getByRole('link', { name: '筆友' }));
+    await goTo('筆友');
     expect(screen.getByRole('heading', { name: '筆友' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/penpals');
 
-    await user.click(screen.getByRole('link', { name: '首頁' }));
+    await goTo('首頁');
     expect(screen.getByRole('heading', { name: '首頁' })).toBeInTheDocument();
   });
 });

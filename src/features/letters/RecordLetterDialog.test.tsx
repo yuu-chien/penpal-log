@@ -30,7 +30,7 @@ const withPenpals: Partial<RootState> = {
   },
 };
 
-// Open the dialog with the + in the bottom navigation (phone width)
+// Open the dialog with the record button on the letters page
 async function openDialog(user: User) {
   await user.click(screen.getByRole('button', { name: '記錄信件' }));
   return screen.getByRole('dialog', { name: '記錄信件' });
@@ -63,7 +63,7 @@ afterEach(() => {
 describe('RecordLetterDialog', () => {
   it('points to the pen pals page when there are no pen pals', async () => {
     const user = userEvent.setup();
-    const { router } = renderRoute('/');
+    const { router } = renderRoute('/letters');
 
     const dialog = await openDialog(user);
     expect(
@@ -87,7 +87,7 @@ describe('RecordLetterDialog', () => {
 
   it('starts with one row: received, dated today, nothing picked', async () => {
     const user = userEvent.setup();
-    renderRoute('/', withPenpals);
+    renderRoute('/letters', withPenpals);
 
     const dialog = await openDialog(user);
 
@@ -103,7 +103,7 @@ describe('RecordLetterDialog', () => {
 
   it('calls the pen pal the sender for received letters and the recipient for sent ones', async () => {
     const user = userEvent.setup();
-    renderRoute('/', withPenpals);
+    renderRoute('/letters', withPenpals);
     const dialog = await openDialog(user);
 
     expect(
@@ -119,7 +119,7 @@ describe('RecordLetterDialog', () => {
 
   it('asks for a pen pal and a kind, and saves nothing until given', async () => {
     const user = userEvent.setup();
-    const { storage } = renderRoute('/', withPenpals);
+    const { storage } = renderRoute('/letters', withPenpals);
     const dialog = await openDialog(user);
 
     await user.click(within(dialog).getByRole('button', { name: '儲存' }));
@@ -131,7 +131,7 @@ describe('RecordLetterDialog', () => {
 
   it('refuses a date in the future', async () => {
     const user = userEvent.setup();
-    renderRoute('/', withPenpals);
+    renderRoute('/letters', withPenpals);
     const dialog = await openDialog(user);
     await pick(user, /寄件人/, '小明');
     await pick(user, /種類/, '明信片');
@@ -146,7 +146,7 @@ describe('RecordLetterDialog', () => {
 
   it('adds rows that keep the previous direction, date and kind, and removes them', async () => {
     const user = userEvent.setup();
-    renderRoute('/', withPenpals);
+    renderRoute('/letters', withPenpals);
     const dialog = await openDialog(user);
     await user.click(within(dialog).getByRole('radio', { name: '寄出' }));
     fireEvent.change(dateInputs()[0]!, { target: { value: '2026-12-10' } });
@@ -181,7 +181,7 @@ describe('RecordLetterDialog', () => {
 
   it('saves every row in one call, closes and says how many', async () => {
     const user = userEvent.setup();
-    const { storage, store } = renderRoute('/', withPenpals);
+    const { storage, store } = renderRoute('/letters', withPenpals);
     const dialog = await openDialog(user);
     await pick(user, /寄件人/, '小明');
     await pick(user, /種類/, '信函');
@@ -219,7 +219,7 @@ describe('RecordLetterDialog', () => {
     const storage = fakeStorage();
     storage.addLetters.mockRejectedValueOnce(new GoogleApiError(0, 'offline'));
     const user = userEvent.setup();
-    renderRoute('/', withPenpals, storage);
+    renderRoute('/letters', withPenpals, storage);
     const dialog = await openDialog(user);
     await pick(user, /寄件人/, '小明');
     await pick(user, /種類/, '小包');
@@ -244,7 +244,7 @@ describe('RecordLetterDialog', () => {
   // The cancel button at the bottom does what the close button does
   it.each(['關閉', '取消'])('starts fresh after %s', async (button) => {
     const user = userEvent.setup();
-    renderRoute('/', withPenpals);
+    renderRoute('/letters', withPenpals);
     let dialog = await openDialog(user);
     await user.click(within(dialog).getByRole('button', { name: '再加一封' }));
     await user.click(within(dialog).getByRole('button', { name: button }));

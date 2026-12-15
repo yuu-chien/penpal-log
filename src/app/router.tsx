@@ -3,10 +3,12 @@ import { createHashRouter, type RouteObject } from 'react-router';
 import { AppLayout } from '@/components/AppLayout';
 import { NotFoundPage } from '@/components/NotFoundPage';
 import { RouteErrorPage } from '@/components/RouteErrorPage';
+import { AboutPage } from '@/features/about/AboutPage';
 import { HomePage } from '@/features/home/HomePage';
 import { LettersPage } from '@/features/letters/LettersPage';
 import { PenpalPage } from '@/features/penpals/PenpalPage';
 import { PenpalsPage } from '@/features/penpals/PenpalsPage';
+import { PrivacyPage } from '@/features/privacy/PrivacyPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 
 // Exported separately so tests can render the same routes with a memory router
@@ -26,6 +28,8 @@ export const routes: RouteObject[] = [
           { path: 'penpals', element: <PenpalsPage /> },
           { path: 'penpals/:penpalId', element: <PenpalPage /> },
           { path: 'settings', element: <SettingsPage /> },
+          { path: 'about', element: <AboutPage /> },
+          { path: 'privacy', element: <PrivacyPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
