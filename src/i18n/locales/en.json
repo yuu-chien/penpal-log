@@ -134,8 +134,10 @@
     }
   },
   "penpal": {
-    "title": "Pen pal",
-    "placeholder": "The letter timeline and stats will go here. Pen pal id: {{id}}"
+    "back": "All pen pals",
+    "empty": "No letters with {{name}} yet. Note them down as they come and go.",
+    "notFound": "Pen pal not found",
+    "notFoundHint": "They may have been deleted from the spreadsheet. Have a look at the pen pals list."
   },
   "settings": {
     "title": "Settings",

@@ -134,8 +134,10 @@
     }
   },
   "penpal": {
-    "title": "筆友頁",
-    "placeholder": "之後會放往來時間軸與統計。筆友 id：{{id}}"
+    "back": "所有筆友",
+    "empty": "還沒有和{{name}}往來的信。收到或寄出信的時候，記下來吧。",
+    "notFound": "找不到這位筆友",
+    "notFoundHint": "可能已經從試算表中刪除了。回到筆友清單看看吧。"
   },
   "settings": {
     "title": "設定",
