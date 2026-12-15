@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { Alert, Stack, TextField } from '@mui/material';
+import { Alert, Button, Stack, TextField } from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -80,6 +80,12 @@ export function PenpalFormDialog({
       title={t('penpalForm.addTitle')}
       onSubmit={handleSubmit(save)}
       saving={isSubmitting}
+      // Same as the close button: throws away what was typed
+      actions={
+        <Button onClick={handleClose} disabled={isSubmitting}>
+          {t('common.cancel')}
+        </Button>
+      }
     >
       {/* pt: room for the first field's label, which sits on its border */}
       <Stack spacing={2} sx={{ pt: 1 }}>

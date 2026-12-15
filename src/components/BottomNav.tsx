@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 
-import AddRounded from '@mui/icons-material/AddRounded';
 import {
   BottomNavigation,
   BottomNavigationAction,
   Box,
   Paper,
 } from '@mui/material';
+
+import { MailPlus } from 'lucide-react';
 
 import { getActiveNavKey, navItems } from './navItems';
 
@@ -69,7 +70,7 @@ export function BottomNav({ onAdd }: BottomNavProps) {
                 justifyContent: 'center',
               }}
             >
-              <AddRounded />
+              <MailPlus />
             </Box>
           }
         />

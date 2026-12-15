@@ -73,11 +73,12 @@ describe('PenpalFormDialog', () => {
     expect(addressField()).toHaveValue('');
   });
 
-  it('clears what was typed when closed', async () => {
+  // The cancel button at the bottom does what the close button does
+  it.each(['關閉', '取消'])('clears what was typed on %s', async (button) => {
     const { onClose, user } = renderDialog();
 
     await user.type(nameField(), '小明');
-    await user.click(screen.getByRole('button', { name: '關閉' }));
+    await user.click(screen.getByRole('button', { name: button }));
 
     expect(onClose).toHaveBeenCalled();
     // The test keeps the dialog open, so the cleared field is still visible

@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
-import EditRounded from '@mui/icons-material/EditRounded';
 import { Alert, Button, Stack, TextField, Typography } from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { MailPen, MailX } from 'lucide-react';
 
 import { AppDialog } from '@/components/AppDialog';
 import { selectAllPenpals } from '@/features/penpals/penpalsSlice';
@@ -178,39 +177,15 @@ export function LetterDetailDialog({
       onSubmit={isEditing ? handleSubmit(save) : undefined}
       saving={isSubmitting}
       actions={
-        isEditing ? (
+        isEditing && (
           <Button onClick={cancelEditing} disabled={isSubmitting}>
             {t('common.cancel')}
           </Button>
-        ) : (
-          <>
-            {/* On the far left, away from the edit button */}
-            <Button
-              color="error"
-              variant={isConfirmingDelete ? 'contained' : 'text'}
-              startIcon={<DeleteOutlineRounded />}
-              onClick={() => void handleDelete()}
-              loading={isDeleting}
-              sx={{ mr: 'auto' }}
-            >
-              {isConfirmingDelete
-                ? t('letterDetail.confirmDelete')
-                : t('letterDetail.delete')}
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={<EditRounded />}
-              onClick={startEditing}
-              disabled={isDeleting}
-            >
-              {t('letterDetail.edit')}
-            </Button>
-          </>
         )
       }
     >
       {isEditing ? (
-        <Stack spacing={2} sx={{ pt: 1 }}>
+        <Stack spacing={2}>
           {saveError && (
             <Alert severity="error">
               {t(`letterDetail.saveErrors.${saveError}`)}
@@ -237,6 +212,32 @@ export function LetterDetailDialog({
         </Stack>
       ) : (
         <Stack spacing={2}>
+          {/* First row, on the right */}
+          <Stack
+            spacing={1}
+            direction="row"
+            sx={{ justifyContent: 'flex-end' }}
+          >
+            <Button
+              color="error"
+              variant={isConfirmingDelete ? 'contained' : 'text'}
+              startIcon={<MailX />}
+              onClick={() => void handleDelete()}
+              loading={isDeleting}
+            >
+              {isConfirmingDelete
+                ? t('letterDetail.confirmDelete')
+                : t('letterDetail.delete')}
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<MailPen />}
+              onClick={startEditing}
+              disabled={isDeleting}
+            >
+              {t('letterDetail.edit')}
+            </Button>
+          </Stack>
           {deleteError && (
             <Alert severity="error">
               {t(`letterDetail.deleteErrors.${deleteError}`)}

@@ -1,7 +1,6 @@
 import type { ReactNode, SubmitEventHandler } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import CloseIcon from '@mui/icons-material/Close';
 import {
   Button,
   Dialog,
@@ -12,6 +11,8 @@ import {
   type PaperProps,
   Typography,
 } from '@mui/material';
+
+import { X } from 'lucide-react';
 
 import { useIsTabletUp } from '@/hooks/useIsTabletUp';
 
@@ -91,7 +92,7 @@ export function AppDialog({
           onClick={onClose}
           aria-label={t('common.close')}
         >
-          <CloseIcon />
+          <X />
         </IconButton>
       </DialogTitle>
       <DialogContent dividers>{children}</DialogContent>

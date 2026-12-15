@@ -3,8 +3,6 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
-import AddRounded from '@mui/icons-material/AddRounded';
-import DeleteOutlineRounded from '@mui/icons-material/DeleteOutlineRounded';
 import {
   Alert,
   Box,
@@ -16,6 +14,7 @@ import {
 } from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { StickyNotePlus, StickyNoteX } from 'lucide-react';
 
 import { AppDialog } from '@/components/AppDialog';
 import { selectAllPenpals } from '@/features/penpals/penpalsSlice';
@@ -120,6 +119,12 @@ export function RecordLetterDialog({
       title={t('recordLetter.title')}
       onSubmit={handleSubmit(save)}
       saving={isSubmitting}
+      // Same as the close button: the next opening starts afresh
+      actions={
+        <Button onClick={onClose} disabled={isSubmitting}>
+          {t('common.cancel')}
+        </Button>
+      }
     >
       <Stack spacing={2} sx={{ pt: 1 }}>
         {saveError && (
@@ -141,7 +146,7 @@ export function RecordLetterDialog({
                     onClick={() => remove(index)}
                     aria-label={t('recordLetter.removeRow')}
                   >
-                    <DeleteOutlineRounded />
+                    <StickyNoteX />
                   </IconButton>
                 )
               }
@@ -149,7 +154,7 @@ export function RecordLetterDialog({
           </Stack>
         ))}
         <Box>
-          <Button startIcon={<AddRounded />} onClick={addRow}>
+          <Button startIcon={<StickyNotePlus />} onClick={addRow}>
             {t('recordLetter.addAnother')}
           </Button>
         </Box>
