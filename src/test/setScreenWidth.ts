@@ -1,14 +1,12 @@
 import { vi } from 'vitest';
 
-// Pretend the screen is `width` px wide, so useMediaQuery sees that width.
-// jsdom always reports 1024px, which would put every test in the tablet layout.
-// setup.ts sets a phone width before each test and undoes it after.
+// jsdom always reports 1024px, which would put every test in the tablet layout
 export function setScreenWidth(width: number) {
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: matchesWidth(query, width),
     media: query,
     onchange: null,
-    // The width never changes during a test, so listeners have nothing to do
+    // The width never changes during a test
     addEventListener: () => {},
     removeEventListener: () => {},
     addListener: () => {},
@@ -17,8 +15,7 @@ export function setScreenWidth(width: number) {
   }));
 }
 
-// Handles the queries MUI's breakpoints produce, e.g. "(min-width:600px)"
-// for up('sm') and "(max-width:599.95px)" for down('sm')
+// Only the queries MUI's breakpoints produce, e.g. "(max-width:599.95px)"
 function matchesWidth(query: string, width: number) {
   const min = /min-width:\s*([\d.]+)px/.exec(query);
   const max = /max-width:\s*([\d.]+)px/.exec(query);

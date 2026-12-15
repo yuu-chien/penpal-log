@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
-// Fields and rules of the add / edit pen pal form.
-// trim() comes before min(1): checks run in order, so "   " counts as empty.
+// trim() before min(1), so "   " counts as empty
 export const penpalFormSchema = z.object({
   name: z.string().trim().min(1),
   social: z.string().trim(),

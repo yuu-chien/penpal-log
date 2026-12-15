@@ -11,11 +11,8 @@ import {
 } from './rows';
 import type { LoadedData, StorageAdapter } from './StorageAdapter';
 
-// Storage in a spreadsheet in the user's own Google Drive.
-//
-// With the drive.file permission the app only sees files it created, so
-// it finds its spreadsheet by name among those. If there is none yet, it
-// creates one with a tab per kind of data and their header rows.
+// drive.file only shows files the app created, so finding its spreadsheet by
+// name is safe.
 
 export const SPREADSHEET_NAME = 'penpal-log';
 export const SCHEMA_VERSION = 1;
@@ -23,8 +20,7 @@ export const SCHEMA_VERSION = 1;
 const SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets';
 const DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
 
-// Tab names are codes too: the app finds data by them, so they can't
-// change with the UI language
+// The app finds data by tab name, so names are codes, not translated
 const TABS = {
   penpals: PENPAL_COLUMNS,
   letters: LETTER_COLUMNS,
@@ -37,7 +33,6 @@ const range = (tab: TabName, cells = '') =>
   encodeURIComponent(cells ? `${tab}!${cells}` : tab);
 
 export class SheetsAdapter implements StorageAdapter {
-  // Looked up once, then reused by every call
   private spreadsheetId: Promise<string> | null = null;
 
   private getSpreadsheetId(): Promise<string> {
@@ -50,7 +45,6 @@ export class SheetsAdapter implements StorageAdapter {
 
   async loadAll(): Promise<LoadedData> {
     const id = await this.getSpreadsheetId();
-    // Both tabs in one request
     const { valueRanges } = await googleFetch<{
       valueRanges: { values?: string[][] }[];
     }>(
@@ -77,7 +71,6 @@ export class SheetsAdapter implements StorageAdapter {
   async addLetters(letters: Letter[]): Promise<void> {
     if (letters.length === 0) return;
     const id = await this.getSpreadsheetId();
-    // One append with every row, in the order given
     await googleFetch(
       `${SHEETS_API}/${id}/values/${range('letters', 'A1')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
       {
@@ -91,14 +84,12 @@ export class SheetsAdapter implements StorageAdapter {
 
   async updateLetter(letter: Letter): Promise<void> {
     const id = await this.getSpreadsheetId();
-    // Rows can be moved or sorted by hand, so the row is looked up by id
-    // each time rather than remembered
+    // Rows can be moved or sorted by hand, so look the row up each time
     const values = await readTab(id, 'letters');
     const index = findRowIndex(values, letter.id);
     if (index === null) {
       throw new NotFoundError(`No letter with id ${letter.id}`);
     }
-    // Only that row, its cells in the sheet's own column order
     await googleFetch(
       `${SHEETS_API}/${id}/values/${range('letters', `A${index + 1}`)}?valueInputOption=RAW`,
       {
@@ -110,15 +101,13 @@ export class SheetsAdapter implements StorageAdapter {
 
   async deleteLetter(letterId: string): Promise<void> {
     const id = await this.getSpreadsheetId();
-    // Deleting a row needs the tab's numeric id, not its name. Both
-    // lookups at once.
+    // deleteDimension needs the tab's numeric sheetId, not its name
     const [values, tabId] = await Promise.all([
       readTab(id, 'letters'),
       getTabId(id, 'letters'),
     ]);
     const index = findRowIndex(values, letterId);
     if (index === null) return; // Gone already
-    // Removes the whole row: the rows below move up, leaving no gap
     await googleFetch(`${SHEETS_API}/${id}:batchUpdate`, {
       method: 'POST',
       body: {
@@ -128,7 +117,7 @@ export class SheetsAdapter implements StorageAdapter {
               range: {
                 sheetId: tabId,
                 dimension: 'ROWS',
-                startIndex: index, // 0-based, the end not included
+                startIndex: index, // 0-based, end exclusive
                 endIndex: index + 1,
               },
             },
@@ -139,7 +128,6 @@ export class SheetsAdapter implements StorageAdapter {
   }
 }
 
-// Every row of a tab, header row first
 async function readTab(spreadsheetId: string, tab: TabName) {
   const { values = [] } = await googleFetch<{ values?: string[][] }>(
     `${SHEETS_API}/${spreadsheetId}/values/${range(tab)}`,
@@ -147,8 +135,6 @@ async function readTab(spreadsheetId: string, tab: TabName) {
   return values;
 }
 
-// A tab's numeric id (sheetId), which requests that change the sheet's
-// structure use instead of its name
 async function getTabId(spreadsheetId: string, tab: TabName) {
   const { sheets } = await googleFetch<{
     sheets: { properties: { sheetId: number; title: string } }[];
@@ -162,8 +148,7 @@ async function findOrCreateSpreadsheet(): Promise<string> {
   return (await findSpreadsheet()) ?? (await createSpreadsheet());
 }
 
-// The app's spreadsheet, if it made one before. Oldest first, so the same
-// one is picked even if the user copied it.
+// Oldest first, so the same one is picked even if the user copied it
 async function findSpreadsheet(): Promise<string | null> {
   const q = [
     `name = '${SPREADSHEET_NAME}'`,
@@ -189,8 +174,7 @@ async function createSpreadsheet(): Promise<string> {
     },
   );
 
-  // Header rows, and the data format version, in one request.
-  // RAW keeps values exactly as sent (no guessing dates or numbers).
+  // RAW keeps values exactly as sent (no guessing dates or numbers)
   await googleFetch(`${SHEETS_API}/${spreadsheetId}/values:batchUpdate`, {
     method: 'POST',
     body: {

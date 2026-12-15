@@ -22,13 +22,10 @@ const emptyValues: PenpalFormValues = {
 interface PenpalFormDialogProps {
   open: boolean;
   onClose: () => void;
-  // Called with the trimmed, valid values. Resolve once saved, and the form
-  // clears itself; reject with a StorageErrorCode, and it stays as it is
-  // and shows why.
+  // Reject with a StorageErrorCode to keep the input and show the error
   onSave: (values: PenpalFormValues) => Promise<void>;
 }
 
-// Dialog for adding a pen pal. Validation follows penpalFormSchema.
 export function PenpalFormDialog({
   open,
   onClose,
@@ -46,29 +43,25 @@ export function PenpalFormDialog({
     defaultValues: emptyValues,
   });
 
-  // Connect a field to a MUI TextField: RHF needs the real <input>, which
-  // TextField exposes as inputRef (its ref is the outer <div>). Without it,
-  // reset() wouldn't clear what's shown on screen.
+  // TextField's ref is its outer <div>; RHF needs the <input>, or reset()
+  // won't clear the screen
   const field = (name: keyof PenpalFormValues) => {
     const { ref, ...rest } = register(name);
     return { ...rest, inputRef: ref };
   };
 
-  // Closing throws away what was typed, so the next open starts empty
   const handleClose = () => {
     reset();
     setSaveError(null);
     onClose();
   };
 
-  // isSubmitting stays true until this finishes, so the button spins
   const save = async (values: PenpalFormValues) => {
     setSaveError(null);
     try {
       await onSave(values);
       reset();
     } catch (code) {
-      // Keep what was typed, so pressing save again is enough
       setSaveError(code as StorageErrorCode);
     }
   };
@@ -80,7 +73,6 @@ export function PenpalFormDialog({
       title={t('penpalForm.addTitle')}
       onSubmit={handleSubmit(save)}
       saving={isSubmitting}
-      // Same as the close button: throws away what was typed
       actions={
         <Button onClick={handleClose} disabled={isSubmitting}>
           {t('common.cancel')}

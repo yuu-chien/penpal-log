@@ -61,7 +61,6 @@ describe('AppLayout', () => {
     it('opens the record dialog full screen', async () => {
       setScreenWidth(375);
       const user = userEvent.setup();
-      // The record button is on the letters page
       renderRoute('/letters');
 
       await user.click(screen.getByRole('button', { name: '記錄信件' }));
@@ -112,7 +111,6 @@ describe('AppLayout', () => {
       const dialog = screen.getByRole('dialog', { name: '記錄信件' });
       expect(dialog).not.toHaveClass('MuiDialog-paperFullScreen');
 
-      // Esc closes it too
       await user.keyboard('{Escape}');
       await waitFor(() => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -127,7 +125,6 @@ describe('AppLayout', () => {
       const user = userEvent.setup();
       renderRoute('/penpals/abc');
 
-      // Phones: the navigation is in the menu
       if (width < 600) {
         await user.click(screen.getByRole('button', { name: '開啟選單' }));
       }

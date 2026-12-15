@@ -28,8 +28,7 @@ export function PenpalsPage() {
 
   const openForm = () => setIsFormOpen(true);
 
-  // Close only once the spreadsheet has it. If saving fails, unwrap()
-  // throws the error code, the dialog stays open and shows why.
+  // unwrap() rethrows the error code, so the dialog stays open and shows it
   const handleSave = async (values: PenpalFormValues) => {
     await dispatch(addPenpal(values)).unwrap();
     setIsFormOpen(false);
@@ -42,7 +41,7 @@ export function PenpalsPage() {
         sx={{ justifyContent: 'space-between', alignItems: 'center' }}
       >
         <Typography variant="h1">{t('penpals.title')}</Typography>
-        {/* With no pen pals yet, the empty state below has the button */}
+        {/* The empty state has its own button */}
         {penpals.length > 0 && (
           <Button
             variant="contained"
@@ -55,7 +54,6 @@ export function PenpalsPage() {
       </Stack>
 
       {penpals.length === 0 ? (
-        // Empty state: one line on what to do, and a button to do it
         <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
           <Typography color="text.secondary">{t('penpals.empty')}</Typography>
           <Button
@@ -69,7 +67,6 @@ export function PenpalsPage() {
       ) : (
         <List disablePadding>
           {penpals.map((penpal) => (
-            // The whole row is a link to the pen pal's page
             <ListItem key={penpal.id} disablePadding>
               <ListItemButton
                 component={RouterLink}

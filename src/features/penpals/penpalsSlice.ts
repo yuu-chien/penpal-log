@@ -8,12 +8,9 @@ import type { Penpal } from '@/storage/models';
 
 import type { PenpalFormValues } from './penpalFormSchema';
 
-// Pen pals by id, kept in the order they were added
 const penpalsAdapter = createEntityAdapter<Penpal>();
 
-// Save a new pen pal. The store only changes once the spreadsheet has it:
-// await dispatch(addPenpal(values)).unwrap() in the form, so it can stay
-// open and keep the input if saving fails.
+// The store only changes once the sheet has it, so a failed save keeps the form's input
 export const addPenpal = createAppAsyncThunk(
   'penpals/add',
   async (values: PenpalFormValues, { extra, rejectWithValue }) => {

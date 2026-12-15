@@ -9,8 +9,7 @@ import zhTW from './locales/zh-TW.json';
 export const supportedLanguages = ['zh-TW', 'en'] as const;
 export type Language = (typeof supportedLanguages)[number];
 
-// Each language's name in that language, so users can find their own
-// language whatever the current one is. Not translated on purpose.
+// Not translated on purpose: users find their own language in any UI language
 export const languageNames: Record<Language, string> = {
   'zh-TW': '繁體中文',
   en: 'English',
@@ -18,15 +17,13 @@ export const languageNames: Record<Language, string> = {
 
 export const LANGUAGE_STORAGE_KEY = 'penpal-log.language';
 
-// Switch language and remember the user's choice on this device.
 // TODO: save to the spreadsheet's settings sheet so it syncs across devices
 export async function setLanguage(lng: Language) {
   await i18n.changeLanguage(lng);
   localStorage.setItem(LANGUAGE_STORAGE_KEY, lng);
 }
 
-// Any Chinese browser language (zh-TW, zh-Hant, zh-HK, zh-CN...) gets zh-TW;
-// everything else gets English.
+// Any Chinese variant (zh-Hant, zh-HK, zh-CN...) gets zh-TW
 export function toSupportedLanguage(lng: string): Language {
   return lng.toLowerCase().startsWith('zh') ? 'zh-TW' : 'en';
 }
@@ -49,10 +46,9 @@ i18n
     // Translations are bundled, so finish initializing before the first render
     initAsync: false,
     detection: {
-      // A language the user picked (saved in localStorage) wins over the browser's
       order: ['localStorage', 'navigator'],
       lookupLocalStorage: LANGUAGE_STORAGE_KEY,
-      // Don't save the detected language; only save when the user picks one
+      // Only a language the user picked is saved, not a detected one
       caches: [],
       convertDetectedLanguage: toSupportedLanguage,
     },

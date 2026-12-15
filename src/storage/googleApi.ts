@@ -1,10 +1,6 @@
 import { AuthError, clearAccessToken, getAccessToken } from '@/auth/googleAuth';
 
-// One way to call Google's REST APIs (Sheets, Drive) with plain fetch:
-// it adds the access token, and turns failures into errors the app can act on.
-
-// A Google API call failed. status 0 means it never reached Google
-// (no network); otherwise it's the HTTP status Google answered with.
+// status 0: never reached Google (no network)
 export class GoogleApiError extends Error {
   readonly status: number;
 
@@ -15,11 +11,7 @@ export class GoogleApiError extends Error {
   }
 }
 
-// Call a Google API and return its JSON answer.
-//
-// Throws AuthError('notSignedIn') when there is no valid token, or when
-// Google rejects the token (401): the token is then forgotten, so the app
-// asks the user to sign in again. Other failures throw GoogleApiError.
+// A 401 forgets the token and throws notSignedIn, so the app asks to sign in
 export async function googleFetch<T>(
   url: string,
   { method = 'GET', body }: { method?: string; body?: unknown } = {},

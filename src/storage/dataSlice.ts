@@ -5,12 +5,10 @@ import type { RootState } from '@/app/store';
 
 import { type StorageErrorCode, toStorageErrorCode } from './errors';
 
-// Loading everything from storage once signed in. The pen pals and letters
-// slices take the loaded data from loadData.fulfilled.
+// The pen pals and letters slices take the data from loadData.fulfilled
 export interface DataState {
   status: 'idle' | 'loading' | 'loaded' | 'error';
   error: StorageErrorCode | null;
-  // Rows left out because they broke the rules, for a notice on screen
   skippedRows: number;
 }
 

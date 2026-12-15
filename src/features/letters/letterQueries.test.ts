@@ -12,8 +12,7 @@ import {
 
 let count = 0;
 
-// A letter with only what a test cares about; createdAt defaults to noon UTC
-// of its date plus a counter, so letters made later sort later
+// createdAt adds a counter, so letters made later sort later
 function letter(fields: Partial<Letter> & Pick<Letter, 'date'>): Letter {
   count += 1;
   const createdAt =

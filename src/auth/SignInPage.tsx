@@ -8,16 +8,13 @@ import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 import { selectAuthError, selectAuthStatus, signIn } from './authSlice';
 import { loadGis } from './googleAuth';
 
-// Shown until the user signs in: what the app does, where the data is kept,
-// and the sign-in button
 export function SignInPage() {
   const { t } = useTranslation();
   const status = useAppSelector(selectAuthStatus);
   const error = useAppSelector(selectAuthError);
   const dispatch = useAppDispatch();
 
-  // Load Google's script now, so it's ready when the button is clicked.
-  // If it fails, clicking the button shows the error.
+  // Ready before the click; if it fails, clicking the button shows the error
   useEffect(() => {
     loadGis().catch(() => {});
   }, []);

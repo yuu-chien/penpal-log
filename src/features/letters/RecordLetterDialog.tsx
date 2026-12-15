@@ -29,7 +29,6 @@ import {
   type RecordLettersValues,
 } from './recordLettersSchema';
 
-// A fresh form: one row, received, dated today
 const emptyForm = (): RecordLettersValues => ({
   letters: [
     { direction: 'received', penpalId: '', date: todayLocal(), type: '' },
@@ -39,15 +38,11 @@ const emptyForm = (): RecordLettersValues => ({
 interface RecordLetterDialogProps {
   open: boolean;
   onClose: () => void;
-  // Called once the letters are saved, with how many there were
   onSaved: (count: number) => void;
 }
 
-// Dialog for recording letters, one row per letter. Opened by the + button.
-//
-// Give it a new `key` each time it opens: React then builds it afresh, so
-// every opening starts with one empty row dated today (even past midnight)
-// and no error from last time.
+// Give it a new `key` on each opening, so it starts afresh (dated today even past
+// midnight) without an effect to reset it
 export function RecordLetterDialog({
   open,
   onClose,
@@ -67,13 +62,12 @@ export function RecordLetterDialog({
     resolver: zodResolver(recordLettersSchema),
     defaultValues: emptyForm(),
   });
-  // One entry per row; `id` is a stable key for React, not the letter's id
+  // `id` in each field is React's key, not the letter's id
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'letters',
   });
 
-  // A new row keeps the previous row's direction, date and kind
   const addRow = () => {
     const last = getValues(`letters.${fields.length - 1}`);
     append({ ...last, penpalId: '' });
@@ -85,12 +79,10 @@ export function RecordLetterDialog({
       await dispatch(addLetters(values.letters)).unwrap();
       onSaved(values.letters.length);
     } catch (code) {
-      // Keep what was typed, so pressing save again is enough
       setSaveError(code as StorageErrorCode);
     }
   };
 
-  // Nothing to pick from: point to the pen pals page instead of the form
   if (penpals.length === 0) {
     return (
       <AppDialog open={open} onClose={onClose} title={t('recordLetter.title')}>
@@ -119,7 +111,6 @@ export function RecordLetterDialog({
       title={t('recordLetter.title')}
       onSubmit={handleSubmit(save)}
       saving={isSubmitting}
-      // Same as the close button: the next opening starts afresh
       actions={
         <Button onClick={onClose} disabled={isSubmitting}>
           {t('common.cancel')}
@@ -140,7 +131,6 @@ export function RecordLetterDialog({
               prefix={`letters.${index}.`}
               penpals={penpals}
               action={
-                // Only when there is more than one row
                 fields.length > 1 && (
                   <IconButton
                     onClick={() => remove(index)}

@@ -109,7 +109,6 @@ describe('addLetters', () => {
   });
 });
 
-// A store that has loaded two letters, as after signing in
 async function storeWithLetters() {
   const stored: Letter[] = [
     {

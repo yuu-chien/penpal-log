@@ -3,9 +3,7 @@ import { vi } from 'vitest';
 import { NotFoundError } from '@/storage/errors';
 import type { LoadedData, StorageAdapter } from '@/storage/StorageAdapter';
 
-// Storage that keeps everything in memory, for tests. Its methods are
-// vi.fn(), so a test can check the calls or make one fail:
-//   storage.addPenpal.mockRejectedValueOnce(new GoogleApiError(0, 'offline'))
+// Methods are vi.fn(), e.g. storage.addPenpal.mockRejectedValueOnce(...)
 export function fakeStorage(data: Partial<LoadedData> = {}) {
   const stored: LoadedData = {
     penpals: [],

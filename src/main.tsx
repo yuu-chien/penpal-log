@@ -1,4 +1,4 @@
-// Initialize i18n before anything renders
+// Before anything renders
 import '@/i18n';
 
 import { StrictMode } from 'react';

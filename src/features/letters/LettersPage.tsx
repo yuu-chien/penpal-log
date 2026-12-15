@@ -18,19 +18,15 @@ import {
   selectUnrepliedLetterIds,
 } from './lettersSlice';
 
-// Every letter, newest first, grouped by month, with filters on top.
-// Tapping a letter opens it in a dialog.
 export function LettersPage() {
   const { t } = useTranslation();
   const { openRecord, showMessage } = useOutletContext<AppLayoutContext>();
   const letters = useAppSelector(selectLettersNewestFirst);
   const unrepliedIds = useAppSelector(selectUnrepliedLetterIds);
 
-  // The letter in the detail dialog. Its id stays after closing, so the
-  // dialog keeps showing it while it fades out.
+  // The id stays after closing, so the dialog keeps its content while fading out
   const [detailId, setDetailId] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
-  // A new key on each opening builds the dialog afresh (see LetterDetailDialog)
   const [detailKey, setDetailKey] = useState(0);
   const openDetail = (id: string) => {
     setDetailId(id);
@@ -38,7 +34,6 @@ export function LettersPage() {
     setIsDetailOpen(true);
   };
 
-  // Filters start cleared each time the page opens
   const [filter, setFilter] = useState<LetterFilter>(NO_FILTER);
   const shown = letters.filter((letter) =>
     matchesFilter(letter, filter, unrepliedIds),
@@ -67,7 +62,6 @@ export function LettersPage() {
       </Stack>
 
       {letters.length === 0 ? (
-        // Empty state: one line on what to do, and a button to do it
         <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
           <Typography color="text.secondary">{t('letters.empty')}</Typography>
           <Button
@@ -83,7 +77,6 @@ export function LettersPage() {
       )}
 
       {letters.length > 0 && shown.length === 0 && (
-        // Nothing matches: say so, and offer the way back
         <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
           <Typography color="text.secondary">
             {t('letters.filters.noMatch')}

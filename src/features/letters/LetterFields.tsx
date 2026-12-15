@@ -27,19 +27,13 @@ import type {
 
 interface LetterFieldsProps<T extends FieldValues> {
   control: Control<T>;
-  // Where the four fields sit in the form's values: 'letters.0.' for a row
-  // of the record form, '' for the edit form, whose fields are at the top
+  // 'letters.0.' for a row of the record form, '' for the edit form
   prefix?: string;
   penpals: Penpal[];
-  // A kind not built in, e.g. typed into the sheet by hand, offered after
-  // the built-in ones so editing such a letter keeps it
   extraType?: string;
-  // Shown at the end of the direction row, e.g. a remove button
   action?: ReactNode;
 }
 
-// The four fields of a letter: direction, pen pal, date and kind. Used by
-// the record form (once per row) and the edit form in the detail dialog.
 export function LetterFields<T extends FieldValues>({
   control,
   prefix = '',
@@ -48,17 +42,13 @@ export function LetterFields<T extends FieldValues>({
   action,
 }: LetterFieldsProps<T>) {
   const { t } = useTranslation();
-  // The field's full name in the form. The cast is needed because the form
-  // type is generic here; both forms have these four fields at the prefix.
+  // Cast: the form type is generic here, but both forms have these fields at the prefix
   const name = (key: keyof RecordLetterRow) => `${prefix}${key}` as Path<T>;
-  // Re-renders these fields when the direction changes, to switch the label
   const direction = useWatch({ control, name: name('direction') }) as unknown;
-  // Zod's messages are keys under recordLetter.errors
   const errorText = (error?: { message?: string }) =>
     error && t(`recordLetter.errors.${error.message as RecordLetterErrorKey}`);
 
-  // Every field is a Controller: radios and selects need value/onChange.
-  // `ref` goes to inputRef, the real input, so a failed save can focus it.
+  // `ref` goes to inputRef, the real input, so a failed save can focus it
   return (
     <>
       <Stack
@@ -125,9 +115,8 @@ export function LetterFields<T extends FieldValues>({
             error={!!error}
             helperText={errorText(error)}
             slotProps={{
-              // The picker itself won't offer days after today
               htmlInput: { max: todayLocal() },
-              // Keep the label above, clear of the browser's yyyy/mm/dd
+              // Keep the label clear of the browser's yyyy/mm/dd placeholder
               inputLabel: { shrink: true },
             }}
           />

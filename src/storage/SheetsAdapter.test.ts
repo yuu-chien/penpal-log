@@ -27,7 +27,6 @@ const letterRow = [
   T1,
 ];
 
-// A stand-in for Google: answers each kind of request, and records them
 function fakeGoogle({
   existing = ['sheet-1'] as string[],
   penpals = [[...PENPAL_COLUMNS], penpalRow] as string[][],

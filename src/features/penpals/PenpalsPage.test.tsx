@@ -45,7 +45,6 @@ describe('PenpalsPage', () => {
     expect(
       screen.getByRole('button', { name: '新增第一位筆友' }),
     ).toBeInTheDocument();
-    // Only one add button: the one in the empty state
     expect(
       screen.queryByRole('button', { name: '新增筆友' }),
     ).not.toBeInTheDocument();
@@ -75,7 +74,6 @@ describe('PenpalsPage', () => {
     const user = userEvent.setup();
     const { storage } = renderRoute('/penpals');
 
-    // The first one, from the empty state
     await user.click(screen.getByRole('button', { name: '新增第一位筆友' }));
     await fillAndSave(user, '小明', '台北市中正區');
 
@@ -87,7 +85,6 @@ describe('PenpalsPage', () => {
       expect.objectContaining({ name: '小明', address: '台北市中正區' }),
     ]);
 
-    // The next one, from the button next to the title; the form starts empty
     await user.click(screen.getByRole('button', { name: '新增筆友' }));
     expect(
       within(screen.getByRole('dialog')).getByRole('textbox', {
@@ -136,7 +133,6 @@ describe('PenpalsPage', () => {
     ).toHaveValue('小明');
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
 
-    // Saving again works, and the error goes away
     await user.click(within(dialog).getByRole('button', { name: '儲存' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

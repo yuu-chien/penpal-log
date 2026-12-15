@@ -12,9 +12,7 @@ import { theme } from '@/app/theme';
 
 import { fakeStorage } from './fakeStorage';
 
-// Render the app's real routes starting at `path`, without touching
-// window.location. Each call gets a fresh store, optionally from `state`,
-// with storage in memory rather than Google.
+// A memory router leaves window.location alone
 export function renderRoute(
   path: string,
   state?: Partial<RootState>,

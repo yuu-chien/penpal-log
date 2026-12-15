@@ -19,7 +19,6 @@ describe('SettingsPage language switcher', () => {
 
     await user.click(screen.getByRole('radio', { name: 'English' }));
 
-    // Page and header are translated
     expect(
       screen.getByRole('heading', { name: 'Settings' }),
     ).toBeInTheDocument();

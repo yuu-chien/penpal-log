@@ -14,8 +14,6 @@ import { useAppSelector } from '@/hooks/storeHooks';
 
 import { selectPenpalById } from './penpalsSlice';
 
-// One pen pal: every letter to and from them, newest first.
-// Tapping a letter opens it in the same dialog as the letters page.
 export function PenpalPage() {
   const { t } = useTranslation();
   const { openRecord, showMessage } = useOutletContext<AppLayoutContext>();
@@ -26,8 +24,7 @@ export function PenpalPage() {
     selectLettersForPenpal(state, penpalId),
   );
 
-  // The letter in the detail dialog, as on the letters page: its id stays
-  // after closing, and a new key on each opening builds the dialog afresh
+  // detailId stays after closing, so the dialog keeps its content while it fades out
   const [detailId, setDetailId] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [detailKey, setDetailKey] = useState(0);
@@ -48,7 +45,7 @@ export function PenpalPage() {
     </Button>
   );
 
-  // A wrong link, or a pen pal deleted from the spreadsheet by hand
+  // A wrong link, or a pen pal deleted from the sheet by hand
   if (!penpal) {
     return (
       <Stack spacing={2}>
@@ -67,7 +64,6 @@ export function PenpalPage() {
       <Typography variant="h1">{penpal.name}</Typography>
 
       {letters.length === 0 ? (
-        // Empty state: one line on what to do, and a button to do it
         <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
           <Typography color="text.secondary">
             {t('penpal.empty', { name: penpal.name })}

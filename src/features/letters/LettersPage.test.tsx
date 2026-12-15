@@ -31,7 +31,6 @@ const letter = (fields: Partial<Letter> & Pick<Letter, 'id'>): Letter => ({
   ...fields,
 });
 
-// A store with Ming and Hua, and the given letters
 function stateWith(letters: Letter[]): Partial<RootState> {
   return {
     penpals: {

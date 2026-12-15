@@ -7,11 +7,8 @@ import {
   UsersCollaboration,
 } from 'lucide-react';
 
-// Width of the side bar (tablets and up) and of the menu (phones)
 export const NAV_WIDTH = 160;
 
-// The one list of navigation destinations. The side bar (tablets and up)
-// and the menu (phones) both render from it, through NavList.
 export const navItems = [
   { key: 'home', path: '/', labelKey: 'nav.home', icon: Mailbox },
   {
@@ -33,14 +30,12 @@ export const navItems = [
     icon: SlidersHorizontal,
   },
   {
-    // About page
     key: 'about',
     path: '/about',
     labelKey: 'nav.about',
     icon: BadgeInfo,
   },
   {
-    // Privacy page
     key: 'privacy',
     path: '/privacy',
     labelKey: 'nav.privacy',
@@ -50,9 +45,7 @@ export const navItems = [
 
 export type NavKey = (typeof navItems)[number]['key'];
 
-// Which item to highlight. A sub-page highlights its section, so a single
-// penpal's page (/penpals/abc) highlights "pen pals". Unknown paths
-// highlight nothing.
+// A sub-page highlights its section: /penpals/abc highlights pen pals
 export function getActiveNavKey(pathname: string): NavKey | null {
   const item = navItems.find(({ path }) =>
     path === '/'

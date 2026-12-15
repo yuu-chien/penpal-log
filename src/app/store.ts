@@ -16,8 +16,7 @@ const rootReducer = combineReducers({
 
 export type RootState = ReturnType<typeof rootReducer>;
 
-// A function rather than one shared store, so each test can start fresh,
-// optionally from a given state and with a fake storage
+// A function, so each test can start fresh with its own state and storage
 export function makeStore(
   preloadedState?: Partial<RootState>,
   storage: StorageAdapter = new SheetsAdapter(),
@@ -25,7 +24,6 @@ export function makeStore(
   return configureStore({
     reducer: rootReducer,
     preloadedState,
-    // Thunks reach the storage through `extra`
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({ thunk: { extraArgument: { storage } } }),
   });

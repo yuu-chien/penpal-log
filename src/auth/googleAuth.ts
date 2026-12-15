@@ -1,24 +1,12 @@
-// Google sign-in with Google Identity Services (GIS), entirely in the browser.
-//
-// 1. loadGis() adds Google's script to the page
-// 2. requestAccessToken() opens Google's popup; the user agrees, and we get an
-//    access token: a pass to call Google's APIs for about an hour
-// 3. getAccessToken() hands the token to API calls
-//
 // The token lives only in this module's memory: not in Redux (DevTools would
-// show it), not in localStorage. A reload means signing in again.
+// show it), not in localStorage.
 
-// Only files this app created: the app can't see anything else in Drive
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
 
-// ---------------------------------------------------------------------------
-// The parts of the GIS API we use
-// ---------------------------------------------------------------------------
-
 interface TokenResponse {
   access_token: string;
-  expires_in: number; // Seconds until it expires, usually 3599
+  expires_in: number; // Seconds
   scope: string;
   error?: string;
   error_description?: string;
@@ -44,19 +32,14 @@ declare global {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Errors
-// ---------------------------------------------------------------------------
-
-// What went wrong, as a code the UI turns into a translated message
 export type AuthErrorCode =
-  | 'scriptLoadFailed' // No network, or Google's script blocked
-  | 'missingClientId' // VITE_GOOGLE_CLIENT_ID not set
-  | 'popupBlocked' // The browser blocked the popup
-  | 'popupClosed' // The user closed the popup without signing in
-  | 'accessDenied' // The user said no on Google's consent screen
-  | 'scopeNotGranted' // The user unticked the Google Drive permission
-  | 'notSignedIn' // No token, or it has expired
+  | 'scriptLoadFailed'
+  | 'missingClientId'
+  | 'popupBlocked'
+  | 'popupClosed'
+  | 'accessDenied'
+  | 'scopeNotGranted'
+  | 'notSignedIn'
   | 'unknown';
 
 export class AuthError extends Error {
@@ -69,15 +52,9 @@ export class AuthError extends Error {
   }
 }
 
-// ---------------------------------------------------------------------------
-// 1. Load the GIS script
-// ---------------------------------------------------------------------------
-
 let scriptPromise: Promise<void> | null = null;
 
-// Add Google's script once. Call it early (when the sign-in screen shows),
-// so it's ready by the time the user clicks: the click must open the popup
-// right away, without waiting for anything.
+// Call early: the sign-in click must open the popup without awaiting anything
 export function loadGis(): Promise<void> {
   if (scriptPromise) return scriptPromise;
   scriptPromise = new Promise((resolve, reject) => {
@@ -94,10 +71,6 @@ export function loadGis(): Promise<void> {
   });
   return scriptPromise;
 }
-
-// ---------------------------------------------------------------------------
-// 2. Get an access token
-// ---------------------------------------------------------------------------
 
 let accessToken: { value: string; expiresAt: number } | null = null;
 let tokenClient: TokenClient | null = null;
@@ -127,7 +100,6 @@ function getTokenClient(): TokenClient {
   tokenClient = oauth2.initTokenClient({
     client_id: clientId,
     scope: SCOPE,
-    // Called once the user finishes (or refuses) on Google's screen
     callback: (response) => {
       if (response.error) {
         const code =
@@ -144,7 +116,6 @@ function getTokenClient(): TokenClient {
       accessToken = { value: response.access_token, expiresAt };
       settle({ expiresAt });
     },
-    // The popup itself failed: blocked by the browser, or closed by the user
     error_callback: (error) => {
       const code =
         error.type === 'popup_failed_to_open'
@@ -158,19 +129,15 @@ function getTokenClient(): TokenClient {
   return tokenClient;
 }
 
-// Open Google's popup and get a token. Resolves with when it expires
-// (milliseconds since 1970), so the app can show it or plan for it.
-//
-// Must be called directly in a click handler, before any `await`:
-// browsers only allow popups that the user's click opened.
+// Resolves with the expiry time in ms. Call it in a click handler before any
+// `await`: browsers only allow popups opened by the user's click.
 export function requestAccessToken(): Promise<number> {
   return new Promise((resolve, reject) => {
-    // A new request replaces one still waiting, e.g. a second click
+    // A second click replaces the request still waiting
     settle({ error: new AuthError('popupClosed', 'replaced') });
     pending = { resolve, reject };
     try {
-      // prompt '': ask for consent only the first time. After that the
-      // popup closes by itself.
+      // prompt '': ask for consent only the first time
       getTokenClient().requestAccessToken({ prompt: '' });
     } catch (error) {
       pending = null;
@@ -183,12 +150,6 @@ export function requestAccessToken(): Promise<number> {
   });
 }
 
-// ---------------------------------------------------------------------------
-// 3. Use the token
-// ---------------------------------------------------------------------------
-
-// The token for an API call. Throws notSignedIn when there is none or it has
-// expired, so the app can ask the user to sign in again.
 export function getAccessToken(): string {
   if (!accessToken || Date.now() >= accessToken.expiresAt) {
     throw new AuthError('notSignedIn');
@@ -196,7 +157,6 @@ export function getAccessToken(): string {
   return accessToken.value;
 }
 
-// Forget the token, e.g. when signing out or after Google rejected it
 export function clearAccessToken() {
   accessToken = null;
 }

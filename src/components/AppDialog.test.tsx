@@ -41,7 +41,6 @@ describe('AppDialog', () => {
       </AppDialog>,
     );
 
-    // Validation is left to the form's own rules, not the browser's popups
     expect(document.querySelector('form')).toHaveAttribute('novalidate');
 
     await user.click(screen.getByRole('button', { name: '儲存' }));
@@ -102,7 +101,6 @@ describe('AppDialog', () => {
     await user.click(screen.getByRole('button', { name: '關閉' }));
     expect(onClose).toHaveBeenCalledTimes(2);
 
-    // The backdrop is the dimmed area around the dialog
     const backdrop = document.querySelector('.MuiBackdrop-root');
     expect(backdrop).not.toBeNull();
     await user.click(backdrop!);

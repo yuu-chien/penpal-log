@@ -19,14 +19,10 @@ import { useLetterLabels } from './useLetterLabels';
 type LetterListProps = {
   // Already sorted, newest first
   letters: Letter[];
-  // Called with the letter's id when it is tapped
   onOpen: (id: string) => void;
-  // Leave the name out where every letter is with the same pen pal
   showPenpalName?: boolean;
 };
 
-// Letters grouped by month, one tap target per letter.
-// Shared by the letters page and a pen pal's page.
 export function LetterList({
   letters,
   onOpen,
@@ -42,16 +38,13 @@ export function LetterList({
       </Typography>
       <List disablePadding aria-label={monthLabel(group.month)}>
         {group.letters.map((letter) => (
-          // The <li> holds a button, so each letter is one tap target
-          // that keyboards can reach too
           <ListItem key={letter.id} disablePadding>
             <ListItemButton
               onClick={() => onOpen(letter.id)}
               sx={{ px: 1, borderRadius: 1 }}
             >
               <ListItemIcon>
-                {/* role and aria-label name the icon for screen readers;
-                    without them Lucide hides it with aria-hidden */}
+                {/* Without a name, Lucide hides the icon with aria-hidden */}
                 {letter.direction === 'received' ? (
                   <MailOpen
                     role="img"
