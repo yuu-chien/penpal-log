@@ -241,12 +241,13 @@ describe('RecordLetterDialog', () => {
     expect(storage.stored.letters).toHaveLength(1);
   });
 
-  it('starts fresh each time it opens', async () => {
+  // The cancel button at the bottom does what the close button does
+  it.each(['關閉', '取消'])('starts fresh after %s', async (button) => {
     const user = userEvent.setup();
     renderRoute('/', withPenpals);
     let dialog = await openDialog(user);
     await user.click(within(dialog).getByRole('button', { name: '再加一封' }));
-    await user.click(within(dialog).getByRole('button', { name: '關閉' }));
+    await user.click(within(dialog).getByRole('button', { name: button }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });

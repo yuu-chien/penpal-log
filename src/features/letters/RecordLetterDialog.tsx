@@ -119,6 +119,12 @@ export function RecordLetterDialog({
       title={t('recordLetter.title')}
       onSubmit={handleSubmit(save)}
       saving={isSubmitting}
+      // Same as the close button: the next opening starts afresh
+      actions={
+        <Button onClick={onClose} disabled={isSubmitting}>
+          {t('common.cancel')}
+        </Button>
+      }
     >
       <Stack spacing={2} sx={{ pt: 1 }}>
         {saveError && (
