@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 
 import {
+  Box,
   Button,
   Chip,
   List,
   ListItem,
   ListItemButton,
-  ListItemText,
   Stack,
   Typography,
 } from '@mui/material';
@@ -85,33 +85,33 @@ export function PenpalsPage() {
           ) : (
             <List disablePadding>
               {shown.map((penpal) => (
-                <ListItem key={penpal.id} disablePadding>
+                <ListItem key={penpal.id} disablePadding divider>
                   <ListItemButton
                     component={RouterLink}
                     to={`/penpals/${penpal.id}`}
-                    sx={{ px: 1, borderRadius: 1 }}
+                    sx={{ px: 1 }}
                   >
-                    <ListItemText
-                      primary={
-                        <Stack
-                          component="span"
-                          direction="row"
-                          spacing={1}
-                          sx={{ alignItems: 'center' }}
-                        >
-                          <span>{penpal.name}</span>
-                          {penpal.archived && (
-                            // The primary text is a <span>, so no <div> inside
-                            <Chip
-                              component="span"
-                              size="small"
-                              label={t('penpal.archived')}
-                            />
-                          )}
-                        </Stack>
-                      }
-                      secondary={penpal.address}
-                    />
+                    {/* Lets a long address wrap instead of widening the row */}
+                    <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ alignItems: 'center' }}
+                      >
+                        <Typography sx={{ fontWeight: 'bold' }}>
+                          {penpal.name}
+                        </Typography>
+                        {penpal.archived && (
+                          <Chip size="small" label={t('penpal.archived')} />
+                        )}
+                      </Stack>
+                      <Typography
+                        variant="body2"
+                        sx={{ color: 'text.secondary' }}
+                      >
+                        {penpal.address}
+                      </Typography>
+                    </Box>
                   </ListItemButton>
                 </ListItem>
               ))}
