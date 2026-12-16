@@ -14,7 +14,7 @@ import {
 } from '@/storage/errors';
 import type { Letter } from '@/storage/models';
 
-import { sortNewestFirst, unrepliedLetterIds } from './letterQueries';
+import { sortNewestFirst, unrepliedLetterIds, yearsOf } from './letterQueries';
 
 const lettersAdapter = createEntityAdapter<Letter>();
 
@@ -135,3 +135,5 @@ export const selectUnrepliedLetterIds = createSelector(
   [selectAllLetters],
   unrepliedLetterIds,
 );
+
+export const selectLetterYears = createSelector([selectAllLetters], yearsOf);

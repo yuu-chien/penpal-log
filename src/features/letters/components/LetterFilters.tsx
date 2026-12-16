@@ -12,6 +12,7 @@ import {
   type LetterStatus,
   NO_FILTER,
 } from '../store/letterQueries';
+import { selectLetterYears } from '../store/lettersSlice';
 
 import { FilterSelect } from './FilterSelect';
 
@@ -23,6 +24,7 @@ interface LetterFiltersProps {
 export function LetterFilters({ value, onChange }: LetterFiltersProps) {
   const { t } = useTranslation();
   const penpals = useAppSelector(selectAllPenpals);
+  const years = useAppSelector(selectLetterYears);
 
   const [draft, setDraft] = useState<LetterFilter>(value);
   const set = (changes: Partial<LetterFilter>) =>
@@ -51,6 +53,20 @@ export function LetterFilters({ value, onChange }: LetterFiltersProps) {
       }}
     >
       <Grid container spacing={2}>
+        <Grid size={{ xs: 12, sm: 4 }}>
+          <FilterSelect
+            label={t('letters.filters.year')}
+            value={draft.year}
+            onChange={(value) => set({ year: value })}
+          >
+            <MenuItem value="">{t('letters.filters.allYears')}</MenuItem>
+            {years.map((year) => (
+              <MenuItem key={year} value={year}>
+                {year}
+              </MenuItem>
+            ))}
+          </FilterSelect>
+        </Grid>
         <Grid size={{ xs: 12, sm: 4 }}>
           <FilterSelect
             label={t('letters.filters.status')}

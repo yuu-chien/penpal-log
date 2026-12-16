@@ -9,6 +9,7 @@ import {
   NO_FILTER,
   sortNewestFirst,
   unrepliedLetterIds,
+  yearsOf,
 } from './letterQueries';
 
 let count = 0;
@@ -160,6 +161,27 @@ describe('matchesFilter', () => {
     ).toBe(false);
   });
 
+  it('matches by year', () => {
+    const lastYear = letter({ date: '2025-12-31' });
+
+    expect(matchesFilter(received, filter({ year: '2026' }), unreplied)).toBe(
+      true,
+    );
+    expect(matchesFilter(lastYear, filter({ year: '2026' }), unreplied)).toBe(
+      false,
+    );
+  });
+
+  it('needs status, pen pal and year to pass', () => {
+    expect(
+      matchesFilter(
+        received,
+        filter({ year: '2025', status: 'unreplied', penpalId: 'p1' }),
+        unreplied,
+      ),
+    ).toBe(false);
+  });
+
   it('needs both status and pen pal to pass', () => {
     expect(matchesFilter(sent, filter({ penpalId: 'p1' }), unreplied)).toBe(
       false,
@@ -178,6 +200,23 @@ describe('matchesFilter', () => {
         unreplied,
       ),
     ).toBe(true);
+  });
+});
+
+describe('yearsOf', () => {
+  it('lists each year once, newest first', () => {
+    const letters = [
+      letter({ date: '2025-03-01' }),
+      letter({ date: '2026-12-01' }),
+      letter({ date: '2024-07-15' }),
+      letter({ date: '2026-01-10' }),
+    ];
+
+    expect(yearsOf(letters)).toEqual(['2026', '2025', '2024']);
+  });
+
+  it('lists nothing without letters', () => {
+    expect(yearsOf([])).toEqual([]);
   });
 });
 

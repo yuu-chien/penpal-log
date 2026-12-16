@@ -229,6 +229,29 @@ describe('LettersPage', () => {
       );
     });
 
+    it('filter by year, offering only years that have letters', async () => {
+      const user = userEvent.setup();
+      renderRoute(
+        '/letters',
+        stateWith([
+          ...letters,
+          letter({ id: 'old', date: '2024-05-01', penpalId: 'p1' }),
+        ]),
+      );
+
+      await user.click(panel().getByRole('combobox', { name: '年份' }));
+      expect(
+        screen.getAllByRole('option').map((option) => option.textContent),
+      ).toEqual(['全部年份', '2026', '2024']);
+
+      await user.click(screen.getByRole('option', { name: '2024' }));
+      await search(user);
+
+      const items = screen.getAllByRole('listitem');
+      expect(items).toHaveLength(1);
+      expect(items[0]).toHaveTextContent('5 月 1 日');
+    });
+
     it('say when nothing matches', async () => {
       const user = userEvent.setup();
       renderRoute('/letters', stateWith(letters));

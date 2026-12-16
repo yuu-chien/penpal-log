@@ -56,14 +56,21 @@ export function unrepliedLetterIds(letters: readonly Letter[]): Set<string> {
 export type LetterStatus = 'all' | Direction | 'unreplied';
 
 export interface LetterFilter {
+  year: string; // YYYY, or '' for every year
   status: LetterStatus;
   penpalId: string; // '' for every pen pal
 }
 
 export const NO_FILTER: LetterFilter = {
+  year: '',
   status: 'all',
   penpalId: '',
 };
+
+export function yearsOf(letters: readonly Letter[]): string[] {
+  const years = new Set(letters.map((letter) => letter.date.slice(0, 4)));
+  return [...years].sort().reverse();
+}
 
 function matchesStatus(
   letter: Letter,
@@ -86,6 +93,7 @@ export function matchesFilter(
   unrepliedIds: ReadonlySet<string>,
 ): boolean {
   return (
+    (filter.year === '' || letter.date.startsWith(filter.year)) &&
     matchesStatus(letter, filter.status, unrepliedIds) &&
     (filter.penpalId === '' || letter.penpalId === filter.penpalId)
   );

@@ -87,6 +87,8 @@
     "filters": {
       "title": "Search letters",
       "search": "Search",
+      "year": "Year",
+      "allYears": "All years",
       "status": "Status",
       "all": "All",
       "penpal": "Pen pal",

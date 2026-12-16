@@ -87,6 +87,8 @@
     "filters": {
       "title": "搜尋信件",
       "search": "搜尋",
+      "year": "年份",
+      "allYears": "全部年份",
       "status": "狀態",
       "all": "全部",
       "penpal": "筆友",
