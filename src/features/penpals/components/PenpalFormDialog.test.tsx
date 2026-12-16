@@ -5,19 +5,38 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { theme } from '@/app/theme';
+import type { Penpal } from '@/storage/models';
 
 import { PenpalFormDialog } from './PenpalFormDialog';
 
-function renderDialog() {
+function renderDialog(penpal?: Penpal) {
   const onSave = vi.fn();
   const onClose = vi.fn();
   render(
     <ThemeProvider theme={theme}>
-      <PenpalFormDialog open onClose={onClose} onSave={onSave} />
+      <PenpalFormDialog
+        open
+        onClose={onClose}
+        onSave={onSave}
+        penpal={penpal}
+      />
     </ThemeProvider>,
   );
   return { onSave, onClose, user: userEvent.setup() };
 }
+
+const T1 = '2026-12-01T00:00:00.000Z';
+const ming: Penpal = {
+  id: 'p1',
+  name: '小明',
+  social: '@ming',
+  postalCode: '100',
+  address: '台北市',
+  note: '喜歡貓',
+  archived: false,
+  createdAt: T1,
+  updatedAt: T1,
+};
 
 // Required fields' names end with an asterisk, so match by the start
 const nameField = () => screen.getByRole('textbox', { name: /^收件姓名/ });
@@ -80,5 +99,58 @@ describe('PenpalFormDialog', () => {
     expect(onClose).toHaveBeenCalled();
     // The test keeps the dialog open, so the cleared field is still visible
     expect(nameField()).toHaveValue('');
+  });
+
+  describe('editing', () => {
+    it("starts with the pen pal's details, under an edit title", () => {
+      renderDialog(ming);
+
+      expect(
+        screen.getByRole('dialog', { name: '編輯筆友' }),
+      ).toBeInTheDocument();
+      expect(nameField()).toHaveValue('小明');
+      expect(screen.getByRole('textbox', { name: '社群帳號' })).toHaveValue(
+        '@ming',
+      );
+      expect(screen.getByRole('textbox', { name: '郵遞區號' })).toHaveValue(
+        '100',
+      );
+      expect(addressField()).toHaveValue('台北市');
+      expect(screen.getByRole('textbox', { name: '備註' })).toHaveValue(
+        '喜歡貓',
+      );
+    });
+
+    it('saves the changed values', async () => {
+      const { onSave, user } = renderDialog(ming);
+
+      await user.clear(addressField());
+      await user.type(addressField(), '高雄市');
+      await user.click(screen.getByRole('button', { name: '儲存' }));
+
+      await waitFor(() => {
+        expect(onSave).toHaveBeenCalledWith({
+          name: '小明',
+          social: '@ming',
+          postalCode: '100',
+          address: '高雄市',
+          note: '喜歡貓',
+        });
+      });
+    });
+
+    it('keeps the input and says so when the pen pal is gone', async () => {
+      const { onSave, user } = renderDialog(ming);
+      onSave.mockRejectedValue('notFound');
+
+      await user.click(screen.getByRole('button', { name: '儲存' }));
+
+      expect(
+        await screen.findByText(
+          '找不到這位筆友，可能已在試算表中刪除。請重新整理頁面。',
+        ),
+      ).toBeInTheDocument();
+      expect(nameField()).toHaveValue('小明');
+    });
   });
 });

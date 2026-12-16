@@ -123,11 +123,13 @@
   "penpals": {
     "title": "Pen pals",
     "add": "Add a pen pal",
+    "addShort": "Add",
     "empty": "No pen pals yet. Add your first one to start keeping track of your letters.",
     "addFirst": "Add your first pen pal"
   },
   "penpalForm": {
     "addTitle": "Add a pen pal",
+    "editTitle": "Edit pen pal",
     "name": "Recipient name",
     "social": "Social account",
     "postalCode": "Postal code",
@@ -138,11 +140,14 @@
     "saveErrors": {
       "notSignedIn": "Your sign-in has expired, so this wasn't saved. Reload the page and sign in again.",
       "network": "Couldn't reach Google, so this isn't saved yet. Check your connection and press Save again.",
-      "unknown": "Something went wrong, so this isn't saved yet. Press Save again."
+      "unknown": "Something went wrong, so this isn't saved yet. Press Save again.",
+      "notFound": "This pen pal can't be found; they may have been deleted from the spreadsheet. Reload the page."
     }
   },
   "penpal": {
     "back": "All pen pals",
+    "edit": "Edit",
+    "updated": "Pen pal updated",
     "empty": "No letters with {{name}} yet. Note them down as they come and go.",
     "notFound": "Pen pal not found",
     "notFoundHint": "They may have been deleted from the spreadsheet. Have a look at the pen pals list."

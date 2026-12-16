@@ -154,4 +154,72 @@ describe('PenpalPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '所有筆友' })).toBeInTheDocument();
   });
+
+  describe('details', () => {
+    const detailsOf = () =>
+      screen
+        .queryAllByRole('term')
+        .map((term) => [
+          term.textContent,
+          term.nextElementSibling?.textContent,
+        ]);
+
+    it('lists the filled-in details, leaving out empty ones', () => {
+      const state = stateWith([]);
+      state.penpals!.entities.p1 = {
+        ...penpal('p1', '小明'),
+        social: '@ming',
+        note: '喜歡貓\n養了兩隻',
+      };
+      renderRoute('/penpals/p1', state);
+
+      expect(detailsOf()).toEqual([
+        ['社群帳號', '@ming'],
+        ['地址', '台北市'],
+        ['備註', '喜歡貓\n養了兩隻'],
+      ]);
+    });
+
+    it('edits the details, then shows them and says so', async () => {
+      const user = userEvent.setup();
+      const storage = fakeStorage({ penpals: [penpal('p1', '小明')] });
+      renderRoute('/penpals/p1', stateWith([]), storage);
+
+      await user.click(screen.getByRole('button', { name: '編輯' }));
+      const dialog = within(screen.getByRole('dialog', { name: '編輯筆友' }));
+      const address = dialog.getByRole('textbox', { name: /^地址/ });
+      expect(address).toHaveValue('台北市');
+
+      await user.clear(address);
+      await user.type(address, '高雄市');
+      await user.click(dialog.getByRole('button', { name: '儲存' }));
+
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+      expect(screen.getByText('已更新筆友資料')).toBeInTheDocument();
+      expect(detailsOf()).toEqual([['地址', '高雄市']]);
+      expect(storage.stored.penpals[0]).toMatchObject({ address: '高雄市' });
+    });
+
+    it('starts the form from the saved details each time it opens', async () => {
+      const user = userEvent.setup();
+      renderRoute('/penpals/p1', stateWith([]));
+
+      await user.click(screen.getByRole('button', { name: '編輯' }));
+      const name = () =>
+        within(screen.getByRole('dialog')).getByRole('textbox', {
+          name: /^收件姓名/,
+        });
+      await user.type(name(), '同學');
+      await user.click(screen.getByRole('button', { name: '取消' }));
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+
+      await user.click(screen.getByRole('button', { name: '編輯' }));
+
+      expect(name()).toHaveValue('小明');
+    });
+  });
 });

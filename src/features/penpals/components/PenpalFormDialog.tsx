@@ -7,7 +7,8 @@ import { Alert, Button, Stack, TextField } from '@mui/material';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { AppDialog } from '@/components/AppDialog';
-import type { StorageErrorCode } from '@/storage/errors';
+import type { UpdateErrorCode } from '@/storage/errors';
+import type { Penpal } from '@/storage/models';
 
 import {
   penpalFormSchema,
@@ -25,17 +26,20 @@ const emptyValues: PenpalFormValues = {
 interface PenpalFormDialogProps {
   open: boolean;
   onClose: () => void;
-  // Reject with a StorageErrorCode to keep the input and show the error
+  // Reject with an UpdateErrorCode to keep the input and show the error
   onSave: (values: PenpalFormValues) => Promise<void>;
+  // Editing when given; read only when the form is first made, so change the key to reopen
+  penpal?: Penpal;
 }
 
 export function PenpalFormDialog({
   open,
   onClose,
   onSave,
+  penpal,
 }: PenpalFormDialogProps) {
   const { t } = useTranslation();
-  const [saveError, setSaveError] = useState<StorageErrorCode | null>(null);
+  const [saveError, setSaveError] = useState<UpdateErrorCode | null>(null);
   const {
     register,
     handleSubmit,
@@ -43,7 +47,15 @@ export function PenpalFormDialog({
     formState: { errors, isSubmitting },
   } = useForm<PenpalFormValues>({
     resolver: zodResolver(penpalFormSchema),
-    defaultValues: emptyValues,
+    defaultValues: penpal
+      ? {
+          name: penpal.name,
+          social: penpal.social,
+          postalCode: penpal.postalCode,
+          address: penpal.address,
+          note: penpal.note,
+        }
+      : emptyValues,
   });
 
   // TextField's ref is its outer <div>; RHF needs the <input>, or reset()
@@ -65,7 +77,7 @@ export function PenpalFormDialog({
       await onSave(values);
       reset();
     } catch (code) {
-      setSaveError(code as StorageErrorCode);
+      setSaveError(code as UpdateErrorCode);
     }
   };
 
@@ -73,7 +85,7 @@ export function PenpalFormDialog({
     <AppDialog
       open={open}
       onClose={handleClose}
-      title={t('penpalForm.addTitle')}
+      title={t(penpal ? 'penpalForm.editTitle' : 'penpalForm.addTitle')}
       onSubmit={handleSubmit(save)}
       saving={isSubmitting}
       actions={

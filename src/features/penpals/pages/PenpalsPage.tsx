@@ -47,8 +47,9 @@ export function PenpalsPage() {
             variant="contained"
             startIcon={<UserRoundPlus />}
             onClick={openForm}
+            aria-label={t('penpals.add')}
           >
-            新增
+            {t('penpals.addShort')}
           </Button>
         )}
       </Stack>

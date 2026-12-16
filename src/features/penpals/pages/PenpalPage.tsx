@@ -4,18 +4,21 @@ import { Link as RouterLink, useOutletContext, useParams } from 'react-router';
 
 import { Button, Stack, Typography } from '@mui/material';
 
-import { ArrowLeft, MailPlus } from 'lucide-react';
+import { ArrowLeft, MailPlus, UserRoundPen } from 'lucide-react';
 
 import type { AppLayoutContext } from '@/components/AppLayout';
 import { LetterDetailDialog } from '@/features/letters/components/LetterDetailDialog';
 import { LetterList } from '@/features/letters/components/LetterList';
 import { selectLettersForPenpal } from '@/features/letters/store/lettersSlice';
-import { useAppSelector } from '@/hooks/storeHooks';
+import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 
-import { selectPenpalById } from '../store/penpalsSlice';
+import { PenpalFormDialog } from '../components/PenpalFormDialog';
+import type { PenpalFormValues } from '../schemas/penpalFormSchema';
+import { selectPenpalById, updatePenpal } from '../store/penpalsSlice';
 
 export function PenpalPage() {
   const { t } = useTranslation();
+  const dispatch = useAppDispatch();
   const { openRecord, showMessage } = useOutletContext<AppLayoutContext>();
   // The route is /penpals/:penpalId, so it is always there
   const { penpalId = '' } = useParams();
@@ -32,6 +35,20 @@ export function PenpalPage() {
     setDetailId(id);
     setDetailKey((key) => key + 1);
     setIsDetailOpen(true);
+  };
+
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editKey, setEditKey] = useState(0);
+  const openEdit = () => {
+    setEditKey((key) => key + 1);
+    setIsEditOpen(true);
+  };
+
+  // unwrap() rethrows the error code, so the dialog stays open and shows it
+  const handleSave = async (values: PenpalFormValues) => {
+    await dispatch(updatePenpal({ id: penpalId, changes: values })).unwrap();
+    setIsEditOpen(false);
+    showMessage(t('penpal.updated'));
   };
 
   const backLink = (
@@ -58,10 +75,48 @@ export function PenpalPage() {
     );
   }
 
+  const details = [
+    { label: t('penpalForm.social'), value: penpal.social },
+    { label: t('penpalForm.postalCode'), value: penpal.postalCode },
+    { label: t('penpalForm.address'), value: penpal.address },
+    { label: t('penpalForm.note'), value: penpal.note },
+  ].filter(({ value }) => value);
+
   return (
     <Stack spacing={2}>
       {backLink}
-      <Typography variant="h1">{penpal.name}</Typography>
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+      >
+        <Typography variant="h1">{penpal.name}</Typography>
+        <Button
+          variant="outlined"
+          startIcon={<UserRoundPen />}
+          onClick={openEdit}
+        >
+          {t('penpal.edit')}
+        </Button>
+      </Stack>
+
+      {details.length > 0 && (
+        <Stack component="dl" spacing={1.5} sx={{ m: 0 }}>
+          {details.map(({ label, value }) => (
+            <div key={label}>
+              <Typography component="dt" variant="body2" color="text.secondary">
+                {label}
+              </Typography>
+              <Typography
+                component="dd"
+                sx={{ m: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+              >
+                {value}
+              </Typography>
+            </div>
+          ))}
+        </Stack>
+      )}
 
       {letters.length === 0 ? (
         <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
@@ -93,6 +148,15 @@ export function PenpalPage() {
           setIsDetailOpen(false);
           showMessage(t('letterDetail.deleted'));
         }}
+      />
+
+      <PenpalFormDialog
+        // Sibling of the detail dialog, whose key is also a counter
+        key={`edit-${editKey}`}
+        open={isEditOpen}
+        onClose={() => setIsEditOpen(false)}
+        onSave={handleSave}
+        penpal={penpal}
       />
     </Stack>
   );
