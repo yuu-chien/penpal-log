@@ -21,6 +21,14 @@ export function fakeStorage(data: Partial<LoadedData> = {}) {
       stored.penpals.push(penpal);
       return Promise.resolve();
     }),
+    updatePenpal: vi.fn<StorageAdapter['updatePenpal']>((penpal) => {
+      const index = stored.penpals.findIndex((p) => p.id === penpal.id);
+      if (index === -1) {
+        return Promise.reject(new NotFoundError(`No pen pal ${penpal.id}`));
+      }
+      stored.penpals[index] = penpal;
+      return Promise.resolve();
+    }),
     addLetters: vi.fn<StorageAdapter['addLetters']>((letters) => {
       stored.letters.push(...letters);
       return Promise.resolve();

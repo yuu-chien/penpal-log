@@ -51,6 +51,9 @@ function fakeGoogle({
     if (method === 'GET' && url.endsWith('/values/letters')) {
       return Promise.resolve({ values: letters });
     }
+    if (method === 'GET' && url.endsWith('/values/penpals')) {
+      return Promise.resolve({ values: penpals });
+    }
     if (url.includes('?fields=sheets.properties')) {
       return Promise.resolve({
         sheets: [
@@ -348,6 +351,59 @@ describe('SheetsAdapter', () => {
 
       await expect(
         new SheetsAdapter().updateLetter(edited),
+      ).rejects.toBeInstanceOf(NotFoundError);
+      expect(calls().some((c) => c.method !== 'GET')).toBe(false);
+    });
+  });
+
+  describe('updatePenpal', () => {
+    const edited: Penpal = {
+      id: 'p2',
+      name: '小華',
+      social: '@hua',
+      postalCode: '100',
+      address: '台北市中正區',
+      note: '喜歡貓',
+      archived: true,
+      createdAt: T1,
+      updatedAt: '2026-12-16T01:00:00.000Z',
+    };
+
+    it('overwrites only the row with that id, in the penpals tab', async () => {
+      fakeGoogle({
+        penpals: [[...PENPAL_COLUMNS], penpalRow, ['p2', '小華']],
+      });
+
+      await new SheetsAdapter().updatePenpal(edited);
+
+      const writes = calls().filter((c) => c.method !== 'GET');
+      expect(writes).toHaveLength(1);
+      expect(writes[0]?.method).toBe('PUT');
+      expect(writes[0]?.url).toContain(
+        '/spreadsheets/sheet-1/values/penpals!A3?valueInputOption=RAW',
+      );
+      expect(writes[0]?.body).toEqual({
+        values: [
+          [
+            'p2',
+            '小華',
+            '@hua',
+            '100',
+            '台北市中正區',
+            '喜歡貓',
+            true,
+            T1,
+            '2026-12-16T01:00:00.000Z',
+          ],
+        ],
+      });
+    });
+
+    it('throws NotFoundError and writes nothing when no row has the id', async () => {
+      fakeGoogle();
+
+      await expect(
+        new SheetsAdapter().updatePenpal(edited),
       ).rejects.toBeInstanceOf(NotFoundError);
       expect(calls().some((c) => c.method !== 'GET')).toBe(false);
     });

@@ -3,7 +3,11 @@ import { createEntityAdapter, createSlice } from '@reduxjs/toolkit';
 import { createAppAsyncThunk } from '@/app/createAppAsyncThunk';
 import type { RootState } from '@/app/store';
 import { loadData } from '@/storage/dataSlice';
-import { toStorageErrorCode } from '@/storage/errors';
+import {
+  toStorageErrorCode,
+  toUpdateErrorCode,
+  type UpdateErrorCode,
+} from '@/storage/errors';
 import type { Penpal } from '@/storage/models';
 
 import type { PenpalFormValues } from '../schemas/penpalFormSchema';
@@ -31,6 +35,38 @@ export const addPenpal = createAppAsyncThunk(
   },
 );
 
+// Partial, so archiving can send { archived: true } alone
+export type PenpalChanges = Partial<
+  PenpalFormValues & Pick<Penpal, 'archived'>
+>;
+
+// Changing an existing pen pal can also fail with notFound
+const createUpdateThunk = createAppAsyncThunk.withTypes<{
+  rejectValue: UpdateErrorCode;
+}>();
+
+export const updatePenpal = createUpdateThunk(
+  'penpals/update',
+  async (
+    { id, changes }: { id: string; changes: PenpalChanges },
+    { getState, extra, rejectWithValue },
+  ) => {
+    const current = getState().penpals.entities[id];
+    if (!current) return rejectWithValue('notFound');
+    const penpal: Penpal = {
+      ...current,
+      ...changes,
+      updatedAt: new Date().toISOString(),
+    };
+    try {
+      await extra.storage.updatePenpal(penpal);
+      return penpal;
+    } catch (error) {
+      return rejectWithValue(toUpdateErrorCode(error));
+    }
+  },
+);
+
 const penpalsSlice = createSlice({
   name: 'penpals',
   initialState: penpalsAdapter.getInitialState(),
@@ -42,6 +78,9 @@ const penpalsSlice = createSlice({
       })
       .addCase(addPenpal.fulfilled, (state, action) => {
         penpalsAdapter.addOne(state, action.payload);
+      })
+      .addCase(updatePenpal.fulfilled, (state, action) => {
+        penpalsAdapter.setOne(state, action.payload);
       });
   },
 });

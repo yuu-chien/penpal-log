@@ -48,7 +48,7 @@ export function PenpalsPage() {
             startIcon={<UserRoundPlus />}
             onClick={openForm}
           >
-            {t('penpals.add')}
+            新增
           </Button>
         )}
       </Stack>
