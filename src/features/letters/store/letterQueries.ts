@@ -9,24 +9,44 @@ export function sortNewestFirst(letters: readonly Letter[]): Letter[] {
   return [...letters].sort((a, b) => timeKey(b).localeCompare(timeKey(a)));
 }
 
+// Expects letters already sorted, so each key forms one run
+function groupRuns(
+  letters: readonly Letter[],
+  keyOf: (letter: Letter) => string,
+): { key: string; letters: Letter[] }[] {
+  const groups: { key: string; letters: Letter[] }[] = [];
+  for (const letter of letters) {
+    const key = keyOf(letter);
+    const last = groups.at(-1);
+    if (last?.key === key) {
+      last.letters.push(letter);
+    } else {
+      groups.push({ key, letters: [letter] });
+    }
+  }
+  return groups;
+}
+
 export interface MonthGroup {
   month: string; // YYYY-MM
   letters: Letter[];
 }
 
-// Expects letters already sorted, so each month forms one run
 export function groupByMonth(letters: readonly Letter[]): MonthGroup[] {
-  const groups: MonthGroup[] = [];
-  for (const letter of letters) {
-    const month = letter.date.slice(0, 7);
-    const last = groups.at(-1);
-    if (last?.month === month) {
-      last.letters.push(letter);
-    } else {
-      groups.push({ month, letters: [letter] });
-    }
-  }
-  return groups;
+  return groupRuns(letters, (letter) => letter.date.slice(0, 7)).map(
+    ({ key, letters }) => ({ month: key, letters }),
+  );
+}
+
+export interface DayGroup {
+  date: string; // YYYY-MM-DD
+  letters: Letter[];
+}
+
+export function groupByDay(letters: readonly Letter[]): DayGroup[] {
+  return groupRuns(letters, (letter) => letter.date).map(
+    ({ key, letters }) => ({ date: key, letters }),
+  );
 }
 
 // Received after the last letter sent to that pen pal. noReplyNeeded isn't used yet.

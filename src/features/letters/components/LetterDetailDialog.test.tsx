@@ -385,7 +385,7 @@ describe('deleting a letter', () => {
     expect(screen.getByText('已刪除這封信')).toBeInTheDocument();
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(1);
-    expect(items[0]).toHaveTextContent('12 月 1 日');
+    expect(items[0]!.closest('ul')).toHaveAccessibleName('12 月 1 日');
   });
 
   it('keeps the letter, still asking, when deleting fails', async () => {

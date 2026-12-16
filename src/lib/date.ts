@@ -23,3 +23,11 @@ export function monthName(
     timeZone: 'UTC',
   }).format(new Date(`${date.slice(0, 7)}-01T00:00:00Z`));
 }
+
+// Always English (MON, TUE…), whatever the app's language: it's part of the design
+export function weekdayShort(date: string): string {
+  // UTC both ways, so the user's time zone can't shift the day
+  return new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' })
+    .format(new Date(`${date}T00:00:00Z`))
+    .toUpperCase();
+}

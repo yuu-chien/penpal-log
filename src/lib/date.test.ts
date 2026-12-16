@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { monthName, todayLocal, toLocalDate } from './date';
+import { monthName, todayLocal, toLocalDate, weekdayShort } from './date';
+
+describe('weekdayShort', () => {
+  it('gives the short English weekday in capitals', () => {
+    // 2026-12-14 is a Monday
+    expect(weekdayShort('2026-12-14')).toBe('MON');
+    expect(weekdayShort('2026-12-20')).toBe('SUN');
+  });
+});
 
 describe('monthName', () => {
   it('names the month in the given language', () => {

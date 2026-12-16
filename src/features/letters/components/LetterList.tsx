@@ -8,16 +8,17 @@ import {
   ListItem,
   ListItemButton,
   ListItemIcon,
-  ListItemText,
+  Stack,
   Typography,
 } from '@mui/material';
 
 import { MailOpen, MailSend } from 'lucide-react';
 
+import { weekdayShort } from '@/lib/date';
 import type { Letter } from '@/storage/models';
 
 import { useLetterLabels } from '../hooks/useLetterLabels';
-import { groupByMonth } from '../store/letterQueries';
+import { groupByDay, groupByMonth } from '../store/letterQueries';
 
 type LetterListProps = {
   // Already sorted, newest first
@@ -39,43 +40,96 @@ export function LetterList({
       <Divider>
         <Chip component="h2" label={monthLabel(group.month)} />
       </Divider>
-      <List disablePadding aria-label={monthLabel(group.month)}>
-        {group.letters.map((letter) => (
-          <ListItem key={letter.id} disablePadding>
-            <ListItemButton
-              onClick={() => onOpen(letter.id)}
-              sx={{ px: 1, borderRadius: 1 }}
-            >
-              <ListItemIcon>
-                {/* Without a name, Lucide hides the icon with aria-hidden */}
-                {letter.direction === 'received' ? (
-                  <MailOpen
-                    role="img"
-                    aria-label={t('recordLetter.received')}
-                  />
-                ) : (
-                  <MailSend role="img" aria-label={t('recordLetter.sent')} />
-                )}
-              </ListItemIcon>
-              <ListItemText
-                primary={
-                  showPenpalName
-                    ? `${penpalName(letter)} · ${typeLabel(letter.type)}`
-                    : typeLabel(letter.type)
-                }
-                secondary={letter.summary || undefined}
-              />
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ flexShrink: 0, ml: 2 }}
-              >
-                {dayLabel(letter.date)}
-              </Typography>
-            </ListItemButton>
-          </ListItem>
-        ))}
-      </List>
+
+      {groupByDay(group.letters).map((day) => (
+        <Stack
+          key={day.date}
+          direction="row"
+          useFlexGap
+          spacing={1.5}
+          sx={{ mt: 1.5, alignItems: 'flex-start' }}
+        >
+          <Box
+            // The list's name already gives the full date
+            aria-hidden
+            sx={{
+              width: 44,
+              py: 0.5,
+              flexShrink: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
+            }}
+          >
+            <Typography sx={{ fontWeight: 'bold', lineHeight: 1.2 }}>
+              {day.date.slice(8)}
+            </Typography>
+            <Typography sx={{ fontSize: '0.625rem', lineHeight: 1.2 }}>
+              {weekdayShort(day.date)}
+            </Typography>
+          </Box>
+          <List
+            disablePadding
+            aria-label={dayLabel(day.date)}
+            sx={{ flex: 1, minWidth: 0 }}
+          >
+            {day.letters.map((letter) => (
+              <ListItem key={letter.id} disablePadding>
+                <ListItemButton
+                  onClick={() => onOpen(letter.id)}
+                  sx={{ px: 1, borderRadius: 1, alignItems: 'flex-start' }}
+                >
+                  <ListItemIcon>
+                    {/* Without a name, Lucide hides the icon with aria-hidden */}
+                    {letter.direction === 'received' ? (
+                      <MailOpen
+                        role="img"
+                        aria-label={t('recordLetter.received')}
+                      />
+                    ) : (
+                      <MailSend
+                        role="img"
+                        aria-label={t('recordLetter.sent')}
+                      />
+                    )}
+                  </ListItemIcon>
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{
+                      width: '100%',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {/* Lets long unbroken text, such as a URL, wrap instead of widening the row */}
+                    <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                      <Typography sx={{ fontWeight: 'bold' }}>
+                        {showPenpalName
+                          ? penpalName(letter)
+                          : typeLabel(letter.type)}
+                      </Typography>
+                      {letter.summary && (
+                        <Typography
+                          variant="body2"
+                          sx={{ color: 'text.secondary' }}
+                        >
+                          {letter.summary}
+                        </Typography>
+                      )}
+                    </Box>
+                    {showPenpalName && (
+                      <Typography>{typeLabel(letter.type)}</Typography>
+                    )}
+                  </Stack>
+                </ListItemButton>
+              </ListItem>
+            ))}
+          </List>
+        </Stack>
+      ))}
     </Box>
   ));
 }

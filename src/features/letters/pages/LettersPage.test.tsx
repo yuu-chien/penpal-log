@@ -61,12 +61,13 @@ describe('LettersPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('groups letters by month, newest first', () => {
+  it('groups letters by month, then by day, newest first', () => {
     renderRoute(
       '/letters',
       stateWith([
         letter({ id: 'nov', date: '2026-11-20' }),
         letter({ id: 'dec13', date: '2026-12-13', penpalId: 'p2' }),
+        letter({ id: 'dec13b', date: '2026-12-13', direction: 'sent' }),
         letter({ id: 'dec1', date: '2026-12-01' }),
       ]),
     );
@@ -74,18 +75,20 @@ describe('LettersPage', () => {
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
     ).toEqual(['2026 年 12 月', '2026 年 11 月']);
-    const december = within(
-      screen.getByRole('list', { name: '2026 年 12 月' }),
-    ).getAllByRole('listitem');
-    expect(december).toHaveLength(2);
-    expect(december[0]).toHaveTextContent('小華');
-    expect(december[0]).toHaveTextContent('12 月 13 日');
-    expect(december[1]).toHaveTextContent('12 月 1 日');
     expect(
-      within(screen.getByRole('list', { name: '2026 年 11 月' })).getAllByRole(
-        'listitem',
-      ),
-    ).toHaveLength(1);
+      screen
+        .getAllByRole('list')
+        .map((list) => list.getAttribute('aria-label')),
+    ).toEqual(['12 月 13 日', '12 月 1 日', '11 月 20 日']);
+
+    const december13 = screen.getByRole('list', { name: '12 月 13 日' });
+    expect(december13.parentElement).toHaveTextContent(/^13/);
+    expect(
+      screen.getByRole('list', { name: '12 月 1 日' }).parentElement,
+    ).toHaveTextContent(/^01/);
+    const items = within(december13).getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('小華');
   });
 
   it('shows the direction, pen pal, kind and summary of each letter', () => {
@@ -107,12 +110,13 @@ describe('LettersPage', () => {
     expect(
       within(sent!).getByRole('img', { name: '寄出' }),
     ).toBeInTheDocument();
-    expect(sent).toHaveTextContent('小明 · 明信片');
-    expect(sent).toHaveTextContent('聊了冬天的計畫');
+    expect(within(sent!).getByText('小明')).toBeInTheDocument();
+    expect(within(sent!).getByText('明信片')).toBeInTheDocument();
+    expect(within(sent!).getByText('聊了冬天的計畫')).toBeInTheDocument();
     expect(
       within(received!).getByRole('img', { name: '收到' }),
     ).toBeInTheDocument();
-    expect(received).toHaveTextContent('小明 · 信函');
+    expect(within(received!).getByText('信函')).toBeInTheDocument();
   });
 
   it('shows hand-typed kinds as they are, and missing pen pals as such', () => {
@@ -121,9 +125,9 @@ describe('LettersPage', () => {
       stateWith([letter({ id: 'a', penpalId: 'gone', type: '卡片' })]),
     );
 
-    expect(screen.getByRole('listitem')).toHaveTextContent(
-      '（找不到這位筆友） · 卡片',
-    );
+    const row = within(screen.getByRole('listitem'));
+    expect(row.getByText('（找不到這位筆友）')).toBeInTheDocument();
+    expect(row.getByText('卡片')).toBeInTheDocument();
   });
 
   describe('filters', () => {
@@ -201,7 +205,7 @@ describe('LettersPage', () => {
       const items = screen.getAllByRole('listitem');
       expect(items).toHaveLength(1);
       expect(items[0]).toHaveTextContent('小華');
-      expect(items[0]).toHaveTextContent('12 月 1 日');
+      expect(items[0]!.closest('ul')).toHaveAccessibleName('12 月 1 日');
     });
 
     it('show only the letters not replied to yet', async () => {
@@ -214,7 +218,7 @@ describe('LettersPage', () => {
       const items = screen.getAllByRole('listitem');
       expect(items).toHaveLength(1);
       expect(items[0]).toHaveTextContent('小明');
-      expect(items[0]).toHaveTextContent('12 月 5 日');
+      expect(items[0]!.closest('ul')).toHaveAccessibleName('12 月 5 日');
     });
 
     it('clear the fields and show every letter right away', async () => {
@@ -253,7 +257,7 @@ describe('LettersPage', () => {
 
       const items = screen.getAllByRole('listitem');
       expect(items).toHaveLength(1);
-      expect(items[0]).toHaveTextContent('5 月 1 日');
+      expect(items[0]!.closest('ul')).toHaveAccessibleName('5 月 1 日');
     });
 
     it('say when nothing matches', async () => {

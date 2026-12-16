@@ -63,13 +63,11 @@ describe('PenpalPage', () => {
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
     ).toEqual(['2026 年 12 月', '2026 年 11 月']);
-    const december = within(
-      screen.getByRole('list', { name: '2026 年 12 月' }),
-    ).getAllByRole('listitem');
-    expect(december).toHaveLength(2);
-    expect(december[0]).toHaveTextContent('12 月 5 日');
-    expect(december[1]).toHaveTextContent('12 月 1 日');
-    expect(screen.queryByText(/12 月 10 日/)).not.toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole('list')
+        .map((list) => list.getAttribute('aria-label')),
+    ).toEqual(['12 月 5 日', '12 月 1 日', '11 月 20 日']);
   });
 
   it("leaves the pen pal's name out of each row", () => {
