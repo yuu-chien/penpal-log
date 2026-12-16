@@ -82,19 +82,30 @@ export class SheetsAdapter implements StorageAdapter {
     );
   }
 
-  async updateLetter(letter: Letter): Promise<void> {
+  updatePenpal(penpal: Penpal): Promise<void> {
+    return this.updateRow('penpals', penpal);
+  }
+
+  updateLetter(letter: Letter): Promise<void> {
+    return this.updateRow('letters', letter);
+  }
+
+  private async updateRow(
+    tab: 'penpals' | 'letters',
+    item: Penpal | Letter,
+  ): Promise<void> {
     const id = await this.getSpreadsheetId();
     // Rows can be moved or sorted by hand, so look the row up each time
-    const values = await readTab(id, 'letters');
-    const index = findRowIndex(values, letter.id);
+    const values = await readTab(id, tab);
+    const index = findRowIndex(values, item.id);
     if (index === null) {
-      throw new NotFoundError(`No letter with id ${letter.id}`);
+      throw new NotFoundError(`No row in ${tab} with id ${item.id}`);
     }
     await googleFetch(
-      `${SHEETS_API}/${id}/values/${range('letters', `A${index + 1}`)}?valueInputOption=RAW`,
+      `${SHEETS_API}/${id}/values/${range(tab, `A${index + 1}`)}?valueInputOption=RAW`,
       {
         method: 'PUT',
-        body: { values: [toRowByHeader(letter, values[0] ?? [])] },
+        body: { values: [toRowByHeader(item, values[0] ?? [])] },
       },
     );
   }

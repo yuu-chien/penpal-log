@@ -1,18 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  Box,
-  Button,
-  Collapse,
-  IconButton,
-  MenuItem,
-  Stack,
-} from '@mui/material';
+import { Collapse, IconButton, MenuItem, Stack } from '@mui/material';
 import Grid from '@mui/material/Grid';
 
 import { ChevronDown } from 'lucide-react';
 
+import { FilterPanel } from '@/components/FilterPanel';
+import { FilterSelect } from '@/components/FilterSelect';
 import { selectAllPenpals } from '@/features/penpals/store/penpalsSlice';
 import { useAppSelector } from '@/hooks/storeHooks';
 import { useIsTabletUp } from '@/hooks/useIsTabletUp';
@@ -23,8 +18,6 @@ import {
   NO_FILTER,
 } from '../store/letterQueries';
 import { selectLetterYears } from '../store/lettersSlice';
-
-import { FilterSelect } from './FilterSelect';
 
 interface LetterFiltersProps {
   value: LetterFilter;
@@ -76,21 +69,26 @@ export function LetterFilters({ value, onChange }: LetterFiltersProps) {
   );
 
   return (
-    <Box
-      component="form"
-      noValidate
-      aria-label={t('letters.filters.title')}
-      onSubmit={(event) => {
-        event.preventDefault();
-        onChange(draft);
-      }}
-      sx={{
-        p: 2,
-        border: '1px solid',
-        borderColor: 'primary.main',
-        bgcolor: 'background.paper',
-        borderRadius: 2,
-      }}
+    <FilterPanel
+      label={t('letters.filters.title')}
+      onSearch={() => onChange(draft)}
+      onClear={clear}
+      extraAction={
+        !isTabletUp && (
+          <IconButton
+            aria-label={t('letters.filters.more')}
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((open) => !open)}
+          >
+            <ChevronDown
+              style={{
+                transform: moreOpen ? 'rotate(180deg)' : 'none',
+                transition: 'transform 0.2s',
+              }}
+            />
+          </IconButton>
+        )
+      }
     >
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, sm: 4 }}>
@@ -124,39 +122,6 @@ export function LetterFilters({ value, onChange }: LetterFiltersProps) {
           </Stack>
         </Collapse>
       )}
-
-      <Stack
-        direction="row"
-        spacing={1}
-        sx={{
-          mt: 2,
-          justifyContent: 'center',
-          alignItems: 'center',
-          position: 'relative',
-        }}
-      >
-        <Button type="button" variant="outlined" onClick={clear}>
-          {t('letters.filters.clear')}
-        </Button>
-        <Button type="submit" variant="contained">
-          {t('letters.filters.search')}
-        </Button>
-        {!isTabletUp && (
-          <IconButton
-            aria-label={t('letters.filters.more')}
-            aria-expanded={moreOpen}
-            onClick={() => setMoreOpen((open) => !open)}
-            sx={{ position: 'absolute', right: 0 }}
-          >
-            <ChevronDown
-              style={{
-                transform: moreOpen ? 'rotate(180deg)' : 'none',
-                transition: 'transform 0.2s',
-              }}
-            />
-          </IconButton>
-        )}
-      </Stack>
-    </Box>
+    </FilterPanel>
   );
 }

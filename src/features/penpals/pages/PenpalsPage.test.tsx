@@ -1,11 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { GoogleApiError } from '@/storage/googleApi';
 import type { Penpal } from '@/storage/models';
 import { fakeStorage } from '@/test/fakeStorage';
 import { renderRoute } from '@/test/renderRoute';
+import { setScreenWidth } from '@/test/setScreenWidth';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -138,5 +139,150 @@ describe('PenpalsPage', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(screen.getByText('小明')).toBeInTheDocument();
+  });
+
+  describe('search', () => {
+    // Every field shows from tablet width up
+    beforeEach(() => setScreenWidth(1000));
+
+    const hua: Penpal = {
+      ...ming,
+      id: 'p2',
+      name: '小華',
+      address: '台中市西區',
+    };
+    const gone: Penpal = { ...ming, id: 'p3', name: '阿明', archived: true };
+    const state = {
+      penpals: {
+        ids: ['p1', 'p2', 'p3'],
+        entities: { p1: ming, p2: hua, p3: gone },
+      },
+    };
+    const names = () =>
+      screen
+        .queryAllByRole('link')
+        .filter((link) => link.closest('li'))
+        .map((link) => within(link).getByText(/明|華/).textContent);
+    const panel = () => screen.getByRole('form', { name: '搜尋筆友' });
+    const field = (name: string) =>
+      within(panel()).getByRole('searchbox', { name });
+    const press = (user: User, name: string) =>
+      user.click(within(panel()).getByRole('button', { name }));
+    async function chooseStatus(user: User, option: string) {
+      await user.click(within(panel()).getByRole('combobox', { name: '狀態' }));
+      await user.click(screen.getByRole('option', { name: option }));
+    }
+
+    it('shows only pen pals still being written to at first', () => {
+      renderRoute('/penpals', state);
+
+      expect(names()).toEqual(['小明', '小華']);
+      expect(
+        within(panel()).getByRole('combobox', { name: '狀態' }),
+      ).toHaveTextContent('通信中');
+    });
+
+    it('filters by name only after Search', async () => {
+      const user = userEvent.setup();
+      renderRoute('/penpals', state);
+
+      await user.type(field('姓名'), '明');
+      expect(names()).toEqual(['小明', '小華']);
+      await press(user, '搜尋');
+      expect(names()).toEqual(['小明']);
+
+      await user.clear(field('姓名'));
+      await user.type(field('姓名'), '華{Enter}');
+      expect(names()).toEqual(['小華']);
+    });
+
+    it('filters by address', async () => {
+      const user = userEvent.setup();
+      renderRoute('/penpals', state);
+
+      await user.type(field('地址'), '台中{Enter}');
+
+      expect(names()).toEqual(['小華']);
+    });
+
+    it('filters by status, marking archived pen pals', async () => {
+      const user = userEvent.setup();
+      renderRoute('/penpals', state);
+
+      await chooseStatus(user, '已封存');
+      await press(user, '搜尋');
+      expect(names()).toEqual(['阿明']);
+
+      await chooseStatus(user, '全部');
+      await press(user, '搜尋');
+      expect(names()).toEqual(['小明', '小華', '阿明']);
+      const rows = screen.getAllByRole('listitem');
+      expect(within(rows[2]!).getByText('已封存')).toBeInTheDocument();
+      expect(within(rows[0]!).queryByText('已封存')).not.toBeInTheDocument();
+    });
+
+    it('says when nothing matches, keeping the add button', async () => {
+      const user = userEvent.setup();
+      renderRoute('/penpals', state);
+
+      await user.type(field('姓名'), '阿明');
+      await press(user, '搜尋');
+
+      expect(screen.getByText('沒有符合的筆友。')).toBeInTheDocument();
+      expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: '新增筆友' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText('還沒有筆友。新增第一位，開始記錄往來的信件吧。'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('clears the fields and shows everyone right away', async () => {
+      const user = userEvent.setup();
+      renderRoute('/penpals', state);
+
+      await user.type(field('姓名'), '明');
+      await chooseStatus(user, '全部');
+      await press(user, '搜尋');
+      expect(names()).toEqual(['小明', '阿明']);
+
+      await press(user, '清除');
+
+      expect(names()).toEqual(['小明', '小華']);
+      expect(field('姓名')).toHaveValue('');
+      expect(
+        within(panel()).getByRole('combobox', { name: '狀態' }),
+      ).toHaveTextContent('通信中');
+    });
+
+    it('shows only the name on phones until more filters are opened', async () => {
+      setScreenWidth(375);
+      const user = userEvent.setup();
+      renderRoute('/penpals', state);
+
+      expect(field('姓名')).toBeVisible();
+      expect(
+        within(panel()).queryByRole('combobox', { name: '狀態' }),
+      ).not.toBeInTheDocument();
+
+      const more = within(panel()).getByRole('button', { name: '更多條件' });
+      expect(more).toHaveAttribute('aria-expanded', 'false');
+      await user.click(more);
+
+      expect(more).toHaveAttribute('aria-expanded', 'true');
+      expect(field('地址')).toBeVisible();
+      expect(
+        within(panel()).getByRole('combobox', { name: '狀態' }),
+      ).toBeVisible();
+    });
+
+    it('is not shown while there are no pen pals at all', () => {
+      renderRoute('/penpals');
+
+      expect(
+        screen.queryByRole('form', { name: '搜尋筆友' }),
+      ).not.toBeInTheDocument();
+    });
   });
 });

@@ -56,7 +56,7 @@ export function LetterDetailDialog({
 }: LetterDetailDialogProps) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const penpals = useAppSelector(selectAllPenpals);
+  const allPenpals = useAppSelector(selectAllPenpals);
   const { fullDateLabel, typeLabel, penpalName } = useLetterLabels();
   const storedLetter = useAppSelector((state) =>
     letterId ? state.letters.entities[letterId] : undefined,
@@ -66,6 +66,10 @@ export function LetterDetailDialog({
   const [lastLetter, setLastLetter] = useState(storedLetter);
   if (storedLetter && storedLetter !== lastLetter) setLastLetter(storedLetter);
   const letter = storedLetter ?? lastLetter;
+  // Keep the letter's own pen pal even if archived, or the field would start empty
+  const penpals = allPenpals.filter(
+    (penpal) => !penpal.archived || penpal.id === letter?.penpalId,
+  );
 
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);

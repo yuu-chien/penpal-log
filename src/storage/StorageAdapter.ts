@@ -11,6 +11,8 @@ export interface LoadedData {
 export interface StorageAdapter {
   loadAll(): Promise<LoadedData>;
   addPenpal(penpal: Penpal): Promise<void>;
+  // Throws NotFoundError when no pen pal has this id
+  updatePenpal(penpal: Penpal): Promise<void>;
   // One request however many letters
   addLetters(letters: Letter[]): Promise<void>;
   // Throws NotFoundError when no letter has this id

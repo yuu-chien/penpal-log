@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 
 import {
+  Box,
   Button,
+  Chip,
   List,
   ListItem,
   ListItemButton,
-  ListItemText,
   Stack,
   Typography,
 } from '@mui/material';
@@ -16,8 +17,14 @@ import { UserRoundPlus } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 
+import { PenpalFilters } from '../components/PenpalFilters';
 import { PenpalFormDialog } from '../components/PenpalFormDialog';
 import type { PenpalFormValues } from '../schemas/penpalFormSchema';
+import {
+  matchesPenpalSearch,
+  NO_PENPAL_SEARCH,
+  type PenpalSearch,
+} from '../store/penpalQueries';
 import { addPenpal, selectAllPenpals } from '../store/penpalsSlice';
 
 export function PenpalsPage() {
@@ -25,6 +32,8 @@ export function PenpalsPage() {
   const dispatch = useAppDispatch();
   const penpals = useAppSelector(selectAllPenpals);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [search, setSearch] = useState<PenpalSearch>(NO_PENPAL_SEARCH);
+  const shown = penpals.filter((penpal) => matchesPenpalSearch(penpal, search));
 
   const openForm = () => setIsFormOpen(true);
 
@@ -47,8 +56,9 @@ export function PenpalsPage() {
             variant="contained"
             startIcon={<UserRoundPlus />}
             onClick={openForm}
+            aria-label={t('penpals.add')}
           >
-            {t('penpals.add')}
+            {t('penpals.addShort')}
           </Button>
         )}
       </Stack>
@@ -65,22 +75,49 @@ export function PenpalsPage() {
           </Button>
         </Stack>
       ) : (
-        <List disablePadding>
-          {penpals.map((penpal) => (
-            <ListItem key={penpal.id} disablePadding>
-              <ListItemButton
-                component={RouterLink}
-                to={`/penpals/${penpal.id}`}
-                sx={{ px: 1, borderRadius: 1 }}
-              >
-                <ListItemText
-                  primary={penpal.name}
-                  secondary={penpal.address}
-                />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
+        <>
+          <PenpalFilters value={search} onChange={setSearch} />
+
+          {shown.length === 0 ? (
+            <Typography color="text.secondary">
+              {t('penpals.search.noMatch')}
+            </Typography>
+          ) : (
+            <List disablePadding>
+              {shown.map((penpal) => (
+                <ListItem key={penpal.id} disablePadding divider>
+                  <ListItemButton
+                    component={RouterLink}
+                    to={`/penpals/${penpal.id}`}
+                    sx={{ px: 1 }}
+                  >
+                    {/* Lets a long address wrap instead of widening the row */}
+                    <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ alignItems: 'center' }}
+                      >
+                        <Typography sx={{ fontWeight: 'bold' }}>
+                          {penpal.name}
+                        </Typography>
+                        {penpal.archived && (
+                          <Chip size="small" label={t('penpal.archived')} />
+                        )}
+                      </Stack>
+                      <Typography
+                        variant="body2"
+                        sx={{ color: 'text.secondary' }}
+                      >
+                        {penpal.address}
+                      </Typography>
+                    </Box>
+                  </ListItemButton>
+                </ListItem>
+              ))}
+            </List>
+          )}
+        </>
       )}
 
       <PenpalFormDialog

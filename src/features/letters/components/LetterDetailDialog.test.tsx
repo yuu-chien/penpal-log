@@ -324,6 +324,43 @@ describe('editing a letter', () => {
     );
   });
 
+  it("offers archived pen pals only when they are the letter's own", async () => {
+    const user = userEvent.setup();
+    const archivedHua = { ...hua, archived: true };
+    const letters = [
+      letter({ id: 'from-hua', penpalId: 'p2', date: '2026-12-13' }),
+      letter({ id: 'from-ming', date: '2026-12-12' }),
+    ];
+    renderRoute('/letters', {
+      ...stateWith(letters),
+      penpals: { ids: ['p1', 'p2'], entities: { p1: ming, p2: archivedHua } },
+    });
+    const options = async () => {
+      await user.click(select(/寄件人/));
+      const names = screen.getAllByRole('option').map((o) => o.textContent);
+      await user.keyboard('{Escape}');
+      return names;
+    };
+
+    await user.click(
+      within(screen.getAllByRole('listitem')[0]!).getByRole('button'),
+    );
+    await edit(user);
+    expect(select(/寄件人/)).toHaveTextContent('小華');
+    expect(await options()).toEqual(['小明', '小華']);
+
+    await user.click(button('取消'));
+    await user.click(button('關閉'));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    await user.click(
+      within(screen.getAllByRole('listitem')[1]!).getByRole('button'),
+    );
+    await edit(user);
+    expect(await options()).toEqual(['小明']);
+  });
+
   it('asks for a pen pal when the letter points at one that is gone', async () => {
     const { user, storage } = await openLetter([
       letter({ id: 'a', penpalId: 'gone' }),

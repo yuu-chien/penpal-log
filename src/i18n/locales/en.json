@@ -2,8 +2,10 @@
   "common": {
     "backHome": "Back to home",
     "cancel": "Cancel",
+    "clear": "Clear",
     "close": "Close",
-    "save": "Save"
+    "save": "Save",
+    "search": "Search"
   },
   "nav": {
     "about": "About",
@@ -86,7 +88,6 @@
     "unknownPenpal": "(pen pal not found)",
     "filters": {
       "title": "Search letters",
-      "search": "Search",
       "more": "More filters",
       "year": "Year",
       "allYears": "All years",
@@ -95,8 +96,7 @@
       "penpal": "Pen pal",
       "allPenpals": "All pen pals",
       "unreplied": "Not replied to yet",
-      "noMatch": "No letters match.",
-      "clear": "Clear"
+      "noMatch": "No letters match."
     }
   },
   "letterDetail": {
@@ -123,11 +123,24 @@
   "penpals": {
     "title": "Pen pals",
     "add": "Add a pen pal",
+    "addShort": "Add",
     "empty": "No pen pals yet. Add your first one to start keeping track of your letters.",
-    "addFirst": "Add your first pen pal"
+    "addFirst": "Add your first pen pal",
+    "search": {
+      "label": "Search pen pals",
+      "name": "Name",
+      "address": "Address",
+      "status": "Status",
+      "active": "Writing",
+      "archived": "Archived",
+      "all": "All",
+      "more": "More filters",
+      "noMatch": "No pen pals match."
+    }
   },
   "penpalForm": {
     "addTitle": "Add a pen pal",
+    "editTitle": "Edit pen pal",
     "name": "Recipient name",
     "social": "Social account",
     "postalCode": "Postal code",
@@ -138,11 +151,25 @@
     "saveErrors": {
       "notSignedIn": "Your sign-in has expired, so this wasn't saved. Reload the page and sign in again.",
       "network": "Couldn't reach Google, so this isn't saved yet. Check your connection and press Save again.",
-      "unknown": "Something went wrong, so this isn't saved yet. Press Save again."
+      "unknown": "Something went wrong, so this isn't saved yet. Press Save again.",
+      "notFound": "This pen pal can't be found; they may have been deleted from the spreadsheet. Reload the page."
     }
   },
   "penpal": {
     "back": "All pen pals",
+    "edit": "Edit",
+    "updated": "Pen pal updated",
+    "archived": "Archived",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "archiveDone": "{{name}} archived",
+    "unarchiveDone": "{{name}} unarchived",
+    "archiveErrors": {
+      "notSignedIn": "Your sign-in has expired, so nothing changed. Reload the page and sign in again.",
+      "network": "Couldn't reach Google, so nothing changed yet. Check your connection and press it again.",
+      "unknown": "Something went wrong, so nothing changed yet. Press it again.",
+      "notFound": "This pen pal can't be found; they may have been deleted from the spreadsheet. Reload the page."
+    },
     "empty": "No letters with {{name}} yet. Note them down as they come and go.",
     "notFound": "Pen pal not found",
     "notFoundHint": "They may have been deleted from the spreadsheet. Have a look at the pen pals list."
