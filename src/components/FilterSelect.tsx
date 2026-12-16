@@ -2,23 +2,7 @@ import { type ReactNode, useId } from 'react';
 
 import { FormControl, Select, Typography } from '@mui/material';
 
-const fieldSx = {
-  '& .MuiInputBase-input': {
-    boxSizing: 'border-box',
-    height: '3rem',
-    padding: '0.75rem',
-  },
-  '& .MuiOutlinedInput-root': {
-    backgroundColor: 'action.hover',
-    borderRadius: '10px',
-  },
-  '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: 'transparent',
-  },
-  '& .Mui-error .MuiOutlinedInput-notchedOutline': {
-    borderColor: 'error.main',
-  },
-};
+import { filterFieldSx } from './filterFieldSx';
 
 interface FilterSelectProps {
   label: string;
@@ -37,7 +21,7 @@ export function FilterSelect({
   const labelId = `${id}-label`;
 
   return (
-    <FormControl fullWidth sx={fieldSx}>
+    <FormControl fullWidth sx={filterFieldSx}>
       <Typography
         id={labelId}
         component="label"

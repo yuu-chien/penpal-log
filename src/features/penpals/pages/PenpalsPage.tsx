@@ -4,6 +4,7 @@ import { Link as RouterLink } from 'react-router';
 
 import {
   Button,
+  Chip,
   List,
   ListItem,
   ListItemButton,
@@ -16,8 +17,14 @@ import { UserRoundPlus } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 
+import { PenpalFilters } from '../components/PenpalFilters';
 import { PenpalFormDialog } from '../components/PenpalFormDialog';
 import type { PenpalFormValues } from '../schemas/penpalFormSchema';
+import {
+  matchesPenpalSearch,
+  NO_PENPAL_SEARCH,
+  type PenpalSearch,
+} from '../store/penpalQueries';
 import { addPenpal, selectAllPenpals } from '../store/penpalsSlice';
 
 export function PenpalsPage() {
@@ -25,6 +32,8 @@ export function PenpalsPage() {
   const dispatch = useAppDispatch();
   const penpals = useAppSelector(selectAllPenpals);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [search, setSearch] = useState<PenpalSearch>(NO_PENPAL_SEARCH);
+  const shown = penpals.filter((penpal) => matchesPenpalSearch(penpal, search));
 
   const openForm = () => setIsFormOpen(true);
 
@@ -66,22 +75,49 @@ export function PenpalsPage() {
           </Button>
         </Stack>
       ) : (
-        <List disablePadding>
-          {penpals.map((penpal) => (
-            <ListItem key={penpal.id} disablePadding>
-              <ListItemButton
-                component={RouterLink}
-                to={`/penpals/${penpal.id}`}
-                sx={{ px: 1, borderRadius: 1 }}
-              >
-                <ListItemText
-                  primary={penpal.name}
-                  secondary={penpal.address}
-                />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
+        <>
+          <PenpalFilters value={search} onChange={setSearch} />
+
+          {shown.length === 0 ? (
+            <Typography color="text.secondary">
+              {t('penpals.search.noMatch')}
+            </Typography>
+          ) : (
+            <List disablePadding>
+              {shown.map((penpal) => (
+                <ListItem key={penpal.id} disablePadding>
+                  <ListItemButton
+                    component={RouterLink}
+                    to={`/penpals/${penpal.id}`}
+                    sx={{ px: 1, borderRadius: 1 }}
+                  >
+                    <ListItemText
+                      primary={
+                        <Stack
+                          component="span"
+                          direction="row"
+                          spacing={1}
+                          sx={{ alignItems: 'center' }}
+                        >
+                          <span>{penpal.name}</span>
+                          {penpal.archived && (
+                            // The primary text is a <span>, so no <div> inside
+                            <Chip
+                              component="span"
+                              size="small"
+                              label={t('penpal.archived')}
+                            />
+                          )}
+                        </Stack>
+                      }
+                      secondary={penpal.address}
+                    />
+                  </ListItemButton>
+                </ListItem>
+              ))}
+            </List>
+          )}
+        </>
       )}
 
       <PenpalFormDialog

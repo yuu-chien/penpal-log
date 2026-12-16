@@ -2,8 +2,10 @@
   "common": {
     "backHome": "Back to home",
     "cancel": "Cancel",
+    "clear": "Clear",
     "close": "Close",
-    "save": "Save"
+    "save": "Save",
+    "search": "Search"
   },
   "nav": {
     "about": "About",
@@ -86,7 +88,6 @@
     "unknownPenpal": "(pen pal not found)",
     "filters": {
       "title": "Search letters",
-      "search": "Search",
       "more": "More filters",
       "year": "Year",
       "allYears": "All years",
@@ -95,8 +96,7 @@
       "penpal": "Pen pal",
       "allPenpals": "All pen pals",
       "unreplied": "Not replied to yet",
-      "noMatch": "No letters match.",
-      "clear": "Clear"
+      "noMatch": "No letters match."
     }
   },
   "letterDetail": {
@@ -125,7 +125,18 @@
     "add": "Add a pen pal",
     "addShort": "Add",
     "empty": "No pen pals yet. Add your first one to start keeping track of your letters.",
-    "addFirst": "Add your first pen pal"
+    "addFirst": "Add your first pen pal",
+    "search": {
+      "label": "Search pen pals",
+      "name": "Name",
+      "address": "Address",
+      "status": "Status",
+      "active": "Writing",
+      "archived": "Archived",
+      "all": "All",
+      "more": "More filters",
+      "noMatch": "No pen pals match."
+    }
   },
   "penpalForm": {
     "addTitle": "Add a pen pal",

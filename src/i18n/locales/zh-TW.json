@@ -2,8 +2,10 @@
   "common": {
     "backHome": "回首頁",
     "cancel": "取消",
+    "clear": "清除",
     "close": "關閉",
-    "save": "儲存"
+    "save": "儲存",
+    "search": "搜尋"
   },
   "nav": {
     "about": "關於",
@@ -86,7 +88,6 @@
     "unknownPenpal": "（找不到這位筆友）",
     "filters": {
       "title": "搜尋信件",
-      "search": "搜尋",
       "more": "更多條件",
       "year": "年份",
       "allYears": "全部年份",
@@ -95,8 +96,7 @@
       "penpal": "筆友",
       "allPenpals": "所有筆友",
       "unreplied": "尚未回覆",
-      "noMatch": "沒有符合的信件。",
-      "clear": "清除"
+      "noMatch": "沒有符合的信件。"
     }
   },
   "letterDetail": {
@@ -125,7 +125,18 @@
     "add": "新增筆友",
     "addShort": "新增",
     "empty": "還沒有筆友。新增第一位，開始記錄往來的信件吧。",
-    "addFirst": "新增第一位筆友"
+    "addFirst": "新增第一位筆友",
+    "search": {
+      "label": "搜尋筆友",
+      "name": "姓名",
+      "address": "地址",
+      "status": "狀態",
+      "active": "通信中",
+      "archived": "已封存",
+      "all": "全部",
+      "more": "更多條件",
+      "noMatch": "沒有符合的筆友。"
+    }
   },
   "penpalForm": {
     "addTitle": "新增筆友",
