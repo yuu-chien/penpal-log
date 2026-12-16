@@ -4,6 +4,7 @@ import type { Letter } from '@/storage/models';
 
 import {
   groupByMonth,
+  type LetterFilter,
   matchesFilter,
   NO_FILTER,
   sortNewestFirst,
@@ -131,22 +132,49 @@ describe('matchesFilter', () => {
     expect(matchesFilter(sent, NO_FILTER, unreplied)).toBe(true);
   });
 
-  it('checks each part, and needs all of them to pass', () => {
-    const filter = (changes: object) => ({ ...NO_FILTER, ...changes });
+  const filter = (changes: Partial<LetterFilter>): LetterFilter => ({
+    ...NO_FILTER,
+    ...changes,
+  });
+
+  it('matches by status', () => {
+    const repliedTo = letter({ id: 'old', date: '2026-11-01', penpalId: 'p1' });
 
     expect(
-      matchesFilter(sent, filter({ direction: 'received' }), unreplied),
+      matchesFilter(received, filter({ status: 'received' }), unreplied),
+    ).toBe(true);
+    expect(matchesFilter(sent, filter({ status: 'received' }), unreplied)).toBe(
+      false,
+    );
+    expect(matchesFilter(sent, filter({ status: 'sent' }), unreplied)).toBe(
+      true,
+    );
+    expect(
+      matchesFilter(received, filter({ status: 'unreplied' }), unreplied),
+    ).toBe(true);
+    expect(
+      matchesFilter(repliedTo, filter({ status: 'unreplied' }), unreplied),
     ).toBe(false);
+    expect(
+      matchesFilter(sent, filter({ status: 'unreplied' }), unreplied),
+    ).toBe(false);
+  });
+
+  it('needs both status and pen pal to pass', () => {
     expect(matchesFilter(sent, filter({ penpalId: 'p1' }), unreplied)).toBe(
       false,
     );
     expect(
-      matchesFilter(sent, filter({ unrepliedOnly: true }), unreplied),
+      matchesFilter(
+        received,
+        filter({ status: 'unreplied', penpalId: 'p2' }),
+        unreplied,
+      ),
     ).toBe(false);
     expect(
       matchesFilter(
         received,
-        filter({ direction: 'received', penpalId: 'p1', unrepliedOnly: true }),
+        filter({ status: 'unreplied', penpalId: 'p1' }),
         unreplied,
       ),
     ).toBe(true);

@@ -85,13 +85,15 @@
     "fullDate": "{{monthName}} {{day}}, {{year}}",
     "unknownPenpal": "(pen pal not found)",
     "filters": {
-      "direction": "Type",
+      "title": "Search letters",
+      "search": "Search",
+      "status": "Status",
       "all": "All",
       "penpal": "Pen pal",
       "allPenpals": "All pen pals",
       "unreplied": "Not replied to yet",
       "noMatch": "No letters match.",
-      "clear": "Clear filters"
+      "clear": "Clear"
     }
   },
   "letterDetail": {

@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next';
 
 import {
+  Box,
+  Chip,
+  Divider,
   List,
   ListItem,
   ListItemButton,
@@ -32,10 +35,10 @@ export function LetterList({
   const { monthLabel, dayLabel, typeLabel, penpalName } = useLetterLabels();
 
   return groupByMonth(letters).map((group) => (
-    <section key={group.month}>
-      <Typography variant="subtitle2" component="h2" color="text.secondary">
-        {monthLabel(group.month)}
-      </Typography>
+    <Box component="section" key={group.month} sx={{ mt: 3 }}>
+      <Divider>
+        <Chip component="h2" label={monthLabel(group.month)} />
+      </Divider>
       <List disablePadding aria-label={monthLabel(group.month)}>
         {group.letters.map((letter) => (
           <ListItem key={letter.id} disablePadding>
@@ -73,6 +76,6 @@ export function LetterList({
           </ListItem>
         ))}
       </List>
-    </section>
+    </Box>
   ));
 }

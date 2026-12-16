@@ -85,13 +85,15 @@
     "fullDate": "{{year}} 年 {{month}} 月 {{day}} 日",
     "unknownPenpal": "（找不到這位筆友）",
     "filters": {
-      "direction": "類型",
+      "title": "搜尋信件",
+      "search": "搜尋",
+      "status": "狀態",
       "all": "全部",
       "penpal": "筆友",
       "allPenpals": "所有筆友",
       "unreplied": "尚未回覆",
       "noMatch": "沒有符合的信件。",
-      "clear": "清除篩選"
+      "clear": "清除"
     }
   },
   "letterDetail": {

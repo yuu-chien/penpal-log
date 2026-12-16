@@ -77,14 +77,9 @@ export function LettersPage() {
       )}
 
       {letters.length > 0 && shown.length === 0 && (
-        <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
-          <Typography color="text.secondary">
-            {t('letters.filters.noMatch')}
-          </Typography>
-          <Button variant="outlined" onClick={() => setFilter(NO_FILTER)}>
-            {t('letters.filters.clear')}
-          </Button>
-        </Stack>
+        <Typography color="text.secondary">
+          {t('letters.filters.noMatch')}
+        </Typography>
       )}
 
       <LetterList letters={shown} onOpen={openDetail} />

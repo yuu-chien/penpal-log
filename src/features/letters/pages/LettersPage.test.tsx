@@ -146,80 +146,102 @@ describe('LettersPage', () => {
     ];
 
     const count = () => screen.queryAllByRole('listitem').length;
+    const panel = () => within(screen.getByRole('form', { name: '搜尋信件' }));
+
+    async function choose(
+      user: ReturnType<typeof userEvent.setup>,
+      field: string,
+      option: string,
+    ) {
+      await user.click(panel().getByRole('combobox', { name: field }));
+      await user.click(screen.getByRole('option', { name: option }));
+    }
+
+    const search = (user: ReturnType<typeof userEvent.setup>) =>
+      user.click(panel().getByRole('button', { name: '搜尋' }));
 
     it('start cleared, showing every letter', () => {
       renderRoute('/letters', stateWith(letters));
 
       expect(count()).toBe(4);
-      expect(screen.getByRole('button', { name: '全部' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
+      expect(panel().getByRole('combobox', { name: '狀態' })).toHaveTextContent(
+        '全部',
       );
-      expect(screen.getByRole('button', { name: '尚未回覆' })).toHaveAttribute(
-        'aria-pressed',
-        'false',
+      expect(panel().getByRole('combobox', { name: '筆友' })).toHaveTextContent(
+        '所有筆友',
       );
     });
 
-    it('filter by direction', async () => {
+    it('apply only after pressing Search', async () => {
       const user = userEvent.setup();
       renderRoute('/letters', stateWith(letters));
 
-      await user.click(screen.getByRole('button', { name: '寄出' }));
+      await choose(user, '狀態', '寄出');
+      expect(count()).toBe(4);
+
+      await search(user);
       expect(count()).toBe(2);
       for (const item of screen.getAllByRole('listitem')) {
         expect(within(item).getByRole('img', { name: '寄出' })).toBeTruthy();
       }
-
-      await user.click(screen.getByRole('button', { name: '收到' }));
-      expect(count()).toBe(2);
-
-      // Pressing the chosen one again keeps it chosen
-      await user.click(screen.getByRole('button', { name: '收到' }));
-      expect(count()).toBe(2);
     });
 
-    it('filter by pen pal', async () => {
+    it('filter by status and pen pal together', async () => {
       const user = userEvent.setup();
       renderRoute('/letters', stateWith(letters));
 
-      await user.click(screen.getByRole('combobox', { name: '筆友' }));
-      await user.click(screen.getByRole('option', { name: '小華' }));
+      await choose(user, '狀態', '收到');
+      await choose(user, '筆友', '小華');
+      await search(user);
 
-      expect(count()).toBe(2);
-      for (const item of screen.getAllByRole('listitem')) {
-        expect(item).toHaveTextContent('小華');
-      }
+      const items = screen.getAllByRole('listitem');
+      expect(items).toHaveLength(1);
+      expect(items[0]).toHaveTextContent('小華');
+      expect(items[0]).toHaveTextContent('12 月 1 日');
     });
 
     it('show only the letters not replied to yet', async () => {
       const user = userEvent.setup();
       renderRoute('/letters', stateWith(letters));
 
-      await user.click(screen.getByRole('button', { name: '尚未回覆' }));
+      await choose(user, '狀態', '尚未回覆');
+      await search(user);
 
-      expect(screen.getByRole('button', { name: '尚未回覆' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
       const items = screen.getAllByRole('listitem');
       expect(items).toHaveLength(1);
       expect(items[0]).toHaveTextContent('小明');
       expect(items[0]).toHaveTextContent('12 月 5 日');
     });
 
-    it('say when nothing matches, and clear back to every letter', async () => {
+    it('clear the fields and show every letter right away', async () => {
       const user = userEvent.setup();
       renderRoute('/letters', stateWith(letters));
 
-      // Letters sent are never waiting for a reply
-      await user.click(screen.getByRole('button', { name: '寄出' }));
-      await user.click(screen.getByRole('button', { name: '尚未回覆' }));
+      await choose(user, '筆友', '小華');
+      await search(user);
+      expect(count()).toBe(2);
+
+      await user.click(panel().getByRole('button', { name: '清除' }));
+
+      expect(count()).toBe(4);
+      expect(panel().getByRole('combobox', { name: '筆友' })).toHaveTextContent(
+        '所有筆友',
+      );
+    });
+
+    it('say when nothing matches', async () => {
+      const user = userEvent.setup();
+      renderRoute('/letters', stateWith(letters));
+
+      // Hua's letter was already answered
+      await choose(user, '狀態', '尚未回覆');
+      await choose(user, '筆友', '小華');
+      await search(user);
 
       expect(screen.getByText('沒有符合的信件。')).toBeInTheDocument();
       expect(count()).toBe(0);
 
-      await user.click(screen.getByRole('button', { name: '清除篩選' }));
+      await user.click(panel().getByRole('button', { name: '清除' }));
 
       expect(count()).toBe(4);
       expect(screen.queryByText('沒有符合的信件。')).not.toBeInTheDocument();
@@ -229,7 +251,7 @@ describe('LettersPage', () => {
       renderRoute('/letters');
 
       expect(
-        screen.queryByRole('button', { name: '尚未回覆' }),
+        screen.queryByRole('form', { name: '搜尋信件' }),
       ).not.toBeInTheDocument();
     });
   });

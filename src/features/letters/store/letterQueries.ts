@@ -52,17 +52,33 @@ export function unrepliedLetterIds(letters: readonly Letter[]): Set<string> {
   return ids;
 }
 
+// Unreplied letters are always received ones, so it's one choice, not a separate toggle
+export type LetterStatus = 'all' | Direction | 'unreplied';
+
 export interface LetterFilter {
-  direction: 'all' | Direction;
+  status: LetterStatus;
   penpalId: string; // '' for every pen pal
-  unrepliedOnly: boolean;
 }
 
 export const NO_FILTER: LetterFilter = {
-  direction: 'all',
+  status: 'all',
   penpalId: '',
-  unrepliedOnly: false,
 };
+
+function matchesStatus(
+  letter: Letter,
+  status: LetterStatus,
+  unrepliedIds: ReadonlySet<string>,
+): boolean {
+  switch (status) {
+    case 'all':
+      return true;
+    case 'unreplied':
+      return unrepliedIds.has(letter.id);
+    default:
+      return letter.direction === status;
+  }
+}
 
 export function matchesFilter(
   letter: Letter,
@@ -70,8 +86,7 @@ export function matchesFilter(
   unrepliedIds: ReadonlySet<string>,
 ): boolean {
   return (
-    (filter.direction === 'all' || letter.direction === filter.direction) &&
-    (filter.penpalId === '' || letter.penpalId === filter.penpalId) &&
-    (!filter.unrepliedOnly || unrepliedIds.has(letter.id))
+    matchesStatus(letter, filter.status, unrepliedIds) &&
+    (filter.penpalId === '' || letter.penpalId === filter.penpalId)
   );
 }
