@@ -1,10 +1,11 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { RootState } from '@/app/store';
 import type { Letter, Penpal } from '@/storage/models';
 import { renderRoute } from '@/test/renderRoute';
+import { setScreenWidth } from '@/test/setScreenWidth';
 
 const T1 = '2026-12-01T08:30:00.000Z';
 const penpal = (id: string, name: string): Penpal => ({
@@ -145,6 +146,9 @@ describe('LettersPage', () => {
       }),
     ];
 
+    // The panel starts open from tablet width up
+    beforeEach(() => setScreenWidth(1000));
+
     const count = () => screen.queryAllByRole('listitem').length;
     const panel = () => within(screen.getByRole('form', { name: '搜尋信件' }));
 
@@ -268,6 +272,46 @@ describe('LettersPage', () => {
 
       expect(count()).toBe(4);
       expect(screen.queryByText('沒有符合的信件。')).not.toBeInTheDocument();
+    });
+
+    it('show only the year on phones until more filters are opened', async () => {
+      setScreenWidth(375);
+      const user = userEvent.setup();
+      renderRoute('/letters', stateWith(letters));
+
+      expect(
+        panel().getByRole('combobox', { name: '年份' }),
+      ).toBeInTheDocument();
+      expect(
+        panel().queryByRole('combobox', { name: '狀態' }),
+      ).not.toBeInTheDocument();
+      expect(
+        panel().queryByRole('combobox', { name: '筆友' }),
+      ).not.toBeInTheDocument();
+
+      const more = panel().getByRole('button', { name: '更多條件' });
+      expect(more).toHaveAttribute('aria-expanded', 'false');
+
+      await user.click(more);
+
+      expect(more).toHaveAttribute('aria-expanded', 'true');
+      expect(
+        await panel().findByRole('combobox', { name: '狀態' }),
+      ).toBeInTheDocument();
+      expect(
+        panel().getByRole('combobox', { name: '筆友' }),
+      ).toBeInTheDocument();
+    });
+
+    it('show every field on tablets, without the more button', () => {
+      renderRoute('/letters', stateWith(letters));
+
+      for (const name of ['年份', '狀態', '筆友']) {
+        expect(panel().getByRole('combobox', { name })).toBeInTheDocument();
+      }
+      expect(
+        panel().queryByRole('button', { name: '更多條件' }),
+      ).not.toBeInTheDocument();
     });
 
     it('are hidden while there are no letters at all', () => {

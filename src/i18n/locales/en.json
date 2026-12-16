@@ -87,6 +87,7 @@
     "filters": {
       "title": "Search letters",
       "search": "Search",
+      "more": "More filters",
       "year": "Year",
       "allYears": "All years",
       "status": "Status",
