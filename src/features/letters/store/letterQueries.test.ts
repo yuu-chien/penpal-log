@@ -4,10 +4,12 @@ import type { Letter } from '@/storage/models';
 
 import {
   groupByMonth,
+  type LetterFilter,
   matchesFilter,
   NO_FILTER,
   sortNewestFirst,
   unrepliedLetterIds,
+  yearsOf,
 } from './letterQueries';
 
 let count = 0;
@@ -131,25 +133,90 @@ describe('matchesFilter', () => {
     expect(matchesFilter(sent, NO_FILTER, unreplied)).toBe(true);
   });
 
-  it('checks each part, and needs all of them to pass', () => {
-    const filter = (changes: object) => ({ ...NO_FILTER, ...changes });
+  const filter = (changes: Partial<LetterFilter>): LetterFilter => ({
+    ...NO_FILTER,
+    ...changes,
+  });
+
+  it('matches by status', () => {
+    const repliedTo = letter({ id: 'old', date: '2026-11-01', penpalId: 'p1' });
 
     expect(
-      matchesFilter(sent, filter({ direction: 'received' }), unreplied),
+      matchesFilter(received, filter({ status: 'received' }), unreplied),
+    ).toBe(true);
+    expect(matchesFilter(sent, filter({ status: 'received' }), unreplied)).toBe(
+      false,
+    );
+    expect(matchesFilter(sent, filter({ status: 'sent' }), unreplied)).toBe(
+      true,
+    );
+    expect(
+      matchesFilter(received, filter({ status: 'unreplied' }), unreplied),
+    ).toBe(true);
+    expect(
+      matchesFilter(repliedTo, filter({ status: 'unreplied' }), unreplied),
     ).toBe(false);
+    expect(
+      matchesFilter(sent, filter({ status: 'unreplied' }), unreplied),
+    ).toBe(false);
+  });
+
+  it('matches by year', () => {
+    const lastYear = letter({ date: '2025-12-31' });
+
+    expect(matchesFilter(received, filter({ year: '2026' }), unreplied)).toBe(
+      true,
+    );
+    expect(matchesFilter(lastYear, filter({ year: '2026' }), unreplied)).toBe(
+      false,
+    );
+  });
+
+  it('needs status, pen pal and year to pass', () => {
+    expect(
+      matchesFilter(
+        received,
+        filter({ year: '2025', status: 'unreplied', penpalId: 'p1' }),
+        unreplied,
+      ),
+    ).toBe(false);
+  });
+
+  it('needs both status and pen pal to pass', () => {
     expect(matchesFilter(sent, filter({ penpalId: 'p1' }), unreplied)).toBe(
       false,
     );
     expect(
-      matchesFilter(sent, filter({ unrepliedOnly: true }), unreplied),
+      matchesFilter(
+        received,
+        filter({ status: 'unreplied', penpalId: 'p2' }),
+        unreplied,
+      ),
     ).toBe(false);
     expect(
       matchesFilter(
         received,
-        filter({ direction: 'received', penpalId: 'p1', unrepliedOnly: true }),
+        filter({ status: 'unreplied', penpalId: 'p1' }),
         unreplied,
       ),
     ).toBe(true);
+  });
+});
+
+describe('yearsOf', () => {
+  it('lists each year once, newest first', () => {
+    const letters = [
+      letter({ date: '2025-03-01' }),
+      letter({ date: '2026-12-01' }),
+      letter({ date: '2024-07-15' }),
+      letter({ date: '2026-01-10' }),
+    ];
+
+    expect(yearsOf(letters)).toEqual(['2026', '2025', '2024']);
+  });
+
+  it('lists nothing without letters', () => {
+    expect(yearsOf([])).toEqual([]);
   });
 });
 

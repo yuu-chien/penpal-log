@@ -52,17 +52,40 @@ export function unrepliedLetterIds(letters: readonly Letter[]): Set<string> {
   return ids;
 }
 
+// Unreplied letters are always received ones, so it's one choice, not a separate toggle
+export type LetterStatus = 'all' | Direction | 'unreplied';
+
 export interface LetterFilter {
-  direction: 'all' | Direction;
+  year: string; // YYYY, or '' for every year
+  status: LetterStatus;
   penpalId: string; // '' for every pen pal
-  unrepliedOnly: boolean;
 }
 
 export const NO_FILTER: LetterFilter = {
-  direction: 'all',
+  year: '',
+  status: 'all',
   penpalId: '',
-  unrepliedOnly: false,
 };
+
+export function yearsOf(letters: readonly Letter[]): string[] {
+  const years = new Set(letters.map((letter) => letter.date.slice(0, 4)));
+  return [...years].sort().reverse();
+}
+
+function matchesStatus(
+  letter: Letter,
+  status: LetterStatus,
+  unrepliedIds: ReadonlySet<string>,
+): boolean {
+  switch (status) {
+    case 'all':
+      return true;
+    case 'unreplied':
+      return unrepliedIds.has(letter.id);
+    default:
+      return letter.direction === status;
+  }
+}
 
 export function matchesFilter(
   letter: Letter,
@@ -70,8 +93,8 @@ export function matchesFilter(
   unrepliedIds: ReadonlySet<string>,
 ): boolean {
   return (
-    (filter.direction === 'all' || letter.direction === filter.direction) &&
-    (filter.penpalId === '' || letter.penpalId === filter.penpalId) &&
-    (!filter.unrepliedOnly || unrepliedIds.has(letter.id))
+    (filter.year === '' || letter.date.startsWith(filter.year)) &&
+    matchesStatus(letter, filter.status, unrepliedIds) &&
+    (filter.penpalId === '' || letter.penpalId === filter.penpalId)
   );
 }

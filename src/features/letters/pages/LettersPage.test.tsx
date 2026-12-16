@@ -1,10 +1,11 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { RootState } from '@/app/store';
 import type { Letter, Penpal } from '@/storage/models';
 import { renderRoute } from '@/test/renderRoute';
+import { setScreenWidth } from '@/test/setScreenWidth';
 
 const T1 = '2026-12-01T08:30:00.000Z';
 const penpal = (id: string, name: string): Penpal => ({
@@ -145,91 +146,179 @@ describe('LettersPage', () => {
       }),
     ];
 
+    // The panel starts open from tablet width up
+    beforeEach(() => setScreenWidth(1000));
+
     const count = () => screen.queryAllByRole('listitem').length;
+    const panel = () => within(screen.getByRole('form', { name: '搜尋信件' }));
+
+    async function choose(
+      user: ReturnType<typeof userEvent.setup>,
+      field: string,
+      option: string,
+    ) {
+      await user.click(panel().getByRole('combobox', { name: field }));
+      await user.click(screen.getByRole('option', { name: option }));
+    }
+
+    const search = (user: ReturnType<typeof userEvent.setup>) =>
+      user.click(panel().getByRole('button', { name: '搜尋' }));
 
     it('start cleared, showing every letter', () => {
       renderRoute('/letters', stateWith(letters));
 
       expect(count()).toBe(4);
-      expect(screen.getByRole('button', { name: '全部' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
+      expect(panel().getByRole('combobox', { name: '狀態' })).toHaveTextContent(
+        '全部',
       );
-      expect(screen.getByRole('button', { name: '尚未回覆' })).toHaveAttribute(
-        'aria-pressed',
-        'false',
+      expect(panel().getByRole('combobox', { name: '筆友' })).toHaveTextContent(
+        '所有筆友',
       );
     });
 
-    it('filter by direction', async () => {
+    it('apply only after pressing Search', async () => {
       const user = userEvent.setup();
       renderRoute('/letters', stateWith(letters));
 
-      await user.click(screen.getByRole('button', { name: '寄出' }));
+      await choose(user, '狀態', '寄出');
+      expect(count()).toBe(4);
+
+      await search(user);
       expect(count()).toBe(2);
       for (const item of screen.getAllByRole('listitem')) {
         expect(within(item).getByRole('img', { name: '寄出' })).toBeTruthy();
       }
-
-      await user.click(screen.getByRole('button', { name: '收到' }));
-      expect(count()).toBe(2);
-
-      // Pressing the chosen one again keeps it chosen
-      await user.click(screen.getByRole('button', { name: '收到' }));
-      expect(count()).toBe(2);
     });
 
-    it('filter by pen pal', async () => {
+    it('filter by status and pen pal together', async () => {
       const user = userEvent.setup();
       renderRoute('/letters', stateWith(letters));
 
-      await user.click(screen.getByRole('combobox', { name: '筆友' }));
-      await user.click(screen.getByRole('option', { name: '小華' }));
+      await choose(user, '狀態', '收到');
+      await choose(user, '筆友', '小華');
+      await search(user);
 
-      expect(count()).toBe(2);
-      for (const item of screen.getAllByRole('listitem')) {
-        expect(item).toHaveTextContent('小華');
-      }
+      const items = screen.getAllByRole('listitem');
+      expect(items).toHaveLength(1);
+      expect(items[0]).toHaveTextContent('小華');
+      expect(items[0]).toHaveTextContent('12 月 1 日');
     });
 
     it('show only the letters not replied to yet', async () => {
       const user = userEvent.setup();
       renderRoute('/letters', stateWith(letters));
 
-      await user.click(screen.getByRole('button', { name: '尚未回覆' }));
+      await choose(user, '狀態', '尚未回覆');
+      await search(user);
 
-      expect(screen.getByRole('button', { name: '尚未回覆' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
       const items = screen.getAllByRole('listitem');
       expect(items).toHaveLength(1);
       expect(items[0]).toHaveTextContent('小明');
       expect(items[0]).toHaveTextContent('12 月 5 日');
     });
 
-    it('say when nothing matches, and clear back to every letter', async () => {
+    it('clear the fields and show every letter right away', async () => {
       const user = userEvent.setup();
       renderRoute('/letters', stateWith(letters));
 
-      // Letters sent are never waiting for a reply
-      await user.click(screen.getByRole('button', { name: '寄出' }));
-      await user.click(screen.getByRole('button', { name: '尚未回覆' }));
+      await choose(user, '筆友', '小華');
+      await search(user);
+      expect(count()).toBe(2);
+
+      await user.click(panel().getByRole('button', { name: '清除' }));
+
+      expect(count()).toBe(4);
+      expect(panel().getByRole('combobox', { name: '筆友' })).toHaveTextContent(
+        '所有筆友',
+      );
+    });
+
+    it('filter by year, offering only years that have letters', async () => {
+      const user = userEvent.setup();
+      renderRoute(
+        '/letters',
+        stateWith([
+          ...letters,
+          letter({ id: 'old', date: '2024-05-01', penpalId: 'p1' }),
+        ]),
+      );
+
+      await user.click(panel().getByRole('combobox', { name: '年份' }));
+      expect(
+        screen.getAllByRole('option').map((option) => option.textContent),
+      ).toEqual(['全部年份', '2026', '2024']);
+
+      await user.click(screen.getByRole('option', { name: '2024' }));
+      await search(user);
+
+      const items = screen.getAllByRole('listitem');
+      expect(items).toHaveLength(1);
+      expect(items[0]).toHaveTextContent('5 月 1 日');
+    });
+
+    it('say when nothing matches', async () => {
+      const user = userEvent.setup();
+      renderRoute('/letters', stateWith(letters));
+
+      // Hua's letter was already answered
+      await choose(user, '狀態', '尚未回覆');
+      await choose(user, '筆友', '小華');
+      await search(user);
 
       expect(screen.getByText('沒有符合的信件。')).toBeInTheDocument();
       expect(count()).toBe(0);
 
-      await user.click(screen.getByRole('button', { name: '清除篩選' }));
+      await user.click(panel().getByRole('button', { name: '清除' }));
 
       expect(count()).toBe(4);
       expect(screen.queryByText('沒有符合的信件。')).not.toBeInTheDocument();
+    });
+
+    it('show only the year on phones until more filters are opened', async () => {
+      setScreenWidth(375);
+      const user = userEvent.setup();
+      renderRoute('/letters', stateWith(letters));
+
+      expect(
+        panel().getByRole('combobox', { name: '年份' }),
+      ).toBeInTheDocument();
+      expect(
+        panel().queryByRole('combobox', { name: '狀態' }),
+      ).not.toBeInTheDocument();
+      expect(
+        panel().queryByRole('combobox', { name: '筆友' }),
+      ).not.toBeInTheDocument();
+
+      const more = panel().getByRole('button', { name: '更多條件' });
+      expect(more).toHaveAttribute('aria-expanded', 'false');
+
+      await user.click(more);
+
+      expect(more).toHaveAttribute('aria-expanded', 'true');
+      expect(
+        await panel().findByRole('combobox', { name: '狀態' }),
+      ).toBeInTheDocument();
+      expect(
+        panel().getByRole('combobox', { name: '筆友' }),
+      ).toBeInTheDocument();
+    });
+
+    it('show every field on tablets, without the more button', () => {
+      renderRoute('/letters', stateWith(letters));
+
+      for (const name of ['年份', '狀態', '筆友']) {
+        expect(panel().getByRole('combobox', { name })).toBeInTheDocument();
+      }
+      expect(
+        panel().queryByRole('button', { name: '更多條件' }),
+      ).not.toBeInTheDocument();
     });
 
     it('are hidden while there are no letters at all', () => {
       renderRoute('/letters');
 
       expect(
-        screen.queryByRole('button', { name: '尚未回覆' }),
+        screen.queryByRole('form', { name: '搜尋信件' }),
       ).not.toBeInTheDocument();
     });
   });
