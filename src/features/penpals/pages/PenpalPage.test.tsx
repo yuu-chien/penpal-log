@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import type { RootState } from '@/app/store';
+import { GoogleApiError } from '@/storage/googleApi';
 import type { Letter, Penpal } from '@/storage/models';
 import { fakeStorage } from '@/test/fakeStorage';
 import { renderRoute } from '@/test/renderRoute';
@@ -153,6 +154,46 @@ describe('PenpalPage', () => {
       screen.getByRole('heading', { level: 1, name: '找不到這位筆友' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '所有筆友' })).toBeInTheDocument();
+  });
+
+  describe('archiving', () => {
+    it('archives, marks the pen pal and says so, then unarchives', async () => {
+      const user = userEvent.setup();
+      const storage = fakeStorage({ penpals: [penpal('p1', '小明')] });
+      renderRoute('/penpals/p1', stateWith([]), storage);
+      expect(screen.queryByText('已封存')).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: '封存' }));
+
+      expect(await screen.findByText('已封存小明')).toBeInTheDocument();
+      expect(screen.getByText('已封存')).toBeInTheDocument();
+      expect(storage.stored.penpals[0]).toMatchObject({ archived: true });
+
+      await user.click(screen.getByRole('button', { name: '取消封存' }));
+
+      expect(await screen.findByText('已取消封存小明')).toBeInTheDocument();
+      expect(screen.queryByText('已封存')).not.toBeInTheDocument();
+      expect(storage.stored.penpals[0]).toMatchObject({ archived: false });
+    });
+
+    it('keeps the pen pal as it was and says why when saving fails', async () => {
+      const user = userEvent.setup();
+      const storage = fakeStorage({ penpals: [penpal('p1', '小明')] });
+      storage.updatePenpal.mockRejectedValueOnce(
+        new GoogleApiError(0, 'offline'),
+      );
+      renderRoute('/penpals/p1', stateWith([]), storage);
+
+      await user.click(screen.getByRole('button', { name: '封存' }));
+
+      expect(
+        await screen.findByText(
+          '無法連線到 Google，還沒有變更。請確認網路後再按一次。',
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('已封存')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '封存' })).toBeEnabled();
+    });
   });
 
   describe('details', () => {

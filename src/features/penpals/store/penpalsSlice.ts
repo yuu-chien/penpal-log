@@ -1,4 +1,8 @@
-import { createEntityAdapter, createSlice } from '@reduxjs/toolkit';
+import {
+  createEntityAdapter,
+  createSelector,
+  createSlice,
+} from '@reduxjs/toolkit';
 
 import { createAppAsyncThunk } from '@/app/createAppAsyncThunk';
 import type { RootState } from '@/app/store';
@@ -89,3 +93,9 @@ export const penpalsReducer = penpalsSlice.reducer;
 
 export const { selectAll: selectAllPenpals, selectById: selectPenpalById } =
   penpalsAdapter.getSelectors((state: RootState) => state.penpals);
+
+// For writing new letters; searching old ones still lists everyone
+export const selectActivePenpals = createSelector(
+  [selectAllPenpals],
+  (penpals) => penpals.filter((penpal) => !penpal.archived),
+);

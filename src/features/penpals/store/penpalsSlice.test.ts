@@ -9,6 +9,7 @@ import { fakeStorage } from '@/test/fakeStorage';
 
 import {
   addPenpal,
+  selectActivePenpals,
   selectAllPenpals,
   selectPenpalById,
   updatePenpal,
@@ -86,6 +87,36 @@ describe('addPenpal', () => {
     expect(selectAllPenpals(store.getState()).map((p) => p.name)).toEqual([
       '一號',
       '二號',
+    ]);
+  });
+});
+
+describe('selectActivePenpals', () => {
+  it('leaves out archived pen pals, keeping the order', () => {
+    const make = (id: string, archived: boolean): Penpal => ({
+      ...values,
+      id,
+      archived,
+      createdAt: 'T',
+      updatedAt: 'T',
+    });
+    const store = makeStore(
+      {
+        penpals: {
+          ids: ['a', 'b', 'c'],
+          entities: {
+            a: make('a', false),
+            b: make('b', true),
+            c: make('c', false),
+          },
+        },
+      },
+      fakeStorage(),
+    );
+
+    expect(selectActivePenpals(store.getState()).map((p) => p.id)).toEqual([
+      'a',
+      'c',
     ]);
   });
 });

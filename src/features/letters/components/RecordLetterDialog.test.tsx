@@ -98,6 +98,44 @@ describe('RecordLetterDialog', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('leaves archived pen pals out of the choices', async () => {
+    const user = userEvent.setup();
+    renderRoute('/letters', {
+      penpals: {
+        ids: ['p1', 'p2'],
+        entities: {
+          p1: penpal('p1', '小明'),
+          p2: { ...penpal('p2', '小華'), archived: true },
+        },
+      },
+    });
+
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('combobox', { name: /寄件人/ }));
+
+    expect(
+      screen.getAllByRole('option').map((option) => option.textContent),
+    ).toEqual(['小明']);
+  });
+
+  it('treats having only archived pen pals like having none', async () => {
+    const user = userEvent.setup();
+    renderRoute('/letters', {
+      penpals: {
+        ids: ['p1'],
+        entities: { p1: { ...penpal('p1', '小明'), archived: true } },
+      },
+    });
+
+    const dialog = await openDialog(user);
+
+    expect(
+      within(dialog).getByText(
+        '還沒有筆友。請先新增筆友，再來記錄往來的信件。',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('calls the pen pal the sender for received letters and the recipient for sent ones', async () => {
     const user = userEvent.setup();
     renderRoute('/letters', withPenpals);

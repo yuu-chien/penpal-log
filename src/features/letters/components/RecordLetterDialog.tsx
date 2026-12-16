@@ -17,7 +17,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { StickyNotePlus, StickyNoteX } from 'lucide-react';
 
 import { AppDialog } from '@/components/AppDialog';
-import { selectAllPenpals } from '@/features/penpals/store/penpalsSlice';
+import { selectActivePenpals } from '@/features/penpals/store/penpalsSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 import { todayLocal } from '@/lib/date';
 import type { StorageErrorCode } from '@/storage/errors';
@@ -52,7 +52,7 @@ export function RecordLetterDialog({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const penpals = useAppSelector(selectAllPenpals);
+  const penpals = useAppSelector(selectActivePenpals);
   const [saveError, setSaveError] = useState<StorageErrorCode | null>(null);
   const {
     control,

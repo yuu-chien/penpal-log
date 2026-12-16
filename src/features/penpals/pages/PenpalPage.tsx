@@ -2,15 +2,22 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useOutletContext, useParams } from 'react-router';
 
-import { Button, Stack, Typography } from '@mui/material';
+import { Button, Chip, Stack, Typography } from '@mui/material';
 
-import { ArrowLeft, MailPlus, UserRoundPen } from 'lucide-react';
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowLeft,
+  MailPlus,
+  UserRoundPen,
+} from 'lucide-react';
 
 import type { AppLayoutContext } from '@/components/AppLayout';
 import { LetterDetailDialog } from '@/features/letters/components/LetterDetailDialog';
 import { LetterList } from '@/features/letters/components/LetterList';
 import { selectLettersForPenpal } from '@/features/letters/store/lettersSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
+import type { UpdateErrorCode } from '@/storage/errors';
 
 import { PenpalFormDialog } from '../components/PenpalFormDialog';
 import type { PenpalFormValues } from '../schemas/penpalFormSchema';
@@ -36,6 +43,8 @@ export function PenpalPage() {
     setDetailKey((key) => key + 1);
     setIsDetailOpen(true);
   };
+
+  const [isArchiving, setIsArchiving] = useState(false);
 
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editKey, setEditKey] = useState(0);
@@ -82,22 +91,62 @@ export function PenpalPage() {
     { label: t('penpalForm.note'), value: penpal.note },
   ].filter(({ value }) => value);
 
+  const toggleArchived = async () => {
+    const archived = !penpal.archived;
+    setIsArchiving(true);
+    try {
+      await dispatch(
+        updatePenpal({ id: penpal.id, changes: { archived } }),
+      ).unwrap();
+      showMessage(
+        t(archived ? 'penpal.archiveDone' : 'penpal.unarchiveDone', {
+          name: penpal.name,
+        }),
+      );
+    } catch (code) {
+      showMessage(t(`penpal.archiveErrors.${code as UpdateErrorCode}`));
+    } finally {
+      setIsArchiving(false);
+    }
+  };
+
   return (
     <Stack spacing={2}>
       {backLink}
       <Stack
         direction="row"
+        useFlexGap
         spacing={1}
-        sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+        // On narrow screens the buttons drop below the name
+        sx={{
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
       >
-        <Typography variant="h1">{penpal.name}</Typography>
-        <Button
-          variant="outlined"
-          startIcon={<UserRoundPen />}
-          onClick={openEdit}
-        >
-          {t('penpal.edit')}
-        </Button>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          <Typography variant="h1">{penpal.name}</Typography>
+          {penpal.archived && (
+            <Chip size="small" label={t('penpal.archived')} />
+          )}
+        </Stack>
+        <Stack direction="row" spacing={1}>
+          <Button
+            variant="outlined"
+            startIcon={penpal.archived ? <ArchiveRestore /> : <Archive />}
+            onClick={() => void toggleArchived()}
+            disabled={isArchiving}
+          >
+            {t(penpal.archived ? 'penpal.unarchive' : 'penpal.archive')}
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<UserRoundPen />}
+            onClick={openEdit}
+          >
+            {t('penpal.edit')}
+          </Button>
+        </Stack>
       </Stack>
 
       {details.length > 0 && (
