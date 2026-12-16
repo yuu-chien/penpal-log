@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Letter } from '@/storage/models';
 
 import {
+  groupByDay,
   groupByMonth,
   type LetterFilter,
   matchesFilter,
@@ -115,6 +116,25 @@ describe('groupByMonth', () => {
 
   it('gives no groups for no letters', () => {
     expect(groupByMonth([])).toEqual([]);
+  });
+});
+
+describe('groupByDay', () => {
+  it('groups sorted letters by day, keeping their order', () => {
+    const letters = [
+      letter({ id: 'a', date: '2026-12-13' }),
+      letter({ id: 'b', date: '2026-12-13', direction: 'sent' }),
+      letter({ id: 'c', date: '2026-12-01' }),
+    ];
+
+    const groups = groupByDay(letters);
+
+    expect(groups.map((g) => g.date)).toEqual(['2026-12-13', '2026-12-01']);
+    expect(groups.map((g) => ids(g.letters))).toEqual([['a', 'b'], ['c']]);
+  });
+
+  it('gives no groups for no letters', () => {
+    expect(groupByDay([])).toEqual([]);
   });
 });
 
