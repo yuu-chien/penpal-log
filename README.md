@@ -1,6 +1,6 @@
 # penpal-log
 
-A PWA for keeping track of letters exchanged with pen pals: log the letters you receive and send, and see at a glance who you still owe a reply.
+A web app for keeping track of letters exchanged with pen pals: log the letters you receive and send, and see at a glance who you still owe a reply.
 
 There is no backend. Each user's data lives in a Google Sheets spreadsheet in **their own** Google Drive. The app only requests the `drive.file` scope, so it can access only the file it created.
 
