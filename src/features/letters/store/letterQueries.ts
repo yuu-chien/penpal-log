@@ -72,6 +72,29 @@ export function unrepliedLetterIds(letters: readonly Letter[]): Set<string> {
   return ids;
 }
 
+export function countByDirection(letters: readonly Letter[]): {
+  received: number;
+  sent: number;
+} {
+  const received = letters.filter((l) => l.direction === 'received').length;
+  return { received, sent: letters.length - received };
+}
+
+// Pen pal id → date of the latest letter received from them
+export function lastReceivedDates(
+  letters: readonly Letter[],
+): Map<string, string> {
+  const dates = new Map<string, string>();
+  for (const letter of letters) {
+    if (letter.direction !== 'received') continue;
+    const current = dates.get(letter.penpalId);
+    if (current === undefined || letter.date > current) {
+      dates.set(letter.penpalId, letter.date);
+    }
+  }
+  return dates;
+}
+
 // Unreplied letters are always received ones, so it's one choice, not a separate toggle
 export type LetterStatus = 'all' | Direction | 'unreplied';
 

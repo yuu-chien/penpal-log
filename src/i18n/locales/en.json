@@ -136,7 +136,14 @@
       "all": "All",
       "more": "More filters",
       "noMatch": "No pen pals match."
-    }
+    },
+    "sort": {
+      "button": "Sort by: {{sort}}",
+      "lastReceived": "Last received",
+      "name": "Name",
+      "address": "Address"
+    },
+    "lastReceived": "Last received"
   },
   "penpalForm": {
     "addTitle": "Add a pen pal",

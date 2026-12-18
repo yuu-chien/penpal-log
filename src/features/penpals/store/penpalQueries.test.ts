@@ -6,6 +6,7 @@ import {
   matchesPenpalSearch,
   NO_PENPAL_SEARCH,
   type PenpalSearch,
+  sortPenpals,
 } from './penpalQueries';
 
 const penpal = (fields: Partial<Penpal>): Penpal => ({
@@ -73,5 +74,71 @@ describe('matchesPenpalSearch', () => {
     );
     expect(matchesPenpalSearch(active, search({ status: 'all' }))).toBe(true);
     expect(matchesPenpalSearch(archived, search({ status: 'all' }))).toBe(true);
+  });
+});
+
+describe('sortPenpals', () => {
+  const names = (penpals: Penpal[]) => penpals.map((p) => p.name);
+  // Strokes: 丁 2, 王 4, 林 8
+  const ding = penpal({ id: 'ding', name: '丁一', address: '高雄市' });
+  const wang = penpal({ id: 'wang', name: '王二', address: '台北市' });
+  const lin = penpal({ id: 'lin', name: '林三', address: '台北市' });
+  const all = [lin, wang, ding];
+  const none = new Map<string, string>();
+
+  it('sorts by name, fewest strokes first', () => {
+    expect(names(sortPenpals(all, 'name', none))).toEqual([
+      '丁一',
+      '王二',
+      '林三',
+    ]);
+  });
+
+  it('puts English names after Chinese ones', () => {
+    const amy = penpal({ id: 'amy', name: 'Amy' });
+
+    expect(names(sortPenpals([amy, lin, ding], 'name', none))).toEqual([
+      '丁一',
+      '林三',
+      'Amy',
+    ]);
+  });
+
+  it('sorts by address, fewest strokes first, then by name', () => {
+    // 台 5 strokes, 高 10
+    expect(names(sortPenpals(all, 'address', none))).toEqual([
+      '王二',
+      '林三',
+      '丁一',
+    ]);
+  });
+
+  it('puts the latest letter received first, then those who never wrote by name', () => {
+    const lastReceived = new Map([
+      ['lin', '2026-12-10'],
+      ['ding', '2026-11-01'],
+    ]);
+    const chen = penpal({ id: 'chen', name: '陳四' });
+
+    expect(
+      names(sortPenpals([chen, ...all], 'lastReceived', lastReceived)),
+    ).toEqual(['林三', '丁一', '王二', '陳四']);
+  });
+
+  it('on the same day, goes by name', () => {
+    const lastReceived = new Map([
+      ['lin', '2026-12-10'],
+      ['wang', '2026-12-10'],
+    ]);
+
+    expect(
+      names(sortPenpals([lin, wang], 'lastReceived', lastReceived)),
+    ).toEqual(['王二', '林三']);
+  });
+
+  it('leaves the given array as it was', () => {
+    sortPenpals(all, 'name', none);
+
+    expect(names(all)).toEqual(['林三', '王二', '丁一']);
   });
 });

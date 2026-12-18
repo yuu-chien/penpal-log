@@ -1,8 +1,16 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useOutletContext, useParams } from 'react-router';
 
-import { Button, Chip, Stack, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Chip,
+  Grid,
+  IconButton,
+  Stack,
+  Typography,
+} from '@mui/material';
 
 import {
   Archive,
@@ -15,13 +23,28 @@ import {
 import type { AppLayoutContext } from '@/components/AppLayout';
 import { LetterDetailDialog } from '@/features/letters/components/LetterDetailDialog';
 import { LetterList } from '@/features/letters/components/LetterList';
+import {
+  countByDirection,
+  yearsOf,
+} from '@/features/letters/store/letterQueries';
 import { selectLettersForPenpal } from '@/features/letters/store/lettersSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 import type { UpdateErrorCode } from '@/storage/errors';
 
 import { PenpalFormDialog } from '../components/PenpalFormDialog';
+import { PenpalYearFilter } from '../components/PenpalYearFilter';
 import type { PenpalFormValues } from '../schemas/penpalFormSchema';
 import { selectPenpalById, updatePenpal } from '../store/penpalsSlice';
+
+// height: 100% keeps the boxes in a row equally tall
+const boxSx = {
+  height: '100%',
+  p: 2,
+  border: '1px solid',
+  borderColor: 'primary.main',
+  bgcolor: 'background.paper',
+  borderRadius: 2,
+} as const;
 
 export function PenpalPage() {
   const { t } = useTranslation();
@@ -33,6 +56,13 @@ export function PenpalPage() {
   const letters = useAppSelector((state) =>
     selectLettersForPenpal(state, penpalId),
   );
+  const years = useMemo(() => yearsOf(letters), [letters]);
+  const [chosenYear, setChosenYear] = useState('');
+  // Deleting the last letter of the chosen year takes that year away
+  const year = years.includes(chosenYear) ? chosenYear : '';
+  const shownLetters = year
+    ? letters.filter((letter) => letter.date.startsWith(year))
+    : letters;
 
   // detailId stays after closing, so the dialog keeps its content while it fades out
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -61,14 +91,14 @@ export function PenpalPage() {
   };
 
   const backLink = (
-    <Button
+    <IconButton
       component={RouterLink}
       to="/penpals"
-      startIcon={<ArrowLeft />}
+      aria-label={t('penpal.back')}
       sx={{ alignSelf: 'flex-start' }}
     >
-      {t('penpal.back')}
-    </Button>
+      <ArrowLeft />
+    </IconButton>
   );
 
   // A wrong link, or a pen pal deleted from the sheet by hand
@@ -91,6 +121,12 @@ export function PenpalPage() {
     { label: t('penpalForm.note'), value: penpal.note },
   ].filter(({ value }) => value);
 
+  const { received, sent } = countByDirection(shownLetters);
+  const counts = [
+    { label: t('recordLetter.received'), count: received },
+    { label: t('recordLetter.sent'), count: sent },
+  ];
+
   const toggleArchived = async () => {
     const archived = !penpal.archived;
     setIsArchiving(true);
@@ -112,25 +148,33 @@ export function PenpalPage() {
 
   return (
     <Stack spacing={2}>
-      {backLink}
       <Stack
         direction="row"
         useFlexGap
         spacing={1}
-        // On narrow screens the buttons drop below the name
         sx={{
           flexWrap: 'wrap',
           justifyContent: 'space-between',
           alignItems: 'center',
         }}
       >
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
+          {backLink}
           <Typography variant="h1">{penpal.name}</Typography>
-          {penpal.archived && (
-            <Chip size="small" label={t('penpal.archived')} />
-          )}
-        </Stack>
-        <Stack direction="row" spacing={1}>
+        </Box>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
           <Button
             variant="outlined"
             startIcon={penpal.archived ? <ArchiveRestore /> : <Archive />}
@@ -146,26 +190,54 @@ export function PenpalPage() {
           >
             {t('penpal.edit')}
           </Button>
-        </Stack>
+        </Box>
       </Stack>
 
-      {details.length > 0 && (
-        <Stack component="dl" spacing={1.5} sx={{ m: 0 }}>
-          {details.map(({ label, value }) => (
-            <div key={label}>
-              <Typography component="dt" variant="body2" color="text.secondary">
-                {label}
-              </Typography>
-              <Typography
-                component="dd"
-                sx={{ m: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
-              >
-                {value}
-              </Typography>
-            </div>
-          ))}
-        </Stack>
+      {penpal.archived && (
+        <Chip
+          size="small"
+          label={t('penpal.archived')}
+          sx={{ alignSelf: 'flex-start' }}
+        />
       )}
+      <Grid container spacing={1}>
+        {counts.map(({ label, count }) => (
+          <Grid key={label} size={{ xs: 6, md: 3 }}>
+            <Stack
+              sx={[boxSx, { justifyContent: 'center', alignItems: 'center' }]}
+            >
+              <Typography>{label}</Typography>
+              <Typography sx={{ fontWeight: 'bold' }}>{count}</Typography>
+            </Stack>
+          </Grid>
+        ))}
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Stack component="dl" spacing={1} sx={[boxSx, { m: 0 }]}>
+            {details.map(({ label, value }) => (
+              <Stack direction="row" spacing={1} key={label}>
+                <Typography
+                  component="dt"
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ flexShrink: 0, minWidth: '4rem' }}
+                >
+                  {label}
+                </Typography>
+                <Typography
+                  component="dd"
+                  sx={{
+                    m: 0,
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {value}
+                </Typography>
+              </Stack>
+            ))}
+          </Stack>
+        </Grid>
+      </Grid>
 
       {letters.length === 0 ? (
         <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
@@ -181,11 +253,20 @@ export function PenpalPage() {
           </Button>
         </Stack>
       ) : (
-        <LetterList
-          letters={letters}
-          onOpen={openDetail}
-          showPenpalName={false}
-        />
+        <>
+          <PenpalYearFilter
+            // Remounts when the years change, so a vanished year drops from the draft too
+            key={years.join()}
+            years={years}
+            value={year}
+            onChange={setChosenYear}
+          />
+          <LetterList
+            letters={shownLetters}
+            onOpen={openDetail}
+            showPenpalName={false}
+          />
+        </>
       )}
 
       <LetterDetailDialog

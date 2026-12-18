@@ -136,7 +136,14 @@
       "all": "全部",
       "more": "更多條件",
       "noMatch": "沒有符合的筆友。"
-    }
+    },
+    "sort": {
+      "button": "排序：{{sort}}",
+      "lastReceived": "最近收到",
+      "name": "名字",
+      "address": "地址"
+    },
+    "lastReceived": "最近收到"
   },
   "penpalForm": {
     "addTitle": "新增筆友",
