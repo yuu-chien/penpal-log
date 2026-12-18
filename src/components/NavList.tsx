@@ -8,6 +8,9 @@ import {
   ListItemText,
 } from '@mui/material';
 
+import { selectAuthStatus } from '@/auth/authSlice';
+import { useAppSelector } from '@/hooks/storeHooks';
+
 import { getActiveNavKey, navItems } from './navItems';
 
 interface NavListProps {
@@ -18,10 +21,14 @@ export function NavList({ onNavigate }: NavListProps) {
   const { pathname } = useLocation();
   const { t } = useTranslation();
   const activeKey = getActiveNavKey(pathname);
+  const isSignedIn = useAppSelector(selectAuthStatus) === 'signedIn';
+  const items = navItems.filter(
+    ({ requiresSignIn }) => isSignedIn || !requiresSignIn,
+  );
 
   return (
     <List component="nav">
-      {navItems.map(({ key, path, labelKey, icon: Icon }) => (
+      {items.map(({ key, path, labelKey, icon: Icon }) => (
         <ListItemButton
           key={key}
           component={Link}

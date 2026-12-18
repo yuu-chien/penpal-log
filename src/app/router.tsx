@@ -1,5 +1,6 @@
 import { createHashRouter, type RouteObject } from 'react-router';
 
+import { RequireSignIn } from '@/auth/RequireSignIn';
 import { AppLayout } from '@/components/AppLayout';
 import { NotFoundPage } from '@/components/NotFoundPage';
 import { RouteErrorPage } from '@/components/RouteErrorPage';
@@ -23,11 +24,17 @@ export const routes: RouteObject[] = [
         // Page errors render inside the layout, so the navigation stays usable
         errorElement: <RouteErrorPage />,
         children: [
-          { index: true, element: <HomePage /> },
-          { path: 'letters', element: <LettersPage /> },
-          { path: 'penpals', element: <PenpalsPage /> },
-          { path: 'penpals/:penpalId', element: <PenpalPage /> },
-          { path: 'settings', element: <SettingsPage /> },
+          {
+            element: <RequireSignIn />,
+            children: [
+              { index: true, element: <HomePage /> },
+              { path: 'letters', element: <LettersPage /> },
+              { path: 'penpals', element: <PenpalsPage /> },
+              { path: 'penpals/:penpalId', element: <PenpalPage /> },
+              { path: 'settings', element: <SettingsPage /> },
+            ],
+          },
+          // Readable before signing in, as Google's verification asks
           { path: 'about', element: <AboutPage /> },
           { path: 'privacy', element: <PrivacyPage /> },
           { path: '*', element: <NotFoundPage /> },

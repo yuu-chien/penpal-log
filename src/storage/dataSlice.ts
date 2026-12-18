@@ -27,6 +27,13 @@ export const loadData = createAppAsyncThunk(
       return rejectWithValue(toStorageErrorCode(error));
     }
   },
+  {
+    // DataGate mounts again each time a signed-in page follows a public one
+    condition: (_arg, { getState }) => {
+      const { status } = getState().data;
+      return status !== 'loading' && status !== 'loaded';
+    },
+  },
 );
 
 const dataSlice = createSlice({

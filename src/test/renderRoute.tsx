@@ -12,6 +12,12 @@ import { theme } from '@/app/theme';
 
 import { fakeStorage } from './fakeStorage';
 
+// Pages start signed in with the data loaded; pass auth or data to change that
+const SIGNED_IN: Partial<RootState> = {
+  auth: { status: 'signedIn', expiresAt: null, error: null },
+  data: { status: 'loaded', error: null, skippedRows: 0 },
+};
+
 // A memory router leaves window.location alone
 export function renderRoute(
   path: string,
@@ -19,7 +25,7 @@ export function renderRoute(
   storage = fakeStorage(),
 ) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  const store = makeStore(state, storage);
+  const store = makeStore({ ...SIGNED_IN, ...state }, storage);
 
   render(
     <Provider store={store}>
