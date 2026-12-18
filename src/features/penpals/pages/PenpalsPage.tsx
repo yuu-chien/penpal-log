@@ -14,15 +14,20 @@ import {
 
 import { UserRoundPlus } from 'lucide-react';
 
+import { useLetterLabels } from '@/features/letters/hooks/useLetterLabels';
+import { selectLastReceivedDates } from '@/features/letters/store/lettersSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 
 import { PenpalFilters } from '../components/PenpalFilters';
 import { PenpalFormDialog } from '../components/PenpalFormDialog';
+import { PenpalSortMenu } from '../components/PenpalSortMenu';
 import type { PenpalFormValues } from '../schemas/penpalFormSchema';
 import {
   matchesPenpalSearch,
   NO_PENPAL_SEARCH,
   type PenpalSearch,
+  type PenpalSort,
+  sortPenpals,
 } from '../store/penpalQueries';
 import { addPenpal, selectAllPenpals } from '../store/penpalsSlice';
 
@@ -30,9 +35,16 @@ export function PenpalsPage() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const penpals = useAppSelector(selectAllPenpals);
+  const lastReceived = useAppSelector(selectLastReceivedDates);
+  const { fullDateLabel } = useLetterLabels();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [search, setSearch] = useState<PenpalSearch>(NO_PENPAL_SEARCH);
-  const shown = penpals.filter((penpal) => matchesPenpalSearch(penpal, search));
+  const [sort, setSort] = useState<PenpalSort>('lastReceived');
+  const shown = sortPenpals(
+    penpals.filter((penpal) => matchesPenpalSearch(penpal, search)),
+    sort,
+    lastReceived,
+  );
 
   const openForm = () => setIsFormOpen(true);
 
@@ -76,6 +88,8 @@ export function PenpalsPage() {
         <>
           <PenpalFilters value={search} onChange={setSearch} />
 
+          <PenpalSortMenu value={sort} onChange={setSort} />
+
           {shown.length === 0 ? (
             <Typography color="text.secondary">
               {t('penpals.search.noMatch')}
@@ -88,7 +102,12 @@ export function PenpalsPage() {
               sx={{ listStyle: 'none', m: 0, p: 0 }}
             >
               {shown.map((penpal) => {
+                const lastDate = lastReceived.get(penpal.id);
                 const details = [
+                  {
+                    label: t('penpals.lastReceived'),
+                    value: lastDate && fullDateLabel(lastDate),
+                  },
                   {
                     label: t('penpalForm.postalCode'),
                     value: penpal.postalCode,

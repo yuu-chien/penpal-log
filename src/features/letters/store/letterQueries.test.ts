@@ -5,6 +5,7 @@ import type { Letter } from '@/storage/models';
 import {
   groupByDay,
   groupByMonth,
+  lastReceivedDates,
   type LetterFilter,
   matchesFilter,
   NO_FILTER,
@@ -316,5 +317,33 @@ describe('unrepliedLetterIds', () => {
     const letters = [letter({ direction: 'sent', date: '2026-12-01' })];
 
     expect(unrepliedLetterIds(letters).size).toBe(0);
+  });
+});
+
+describe('lastReceivedDates', () => {
+  it('gives each pen pal the date of the latest letter received', () => {
+    const letters = [
+      letter({ date: '2026-12-01' }),
+      letter({ date: '2026-12-10' }),
+      letter({ date: '2026-11-20' }),
+      letter({ penpalId: 'p2', date: '2026-10-05' }),
+    ];
+
+    expect(lastReceivedDates(letters)).toEqual(
+      new Map([
+        ['p1', '2026-12-10'],
+        ['p2', '2026-10-05'],
+      ]),
+    );
+  });
+
+  it('leaves out letters sent, and pen pals only written to', () => {
+    const letters = [
+      letter({ date: '2026-12-01' }),
+      letter({ direction: 'sent', date: '2026-12-15' }),
+      letter({ penpalId: 'p2', direction: 'sent', date: '2026-12-10' }),
+    ];
+
+    expect(lastReceivedDates(letters)).toEqual(new Map([['p1', '2026-12-01']]));
   });
 });

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { GoogleApiError } from '@/storage/googleApi';
-import type { Penpal } from '@/storage/models';
+import type { Letter, Penpal } from '@/storage/models';
 import { fakeStorage } from '@/test/fakeStorage';
 import { renderRoute } from '@/test/renderRoute';
 import { setScreenWidth } from '@/test/setScreenWidth';
@@ -284,5 +284,92 @@ describe('PenpalsPage', () => {
         screen.queryByRole('form', { name: '搜尋筆友' }),
       ).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('PenpalsPage sort', () => {
+  const hua: Penpal = { ...ming, id: 'p2', name: '小華', address: '高雄市' };
+  const lin: Penpal = { ...ming, id: 'p3', name: '林美', address: '台中市' };
+  const received = (id: string, penpalId: string, date: string): Letter => ({
+    id,
+    direction: 'received',
+    penpalId,
+    date,
+    type: 'letter',
+    summary: '',
+    noReplyNeeded: false,
+    createdAt: T1,
+    updatedAt: T1,
+  });
+  const letters = [
+    received('l1', 'p2', '2026-12-10'),
+    received('l2', 'p1', '2026-11-03'),
+    { ...received('l3', 'p1', '2026-12-15'), direction: 'sent' as const },
+  ];
+  const state = {
+    penpals: {
+      ids: ['p1', 'p2', 'p3'],
+      entities: { p1: ming, p2: hua, p3: lin },
+    },
+    letters: {
+      ids: letters.map((l) => l.id),
+      entities: Object.fromEntries(letters.map((l) => [l.id, l])),
+    },
+  };
+  const names = () =>
+    screen
+      .getAllByRole('listitem')
+      .map((row) => within(row).getByText(/小明|小華|林美/).textContent);
+
+  it('puts the latest letter received first, and shows its date', () => {
+    renderRoute('/penpals', state);
+
+    expect(
+      screen.getByRole('button', { name: '排序：最近收到' }),
+    ).toBeInTheDocument();
+    expect(names()).toEqual(['小華', '小明', '林美']);
+    const [hua, ming, lin] = screen.getAllByRole('listitem');
+    expect(hua).toHaveTextContent('最近收到2026 年 12 月 10 日');
+    expect(ming).toHaveTextContent('最近收到2026 年 11 月 3 日');
+    expect(lin).not.toHaveTextContent('最近收到');
+  });
+
+  // While the menu is open or fading out, MUI hides the rest of the page with aria-hidden
+  async function chooseSort(user: User, from: string, to: string) {
+    await user.click(screen.getByRole('button', { name: `排序：${from}` }));
+    await user.click(screen.getByRole('menuitemradio', { name: to }));
+    await waitFor(() => {
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
+  }
+
+  it('marks the current sort in the menu', async () => {
+    const user = userEvent.setup();
+    renderRoute('/penpals', state);
+
+    await user.click(screen.getByRole('button', { name: '排序：最近收到' }));
+
+    expect(
+      screen.getByRole('menuitemradio', { name: '最近收到' }),
+    ).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('menuitemradio', { name: '名字' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+  });
+
+  it('sorts by name or address as soon as one is chosen', async () => {
+    const user = userEvent.setup();
+    renderRoute('/penpals', state);
+
+    await chooseSort(user, '最近收到', '名字');
+    expect(names()).toEqual(['小明', '小華', '林美']);
+
+    await chooseSort(user, '名字', '地址');
+    // 台中 and 台北 both start with 台 (5 strokes); 中 4 before 北 5; 高 10
+    expect(names()).toEqual(['林美', '小明', '小華']);
+    expect(
+      screen.getByRole('button', { name: '排序：地址' }),
+    ).toBeInTheDocument();
   });
 });
