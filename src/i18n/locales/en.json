@@ -4,6 +4,7 @@
     "cancel": "Cancel",
     "clear": "Clear",
     "close": "Close",
+    "loading": "Loading",
     "save": "Save",
     "search": "Search"
   },
@@ -191,8 +192,7 @@
     "placeholder": "An introduction to PenpalLog will go here."
   },
   "privacy": {
-    "title": "Privacy policy",
-    "placeholder": "The privacy policy will go here."
+    "title": "Privacy policy"
   },
   "notFound": {
     "title": "Page not found"

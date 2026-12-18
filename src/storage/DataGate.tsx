@@ -28,13 +28,7 @@ export function DataGate({ children }: { children: ReactNode }) {
 
   return (
     <Box
-      sx={{
-        minHeight: '100dvh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        p: 3,
-      }}
+      sx={{ display: 'flex', justifyContent: 'center', pt: { xs: 4, sm: 8 } }}
     >
       {status === 'error' ? (
         <Stack spacing={2} sx={{ maxWidth: 400 }}>

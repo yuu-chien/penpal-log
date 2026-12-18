@@ -99,4 +99,16 @@ describe('loadData', () => {
     expect(selectDataError(store.getState())).toBeNull();
     expect(selectAllPenpals(store.getState())).toEqual([penpal]);
   });
+
+  it('does not load again while loading or once loaded', async () => {
+    const storage = fakeStorage();
+    const store = makeStore(undefined, storage);
+
+    const first = store.dispatch(loadData());
+    void store.dispatch(loadData());
+    await first;
+    await store.dispatch(loadData());
+
+    expect(storage.loadAll).toHaveBeenCalledTimes(1);
+  });
 });

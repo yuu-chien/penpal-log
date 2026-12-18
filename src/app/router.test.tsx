@@ -1,8 +1,12 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
+import { fakeStorage } from '@/test/fakeStorage';
 import { renderRoute } from '@/test/renderRoute';
+
+// The first on-demand load compiles the Markdown renderer, slower than findBy waits
+beforeAll(() => import('@/features/privacy/PrivacyPage'));
 
 describe('routes', () => {
   it('shows the home page at /', () => {
@@ -34,11 +38,14 @@ describe('routes', () => {
 
   it.each([
     ['/about', '關於'],
-    ['/privacy', '隱私權政策'],
-  ])('shows the page at %s', (path, heading) => {
+    ['/privacy', 'PenpalLog 隱私權政策'],
+  ])('shows the page at %s', async (path, heading) => {
     renderRoute(path);
 
-    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+    // The privacy page loads on demand
+    expect(
+      await screen.findByRole('heading', { name: heading }),
+    ).toBeInTheDocument();
   });
 
   it('shows the not found page for unknown paths', () => {
@@ -76,5 +83,76 @@ describe('routes', () => {
 
     await goTo('首頁');
     expect(screen.getByRole('heading', { name: '首頁' })).toBeInTheDocument();
+  });
+});
+
+describe('routes before signing in', () => {
+  const signedOut = {
+    auth: { status: 'signedOut' as const, expiresAt: null, error: null },
+    data: { status: 'idle' as const, error: null, skippedRows: 0 },
+  };
+
+  it.each(['/', '/letters', '/penpals/abc', '/settings'])(
+    'shows the sign-in page at %s',
+    (path) => {
+      renderRoute(path, signedOut);
+
+      expect(
+        screen.getByRole('heading', { name: '記錄和筆友往來的信件' }),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    ['/about', '關於'],
+    ['/privacy', 'PenpalLog 隱私權政策'],
+  ])('shows the page at %s without signing in', async (path, heading) => {
+    renderRoute(path, signedOut);
+
+    expect(
+      await screen.findByRole('heading', { name: heading }),
+    ).toBeInTheDocument();
+  });
+
+  it('lists only home, About and Privacy in the menu', async () => {
+    const user = userEvent.setup();
+    renderRoute('/about', signedOut);
+
+    await user.click(screen.getByRole('button', { name: '開啟選單' }));
+
+    expect(
+      within(screen.getByRole('navigation'))
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['首頁', '關於', '隱私權']);
+  });
+
+  it('loads the spreadsheet only once, however often a signed-in page comes back', async () => {
+    const user = userEvent.setup();
+    const storage = fakeStorage();
+    renderRoute(
+      '/letters',
+      {
+        auth: { status: 'signedIn', expiresAt: null, error: null },
+        data: { status: 'idle', error: null, skippedRows: 0 },
+      },
+      storage,
+    );
+    expect(
+      await screen.findByRole('heading', { name: '信件' }),
+    ).toBeInTheDocument();
+
+    const goTo = async (name: string) => {
+      await user.click(screen.getByRole('button', { name: '開啟選單' }));
+      await user.click(screen.getByRole('link', { name }));
+      await waitFor(() => {
+        expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+      });
+    };
+    await goTo('隱私權');
+    await goTo('信件');
+
+    expect(screen.getByRole('heading', { name: '信件' })).toBeInTheDocument();
+    expect(storage.loadAll).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,3 +1,5 @@
+import { MemoryRouter } from 'react-router';
+
 import { ThemeProvider } from '@mui/material/styles';
 import { Provider } from 'react-redux';
 
@@ -31,9 +33,11 @@ function renderGate(state?: Partial<RootState>) {
   render(
     <Provider store={store}>
       <ThemeProvider theme={theme}>
-        <AuthGate>
-          <p>The app</p>
-        </AuthGate>
+        <MemoryRouter>
+          <AuthGate>
+            <p>The app</p>
+          </AuthGate>
+        </MemoryRouter>
       </ThemeProvider>
     </Provider>,
   );
@@ -52,6 +56,19 @@ describe('sign-in', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('The app')).not.toBeInTheDocument();
     expect(mockedLoad).toHaveBeenCalledTimes(1);
+  });
+
+  it('links to About and the privacy policy', () => {
+    renderGate();
+
+    expect(screen.getByRole('link', { name: '關於' })).toHaveAttribute(
+      'href',
+      '/about',
+    );
+    expect(screen.getByRole('link', { name: '隱私權政策' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
   });
 
   it('shows the app once signed in', async () => {
