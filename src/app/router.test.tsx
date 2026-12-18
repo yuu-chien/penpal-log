@@ -1,9 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { fakeStorage } from '@/test/fakeStorage';
 import { renderRoute } from '@/test/renderRoute';
+
+// The first on-demand load compiles the Markdown renderer, slower than findBy waits
+beforeAll(() => import('@/features/privacy/PrivacyPage'));
 
 describe('routes', () => {
   it('shows the home page at /', () => {
@@ -35,11 +38,14 @@ describe('routes', () => {
 
   it.each([
     ['/about', '關於'],
-    ['/privacy', '隱私權政策'],
-  ])('shows the page at %s', (path, heading) => {
+    ['/privacy', 'PenpalLog 隱私權政策'],
+  ])('shows the page at %s', async (path, heading) => {
     renderRoute(path);
 
-    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+    // The privacy page loads on demand
+    expect(
+      await screen.findByRole('heading', { name: heading }),
+    ).toBeInTheDocument();
   });
 
   it('shows the not found page for unknown paths', () => {
@@ -99,11 +105,13 @@ describe('routes before signing in', () => {
 
   it.each([
     ['/about', '關於'],
-    ['/privacy', '隱私權政策'],
-  ])('shows the page at %s without signing in', (path, heading) => {
+    ['/privacy', 'PenpalLog 隱私權政策'],
+  ])('shows the page at %s without signing in', async (path, heading) => {
     renderRoute(path, signedOut);
 
-    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: heading }),
+    ).toBeInTheDocument();
   });
 
   it('lists only home, About and Privacy in the menu', async () => {

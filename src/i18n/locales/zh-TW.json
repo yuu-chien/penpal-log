@@ -4,6 +4,7 @@
     "cancel": "取消",
     "clear": "清除",
     "close": "關閉",
+    "loading": "載入中",
     "save": "儲存",
     "search": "搜尋"
   },
@@ -191,8 +192,7 @@
     "placeholder": "之後會放 PenpalLog 的介紹。"
   },
   "privacy": {
-    "title": "隱私權政策",
-    "placeholder": "之後會放隱私權政策。"
+    "title": "隱私權政策"
   },
   "notFound": {
     "title": "找不到這個頁面"
