@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useOutletContext, useParams } from 'react-router';
 
@@ -22,11 +22,13 @@ import {
 import type { AppLayoutContext } from '@/components/AppLayout';
 import { LetterDetailDialog } from '@/features/letters/components/LetterDetailDialog';
 import { LetterList } from '@/features/letters/components/LetterList';
+import { yearsOf } from '@/features/letters/store/letterQueries';
 import { selectLettersForPenpal } from '@/features/letters/store/lettersSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 import type { UpdateErrorCode } from '@/storage/errors';
 
 import { PenpalFormDialog } from '../components/PenpalFormDialog';
+import { PenpalYearFilter } from '../components/PenpalYearFilter';
 import type { PenpalFormValues } from '../schemas/penpalFormSchema';
 import { selectPenpalById, updatePenpal } from '../store/penpalsSlice';
 
@@ -40,6 +42,13 @@ export function PenpalPage() {
   const letters = useAppSelector((state) =>
     selectLettersForPenpal(state, penpalId),
   );
+  const years = useMemo(() => yearsOf(letters), [letters]);
+  const [chosenYear, setChosenYear] = useState('');
+  // Deleting the last letter of the chosen year takes that year away
+  const year = years.includes(chosenYear) ? chosenYear : '';
+  const shownLetters = year
+    ? letters.filter((letter) => letter.date.startsWith(year))
+    : letters;
 
   // detailId stays after closing, so the dialog keeps its content while it fades out
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -222,11 +231,20 @@ export function PenpalPage() {
           </Button>
         </Stack>
       ) : (
-        <LetterList
-          letters={letters}
-          onOpen={openDetail}
-          showPenpalName={false}
-        />
+        <>
+          <PenpalYearFilter
+            // Remounts when the years change, so a vanished year drops from the draft too
+            key={years.join()}
+            years={years}
+            value={year}
+            onChange={setChosenYear}
+          />
+          <LetterList
+            letters={shownLetters}
+            onOpen={openDetail}
+            showPenpalName={false}
+          />
+        </>
       )}
 
       <LetterDetailDialog

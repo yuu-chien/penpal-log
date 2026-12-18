@@ -264,3 +264,69 @@ describe('PenpalPage', () => {
     });
   });
 });
+
+describe('PenpalPage year filter', () => {
+  const state = stateWith([
+    letter({ id: 'a', date: '2026-12-01' }),
+    letter({ id: 'b', date: '2025-06-10', direction: 'sent' }),
+    letter({ id: 'c', date: '2025-03-02' }),
+    letter({ id: 'hua', date: '2024-01-05', penpalId: 'p2' }),
+  ]);
+  const panel = () => screen.getByRole('form', { name: '搜尋信件' });
+  const months = () =>
+    screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+  async function chooseYear(
+    user: ReturnType<typeof userEvent.setup>,
+    year: string,
+  ) {
+    await user.click(within(panel()).getByRole('combobox', { name: '年份' }));
+    await user.click(screen.getByRole('option', { name: year }));
+  }
+
+  it("lists only the years of this pen pal's letters", async () => {
+    const user = userEvent.setup();
+    renderRoute('/penpals/p1', state);
+
+    await user.click(within(panel()).getByRole('combobox', { name: '年份' }));
+
+    expect(
+      screen.getAllByRole('option').map((option) => option.textContent),
+    ).toEqual(['全部年份', '2026', '2025']);
+  });
+
+  it('shows only that year after Search', async () => {
+    const user = userEvent.setup();
+    renderRoute('/penpals/p1', state);
+
+    await chooseYear(user, '2025');
+    expect(months()).toEqual(['2026 年 12 月', '2025 年 6 月', '2025 年 3 月']);
+
+    await user.click(within(panel()).getByRole('button', { name: '搜尋' }));
+
+    expect(months()).toEqual(['2025 年 6 月', '2025 年 3 月']);
+  });
+
+  it('shows every year again right away on Clear', async () => {
+    const user = userEvent.setup();
+    renderRoute('/penpals/p1', state);
+
+    await chooseYear(user, '2026');
+    await user.click(within(panel()).getByRole('button', { name: '搜尋' }));
+    expect(months()).toEqual(['2026 年 12 月']);
+
+    await user.click(within(panel()).getByRole('button', { name: '清除' }));
+
+    expect(months()).toEqual(['2026 年 12 月', '2025 年 6 月', '2025 年 3 月']);
+    expect(
+      within(panel()).getByRole('combobox', { name: '年份' }),
+    ).toHaveTextContent('全部年份');
+  });
+
+  it('is not shown before there are any letters', () => {
+    renderRoute('/penpals/p1', stateWith([]));
+
+    expect(
+      screen.queryByRole('form', { name: '搜尋信件' }),
+    ).not.toBeInTheDocument();
+  });
+});
