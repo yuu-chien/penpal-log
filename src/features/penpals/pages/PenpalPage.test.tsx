@@ -330,3 +330,39 @@ describe('PenpalPage year filter', () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe('PenpalPage letter counts', () => {
+  const count = (label: string) =>
+    screen.getByText(label, { selector: 'p' }).nextElementSibling?.textContent;
+
+  it('counts letters received and sent, for the chosen year after Search', async () => {
+    const user = userEvent.setup();
+    renderRoute(
+      '/penpals/p1',
+      stateWith([
+        letter({ id: 'a', date: '2026-12-01' }),
+        letter({ id: 'b', date: '2026-11-01', direction: 'sent' }),
+        letter({ id: 'c', date: '2025-03-02' }),
+        letter({ id: 'hua', date: '2026-12-05', penpalId: 'p2' }),
+      ]),
+    );
+
+    expect(count('收到')).toBe('2');
+    expect(count('寄出')).toBe('1');
+
+    const panel = screen.getByRole('form', { name: '搜尋信件' });
+    await user.click(within(panel).getByRole('combobox', { name: '年份' }));
+    await user.click(screen.getByRole('option', { name: '2025' }));
+    await user.click(within(panel).getByRole('button', { name: '搜尋' }));
+
+    expect(count('收到')).toBe('1');
+    expect(count('寄出')).toBe('0');
+  });
+
+  it('shows zero before there are any letters', () => {
+    renderRoute('/penpals/p1', stateWith([]));
+
+    expect(count('收到')).toBe('0');
+    expect(count('寄出')).toBe('0');
+  });
+});

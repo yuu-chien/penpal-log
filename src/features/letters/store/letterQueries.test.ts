@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Letter } from '@/storage/models';
 
 import {
+  countByDirection,
   groupByDay,
   groupByMonth,
   lastReceivedDates,
@@ -345,5 +346,21 @@ describe('lastReceivedDates', () => {
     ];
 
     expect(lastReceivedDates(letters)).toEqual(new Map([['p1', '2026-12-01']]));
+  });
+});
+
+describe('countByDirection', () => {
+  it('counts letters received and sent', () => {
+    const letters = [
+      letter({ date: '2026-12-01' }),
+      letter({ date: '2026-12-02', direction: 'sent' }),
+      letter({ date: '2026-12-03' }),
+    ];
+
+    expect(countByDirection(letters)).toEqual({ received: 2, sent: 1 });
+  });
+
+  it('counts zero for no letters', () => {
+    expect(countByDirection([])).toEqual({ received: 0, sent: 0 });
   });
 });

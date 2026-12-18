@@ -6,6 +6,7 @@ import {
   Box,
   Button,
   Chip,
+  Grid,
   IconButton,
   Stack,
   Typography,
@@ -22,7 +23,10 @@ import {
 import type { AppLayoutContext } from '@/components/AppLayout';
 import { LetterDetailDialog } from '@/features/letters/components/LetterDetailDialog';
 import { LetterList } from '@/features/letters/components/LetterList';
-import { yearsOf } from '@/features/letters/store/letterQueries';
+import {
+  countByDirection,
+  yearsOf,
+} from '@/features/letters/store/letterQueries';
 import { selectLettersForPenpal } from '@/features/letters/store/lettersSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 import type { UpdateErrorCode } from '@/storage/errors';
@@ -31,6 +35,16 @@ import { PenpalFormDialog } from '../components/PenpalFormDialog';
 import { PenpalYearFilter } from '../components/PenpalYearFilter';
 import type { PenpalFormValues } from '../schemas/penpalFormSchema';
 import { selectPenpalById, updatePenpal } from '../store/penpalsSlice';
+
+// height: 100% keeps the boxes in a row equally tall
+const boxSx = {
+  height: '100%',
+  p: 2,
+  border: '1px solid',
+  borderColor: 'primary.main',
+  bgcolor: 'background.paper',
+  borderRadius: 2,
+} as const;
 
 export function PenpalPage() {
   const { t } = useTranslation();
@@ -107,6 +121,12 @@ export function PenpalPage() {
     { label: t('penpalForm.note'), value: penpal.note },
   ].filter(({ value }) => value);
 
+  const { received, sent } = countByDirection(shownLetters);
+  const counts = [
+    { label: t('recordLetter.received'), count: received },
+    { label: t('recordLetter.sent'), count: sent },
+  ];
+
   const toggleArchived = async () => {
     const archived = !penpal.archived;
     setIsArchiving(true);
@@ -173,31 +193,33 @@ export function PenpalPage() {
         </Box>
       </Stack>
 
-      <Stack
-        spacing={1.5}
-        sx={{
-          p: 2,
-          border: '1px solid',
-          borderColor: 'primary.main',
-          bgcolor: 'background.paper',
-          borderRadius: 2,
-        }}
-      >
-        {penpal.archived && (
-          <Chip
-            size="small"
-            label={t('penpal.archived')}
-            sx={{ alignSelf: 'flex-start' }}
-          />
-        )}
-        {details.length > 0 && (
-          <Stack component="dl" spacing={1.5} sx={{ m: 0 }}>
+      {penpal.archived && (
+        <Chip
+          size="small"
+          label={t('penpal.archived')}
+          sx={{ alignSelf: 'flex-start' }}
+        />
+      )}
+      <Grid container spacing={1}>
+        {counts.map(({ label, count }) => (
+          <Grid key={label} size={{ xs: 6, md: 3 }}>
+            <Stack
+              sx={[boxSx, { justifyContent: 'center', alignItems: 'center' }]}
+            >
+              <Typography>{label}</Typography>
+              <Typography sx={{ fontWeight: 'bold' }}>{count}</Typography>
+            </Stack>
+          </Grid>
+        ))}
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Stack component="dl" spacing={1} sx={[boxSx, { m: 0 }]}>
             {details.map(({ label, value }) => (
-              <div key={label}>
+              <Stack direction="row" spacing={1} key={label}>
                 <Typography
                   component="dt"
                   variant="body2"
                   color="text.secondary"
+                  sx={{ flexShrink: 0, minWidth: '4rem' }}
                 >
                   {label}
                 </Typography>
@@ -211,11 +233,11 @@ export function PenpalPage() {
                 >
                   {value}
                 </Typography>
-              </div>
+              </Stack>
             ))}
           </Stack>
-        )}
-      </Stack>
+        </Grid>
+      </Grid>
 
       {letters.length === 0 ? (
         <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>

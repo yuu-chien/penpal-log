@@ -72,6 +72,14 @@ export function unrepliedLetterIds(letters: readonly Letter[]): Set<string> {
   return ids;
 }
 
+export function countByDirection(letters: readonly Letter[]): {
+  received: number;
+  sent: number;
+} {
+  const received = letters.filter((l) => l.direction === 'received').length;
+  return { received, sent: letters.length - received };
+}
+
 // Pen pal id → date of the latest letter received from them
 export function lastReceivedDates(
   letters: readonly Letter[],
