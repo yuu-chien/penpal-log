@@ -87,9 +87,7 @@ export function PenpalsPage() {
       ) : (
         <>
           <PenpalFilters value={search} onChange={setSearch} />
-
           <PenpalSortMenu value={sort} onChange={setSort} />
-
           {shown.length === 0 ? (
             <Typography color="text.secondary">
               {t('penpals.search.noMatch')}
@@ -122,7 +120,17 @@ export function PenpalsPage() {
                     size={{ xs: 12, sm: 6, md: 4 }}
                     key={penpal.id}
                   >
-                    <Card variant="outlined" sx={{ height: '100%' }}>
+                    <Card
+                      variant="outlined"
+                      sx={[
+                        { height: '100%' },
+                        penpal.archived && {
+                          bgcolor: 'action.hover',
+                          borderStyle: 'dashed',
+                          borderColor: 'text.disabled',
+                        },
+                      ]}
+                    >
                       <CardActionArea
                         component={RouterLink}
                         to={`/penpals/${penpal.id}`}
@@ -143,30 +151,23 @@ export function PenpalsPage() {
                           </Stack>
                           <Stack component="dl" spacing={0.5} sx={{ m: 0 }}>
                             {details.map(({ label, value }) => (
-                              <Stack
-                                key={label}
-                                direction="row"
-                                spacing={1}
-                                sx={{ justifyContent: 'space-between' }}
-                              >
+                              <Stack key={label} direction="row" spacing={2}>
                                 <Typography
                                   component="dt"
                                   variant="body2"
                                   sx={{
                                     color: 'text.secondary',
                                     flexShrink: 0,
+                                    minWidth: '4rem',
                                   }}
                                 >
                                   {label}
                                 </Typography>
-                                {/* minWidth: 0 lets a long address wrap instead of widening the card */}
                                 <Typography
                                   component="dd"
                                   variant="body2"
                                   sx={{
                                     m: 0,
-                                    minWidth: 0,
-                                    textAlign: 'right',
                                     whiteSpace: 'pre-wrap',
                                     overflowWrap: 'anywhere',
                                   }}
