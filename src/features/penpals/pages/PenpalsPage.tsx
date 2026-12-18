@@ -3,12 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 
 import {
-  Box,
   Button,
+  Card,
+  CardActionArea,
   Chip,
-  List,
-  ListItem,
-  ListItemButton,
+  Grid,
   Stack,
   Typography,
 } from '@mui/material';
@@ -50,7 +49,6 @@ export function PenpalsPage() {
         sx={{ justifyContent: 'space-between', alignItems: 'center' }}
       >
         <Typography variant="h1">{t('penpals.title')}</Typography>
-        {/* The empty state has its own button */}
         {penpals.length > 0 && (
           <Button
             variant="contained"
@@ -83,39 +81,89 @@ export function PenpalsPage() {
               {t('penpals.search.noMatch')}
             </Typography>
           ) : (
-            <List disablePadding>
-              {shown.map((penpal) => (
-                <ListItem key={penpal.id} disablePadding divider>
-                  <ListItemButton
-                    component={RouterLink}
-                    to={`/penpals/${penpal.id}`}
-                    sx={{ px: 1 }}
+            <Grid
+              container
+              component="ul"
+              spacing={2}
+              sx={{ listStyle: 'none', m: 0, p: 0 }}
+            >
+              {shown.map((penpal) => {
+                const details = [
+                  {
+                    label: t('penpalForm.postalCode'),
+                    value: penpal.postalCode,
+                  },
+                  { label: t('penpalForm.address'), value: penpal.address },
+                  { label: t('penpalForm.note'), value: penpal.note },
+                ].filter(({ value }) => value);
+
+                return (
+                  <Grid
+                    component="li"
+                    size={{ xs: 12, sm: 6, md: 4 }}
+                    key={penpal.id}
                   >
-                    {/* Lets a long address wrap instead of widening the row */}
-                    <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                      <Stack
-                        direction="row"
-                        spacing={1}
-                        sx={{ alignItems: 'center' }}
+                    <Card variant="outlined" sx={{ height: '100%' }}>
+                      <CardActionArea
+                        component={RouterLink}
+                        to={`/penpals/${penpal.id}`}
+                        sx={{ height: '100%', p: 2 }}
                       >
-                        <Typography sx={{ fontWeight: 'bold' }}>
-                          {penpal.name}
-                        </Typography>
-                        {penpal.archived && (
-                          <Chip size="small" label={t('penpal.archived')} />
-                        )}
-                      </Stack>
-                      <Typography
-                        variant="body2"
-                        sx={{ color: 'text.secondary' }}
-                      >
-                        {penpal.address}
-                      </Typography>
-                    </Box>
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </List>
+                        <Stack spacing={1}>
+                          <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{ alignItems: 'center' }}
+                          >
+                            <Typography sx={{ fontWeight: 'bold' }}>
+                              {penpal.name}
+                            </Typography>
+                            {penpal.archived && (
+                              <Chip size="small" label={t('penpal.archived')} />
+                            )}
+                          </Stack>
+                          <Stack component="dl" spacing={0.5} sx={{ m: 0 }}>
+                            {details.map(({ label, value }) => (
+                              <Stack
+                                key={label}
+                                direction="row"
+                                spacing={1}
+                                sx={{ justifyContent: 'space-between' }}
+                              >
+                                <Typography
+                                  component="dt"
+                                  variant="body2"
+                                  sx={{
+                                    color: 'text.secondary',
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  {label}
+                                </Typography>
+                                {/* minWidth: 0 lets a long address wrap instead of widening the card */}
+                                <Typography
+                                  component="dd"
+                                  variant="body2"
+                                  sx={{
+                                    m: 0,
+                                    minWidth: 0,
+                                    textAlign: 'right',
+                                    whiteSpace: 'pre-wrap',
+                                    overflowWrap: 'anywhere',
+                                  }}
+                                >
+                                  {value}
+                                </Typography>
+                              </Stack>
+                            ))}
+                          </Stack>
+                        </Stack>
+                      </CardActionArea>
+                    </Card>
+                  </Grid>
+                );
+              })}
+            </Grid>
           )}
         </>
       )}

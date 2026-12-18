@@ -2,7 +2,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useOutletContext, useParams } from 'react-router';
 
-import { Button, Chip, Stack, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Chip,
+  IconButton,
+  Stack,
+  Typography,
+} from '@mui/material';
 
 import {
   Archive,
@@ -61,14 +68,14 @@ export function PenpalPage() {
   };
 
   const backLink = (
-    <Button
+    <IconButton
       component={RouterLink}
       to="/penpals"
-      startIcon={<ArrowLeft />}
+      aria-label={t('penpal.back')}
       sx={{ alignSelf: 'flex-start' }}
     >
-      {t('penpal.back')}
-    </Button>
+      <ArrowLeft />
+    </IconButton>
   );
 
   // A wrong link, or a pen pal deleted from the sheet by hand
@@ -112,25 +119,33 @@ export function PenpalPage() {
 
   return (
     <Stack spacing={2}>
-      {backLink}
       <Stack
         direction="row"
         useFlexGap
         spacing={1}
-        // On narrow screens the buttons drop below the name
         sx={{
           flexWrap: 'wrap',
           justifyContent: 'space-between',
           alignItems: 'center',
         }}
       >
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
+          {backLink}
           <Typography variant="h1">{penpal.name}</Typography>
-          {penpal.archived && (
-            <Chip size="small" label={t('penpal.archived')} />
-          )}
-        </Stack>
-        <Stack direction="row" spacing={1}>
+        </Box>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+          }}
+        >
           <Button
             variant="outlined"
             startIcon={penpal.archived ? <ArchiveRestore /> : <Archive />}
@@ -146,26 +161,52 @@ export function PenpalPage() {
           >
             {t('penpal.edit')}
           </Button>
-        </Stack>
+        </Box>
       </Stack>
 
-      {details.length > 0 && (
-        <Stack component="dl" spacing={1.5} sx={{ m: 0 }}>
-          {details.map(({ label, value }) => (
-            <div key={label}>
-              <Typography component="dt" variant="body2" color="text.secondary">
-                {label}
-              </Typography>
-              <Typography
-                component="dd"
-                sx={{ m: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
-              >
-                {value}
-              </Typography>
-            </div>
-          ))}
-        </Stack>
-      )}
+      <Stack
+        spacing={1.5}
+        sx={{
+          p: 2,
+          border: '1px solid',
+          borderColor: 'primary.main',
+          bgcolor: 'background.paper',
+          borderRadius: 2,
+        }}
+      >
+        {penpal.archived && (
+          <Chip
+            size="small"
+            label={t('penpal.archived')}
+            sx={{ alignSelf: 'flex-start' }}
+          />
+        )}
+        {details.length > 0 && (
+          <Stack component="dl" spacing={1.5} sx={{ m: 0 }}>
+            {details.map(({ label, value }) => (
+              <div key={label}>
+                <Typography
+                  component="dt"
+                  variant="body2"
+                  color="text.secondary"
+                >
+                  {label}
+                </Typography>
+                <Typography
+                  component="dd"
+                  sx={{
+                    m: 0,
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {value}
+                </Typography>
+              </div>
+            ))}
+          </Stack>
+        )}
+      </Stack>
 
       {letters.length === 0 ? (
         <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
