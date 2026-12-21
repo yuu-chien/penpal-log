@@ -46,6 +46,18 @@ function stateWith(letters: Letter[]): Partial<RootState> {
   };
 }
 
+async function chooseYear(
+  user: ReturnType<typeof userEvent.setup>,
+  year: string,
+) {
+  await user.click(screen.getByRole('button', { name: /^年份：/ }));
+  await user.click(screen.getByRole('menuitemradio', { name: year }));
+  // While the menu fades out, MUI hides the rest of the page from queries
+  await waitFor(() => {
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+}
+
 describe('PenpalPage', () => {
   it("shows only this pen pal's letters, by month, newest first", () => {
     renderRoute(
@@ -277,61 +289,45 @@ describe('PenpalPage year filter', () => {
     letter({ id: 'c', date: '2025-03-02' }),
     letter({ id: 'hua', date: '2024-01-05', penpalId: 'p2' }),
   ]);
-  const panel = () => screen.getByRole('form', { name: '搜尋信件' });
   const months = () =>
     screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-  async function chooseYear(
-    user: ReturnType<typeof userEvent.setup>,
-    year: string,
-  ) {
-    await user.click(within(panel()).getByRole('combobox', { name: '年份' }));
-    await user.click(screen.getByRole('option', { name: year }));
-  }
 
-  it("lists only the years of this pen pal's letters", async () => {
+  it("lists only the years of this pen pal's letters, marking the chosen one", async () => {
     const user = userEvent.setup();
     renderRoute('/penpals/p1', state);
 
-    await user.click(within(panel()).getByRole('combobox', { name: '年份' }));
+    await user.click(screen.getByRole('button', { name: '年份：全部年份' }));
 
-    expect(
-      screen.getAllByRole('option').map((option) => option.textContent),
-    ).toEqual(['全部年份', '2026', '2025']);
+    const years = screen.getAllByRole('menuitemradio');
+    expect(years.map((year) => year.textContent)).toEqual([
+      '全部年份',
+      '2026',
+      '2025',
+    ]);
+    expect(years[0]).toHaveAttribute('aria-checked', 'true');
   });
 
-  it('shows only that year after Search', async () => {
+  it('shows only that year as soon as it is chosen, then every year again', async () => {
     const user = userEvent.setup();
     renderRoute('/penpals/p1', state);
 
     await chooseYear(user, '2025');
-    expect(months()).toEqual(['2026 年 12 月', '2025 年 6 月', '2025 年 3 月']);
-
-    await user.click(within(panel()).getByRole('button', { name: '搜尋' }));
 
     expect(months()).toEqual(['2025 年 6 月', '2025 年 3 月']);
-  });
+    expect(
+      screen.getByRole('button', { name: '年份：2025' }),
+    ).toBeInTheDocument();
 
-  it('shows every year again right away on Clear', async () => {
-    const user = userEvent.setup();
-    renderRoute('/penpals/p1', state);
-
-    await chooseYear(user, '2026');
-    await user.click(within(panel()).getByRole('button', { name: '搜尋' }));
-    expect(months()).toEqual(['2026 年 12 月']);
-
-    await user.click(within(panel()).getByRole('button', { name: '清除' }));
+    await chooseYear(user, '全部年份');
 
     expect(months()).toEqual(['2026 年 12 月', '2025 年 6 月', '2025 年 3 月']);
-    expect(
-      within(panel()).getByRole('combobox', { name: '年份' }),
-    ).toHaveTextContent('全部年份');
   });
 
   it('is not shown before there are any letters', () => {
     renderRoute('/penpals/p1', stateWith([]));
 
     expect(
-      screen.queryByRole('form', { name: '搜尋信件' }),
+      screen.queryByRole('button', { name: /^年份/ }),
     ).not.toBeInTheDocument();
   });
 });
@@ -340,7 +336,7 @@ describe('PenpalPage letter counts', () => {
   const count = (label: string) =>
     screen.getByText(label, { selector: 'p' }).nextElementSibling?.textContent;
 
-  it('counts letters received and sent, for the chosen year after Search', async () => {
+  it('counts letters received and sent, for the chosen year', async () => {
     const user = userEvent.setup();
     renderRoute(
       '/penpals/p1',
@@ -355,10 +351,7 @@ describe('PenpalPage letter counts', () => {
     expect(count('收到')).toBe('2');
     expect(count('寄出')).toBe('1');
 
-    const panel = screen.getByRole('form', { name: '搜尋信件' });
-    await user.click(within(panel).getByRole('combobox', { name: '年份' }));
-    await user.click(screen.getByRole('option', { name: '2025' }));
-    await user.click(within(panel).getByRole('button', { name: '搜尋' }));
+    await chooseYear(user, '2025');
 
     expect(count('收到')).toBe('1');
     expect(count('寄出')).toBe('0');

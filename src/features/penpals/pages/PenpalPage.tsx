@@ -211,8 +211,6 @@ export function PenpalPage() {
       ) : (
         <>
           <PenpalYearFilter
-            // Remounts when the years change, so a vanished year drops from the draft too
-            key={years.join()}
             years={years}
             value={year}
             onChange={setChosenYear}

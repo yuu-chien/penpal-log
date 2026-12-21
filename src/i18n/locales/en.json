@@ -176,6 +176,7 @@
     "edit": "Edit",
     "updated": "Pen pal updated",
     "archived": "Archived",
+    "yearButton": "Year: {{year}}",
     "empty": "No letters with {{name}} yet. Note them down as they come and go.",
     "notFound": "Pen pal not found",
     "notFoundHint": "They may have been deleted from the spreadsheet. Have a look at the pen pals list."

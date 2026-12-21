@@ -176,6 +176,7 @@
     "edit": "編輯",
     "updated": "已更新筆友資料",
     "archived": "已封存",
+    "yearButton": "年份：{{year}}",
     "empty": "還沒有和{{name}}往來的信。收到或寄出信的時候，記下來吧。",
     "notFound": "找不到這位筆友",
     "notFoundHint": "可能已經從試算表中刪除了。回到筆友清單看看吧。"

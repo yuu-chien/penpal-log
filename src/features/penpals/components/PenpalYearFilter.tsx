@@ -1,10 +1,15 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Grid, MenuItem } from '@mui/material';
+import {
+  Button,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+} from '@mui/material';
 
-import { FilterPanel } from '@/components/FilterPanel';
-import { FilterSelect } from '@/components/FilterSelect';
+import { CalendarDays, Check } from 'lucide-react';
 
 interface PenpalYearFilterProps {
   years: readonly string[];
@@ -19,35 +24,53 @@ export function PenpalYearFilter({
   onChange,
 }: PenpalYearFilterProps) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState(value);
+  const id = useId();
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const open = anchor !== null;
+  const label = (year: string) => year || t('letters.filters.allYears');
 
-  const clear = () => {
-    setDraft('');
-    onChange('');
+  const choose = (year: string) => {
+    onChange(year);
+    setAnchor(null);
   };
 
   return (
-    <FilterPanel
-      label={t('letters.filters.title')}
-      onSearch={() => onChange(draft)}
-      onClear={clear}
-    >
-      <Grid container>
-        <Grid size={{ xs: 12, sm: 4 }}>
-          <FilterSelect
-            label={t('letters.filters.year')}
-            value={draft}
-            onChange={setDraft}
+    <>
+      <Button
+        id={`${id}-button`}
+        startIcon={<CalendarDays />}
+        onClick={(event) => setAnchor(event.currentTarget)}
+        aria-label={t('penpal.yearButton', { year: label(value) })}
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-controls={open ? `${id}-menu` : undefined}
+        sx={{ alignSelf: 'flex-end' }}
+      >
+        {label(value)}
+      </Button>
+      <Menu
+        id={`${id}-menu`}
+        anchorEl={anchor}
+        open={open}
+        onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        slotProps={{ list: { 'aria-labelledby': `${id}-button` } }}
+      >
+        {['', ...years].map((year) => (
+          <MenuItem
+            key={year}
+            role="menuitemradio"
+            aria-checked={year === value}
+            selected={year === value}
+            onClick={() => choose(year)}
           >
-            <MenuItem value="">{t('letters.filters.allYears')}</MenuItem>
-            {years.map((year) => (
-              <MenuItem key={year} value={year}>
-                {year}
-              </MenuItem>
-            ))}
-          </FilterSelect>
-        </Grid>
-      </Grid>
-    </FilterPanel>
+            {/* Every row keeps the icon space, so the years line up */}
+            <ListItemIcon>{year === value && <Check />}</ListItemIcon>
+            <ListItemText>{label(year)}</ListItemText>
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
   );
 }
