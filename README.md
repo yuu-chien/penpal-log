@@ -33,3 +33,5 @@ The build is served from `/<repository>/`, set by `base` in `vite.config.ts`. Ch
 [MIT](./LICENSE)
 
 The illustration on the sign-in page, [Stack of envelopes with red ribbon](https://unsplash.com/illustrations/stack-of-envelopes-with-red-ribbon-AuCnyxUfINQ) from Unsplash, is used under the [Unsplash License](https://unsplash.com/license), not the MIT License.
+
+The favicon is based on the [Lucide](https://lucide.dev) icon `circle-letter-p`, used under the [ISC License](https://lucide.dev/license); the notice is kept in `public/favicon.svg`.
