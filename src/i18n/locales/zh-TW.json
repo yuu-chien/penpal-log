@@ -93,6 +93,7 @@
     "day": "{{month}} 月 {{day}} 日",
     "fullDate": "{{year}} 年 {{month}} 月 {{day}} 日",
     "unknownPenpal": "（找不到這位筆友）",
+    "unreplied": "尚未回覆",
     "filters": {
       "title": "搜尋信件",
       "more": "更多條件",

@@ -91,6 +91,27 @@ describe('LettersPage', () => {
     expect(items[0]).toHaveTextContent('小華');
   });
 
+  it('marks letters received after the last one sent to that pen pal', () => {
+    renderRoute(
+      '/letters',
+      stateWith([
+        letter({ id: 'new', date: '2026-12-10' }),
+        letter({ id: 'reply', date: '2026-12-05', direction: 'sent' }),
+        letter({ id: 'old', date: '2026-12-01' }),
+        letter({ id: 'hua', date: '2026-11-20', penpalId: 'p2' }),
+      ]),
+    );
+
+    expect(
+      screen
+        .getAllByRole('listitem')
+        .map(
+          (item) =>
+            within(item).queryByRole('img', { name: '尚未回覆' }) !== null,
+        ),
+    ).toEqual([true, false, false, true]);
+  });
+
   it('shows the direction, pen pal, kind and summary of each letter', () => {
     renderRoute(
       '/letters',

@@ -95,6 +95,27 @@ describe('PenpalPage', () => {
     expect(row).not.toHaveTextContent('小明');
   });
 
+  it('marks the letters not replied to yet', () => {
+    renderRoute(
+      '/penpals/p1',
+      stateWith([
+        letter({ id: 'new', date: '2026-12-10' }),
+        letter({ id: 'reply', date: '2026-12-05', direction: 'sent' }),
+        letter({ id: 'old', date: '2026-12-01' }),
+      ]),
+    );
+
+    const [unreplied, ...rest] = screen.getAllByRole('listitem');
+    expect(
+      within(unreplied!).getByRole('img', { name: '尚未回覆' }),
+    ).toBeInTheDocument();
+    for (const item of rest) {
+      expect(
+        within(item).queryByRole('img', { name: '尚未回覆' }),
+      ).not.toBeInTheDocument();
+    }
+  });
+
   it('opens a letter in the detail dialog', async () => {
     const user = userEvent.setup();
     renderRoute('/penpals/p1', stateWith([letter({ id: 'a' })]));
@@ -321,6 +342,24 @@ describe('PenpalPage year filter', () => {
     await chooseYear(user, '全部年份');
 
     expect(months()).toEqual(['2026 年 12 月', '2025 年 6 月', '2025 年 3 月']);
+  });
+
+  it('leaves a letter unmarked when the reply is in a year not shown', async () => {
+    const user = userEvent.setup();
+    renderRoute(
+      '/penpals/p1',
+      stateWith([
+        letter({ id: 'reply', date: '2026-01-10', direction: 'sent' }),
+        letter({ id: 'old', date: '2025-12-20' }),
+      ]),
+    );
+
+    await chooseYear(user, '2025');
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(
+      screen.queryByRole('img', { name: '尚未回覆' }),
+    ).not.toBeInTheDocument();
   });
 
   it('is not shown before there are any letters', () => {

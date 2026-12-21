@@ -93,6 +93,7 @@
     "day": "{{monthName}} {{day}}",
     "fullDate": "{{monthName}} {{day}}, {{year}}",
     "unknownPenpal": "(pen pal not found)",
+    "unreplied": "Not replied to yet",
     "filters": {
       "title": "Search letters",
       "more": "More filters",
