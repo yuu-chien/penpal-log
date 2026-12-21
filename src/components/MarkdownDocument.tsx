@@ -9,7 +9,10 @@ const components: Components = {
     </Typography>
   ),
   h2: ({ children }) => (
-    <Typography variant="h2" sx={{ mt: 4, mb: 1.5 }}>
+    <Typography
+      variant="h2"
+      sx={{ mt: 4, mb: 1.5, pt: 3, borderTop: 1, borderColor: 'divider' }}
+    >
       {children}
     </Typography>
   ),
@@ -60,7 +63,15 @@ const components: Components = {
 // react-markdown builds React elements and leaves raw HTML out, so no dangerouslySetInnerHTML
 export function MarkdownDocument({ content }: { content: string }) {
   return (
-    <Box sx={{ maxWidth: 720 }}>
+    <Box
+      sx={{
+        // Headings hang out to the left; the intro above the first h2 and the
+        // closing words after the hr stay flush
+        '& > h2 ~ :is(p, ul, ol)': { ml: { xs: 2, sm: 3 } },
+        '& > hr ~ :is(p, ul, ol)': { ml: 0 },
+        '& p, & li': { textAlign: 'justify' },
+      }}
+    >
       <ReactMarkdown components={components}>{content}</ReactMarkdown>
     </Box>
   );
