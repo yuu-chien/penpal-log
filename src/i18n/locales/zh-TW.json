@@ -162,6 +162,8 @@
     "note": "備註",
     "nameRequired": "請填寫收件姓名",
     "addressRequired": "請填寫地址",
+    "archive": "封存這位筆友",
+    "archiveHint": "封存後，記錄信件時不會出現在筆友選單；往來紀錄會保留。",
     "saveErrors": {
       "notSignedIn": "登入已過期，這次輸入的內容沒有存下來。請重新整理頁面後再登入。",
       "network": "無法連線到 Google，還沒有存下來。請確認網路後再按一次儲存。",
@@ -174,16 +176,6 @@
     "edit": "編輯",
     "updated": "已更新筆友資料",
     "archived": "已封存",
-    "archive": "封存",
-    "unarchive": "取消封存",
-    "archiveDone": "已封存{{name}}",
-    "unarchiveDone": "已取消封存{{name}}",
-    "archiveErrors": {
-      "notSignedIn": "登入已過期，還沒有變更。請重新整理頁面後再登入。",
-      "network": "無法連線到 Google，還沒有變更。請確認網路後再按一次。",
-      "unknown": "發生錯誤，還沒有變更。請再按一次。",
-      "notFound": "找不到這位筆友，可能已在試算表中刪除。請重新整理頁面。"
-    },
     "empty": "還沒有和{{name}}往來的信。收到或寄出信的時候，記下來吧。",
     "notFound": "找不到這位筆友",
     "notFoundHint": "可能已經從試算表中刪除了。回到筆友清單看看吧。"

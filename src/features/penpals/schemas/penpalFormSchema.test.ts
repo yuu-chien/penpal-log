@@ -8,6 +8,7 @@ const valid: PenpalFormValues = {
   postalCode: '',
   address: '台北市中正區重慶南路一段 2 號',
   note: '',
+  archived: false,
 };
 
 describe('penpalFormSchema', () => {
@@ -38,6 +39,7 @@ describe('penpalFormSchema', () => {
       postalCode: ' 100229 ',
       address: ' 台北市 ',
       note: ' 喜歡貓 ',
+      archived: false,
     });
 
     expect(result).toEqual({
@@ -46,6 +48,7 @@ describe('penpalFormSchema', () => {
       postalCode: '100229',
       address: '台北市',
       note: '喜歡貓',
+      archived: false,
     });
   });
 

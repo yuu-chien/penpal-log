@@ -157,26 +157,29 @@ describe('PenpalPage', () => {
   });
 
   describe('archiving', () => {
-    it('archives, marks the pen pal and says so, then unarchives', async () => {
+    async function saveArchived(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(screen.getByRole('button', { name: '編輯' }));
+      const dialog = within(screen.getByRole('dialog', { name: '編輯筆友' }));
+      await user.click(dialog.getByRole('switch', { name: '封存這位筆友' }));
+      await user.click(dialog.getByRole('button', { name: '儲存' }));
+    }
+
+    it('archives from the edit dialog and marks the pen pal', async () => {
       const user = userEvent.setup();
       const storage = fakeStorage({ penpals: [penpal('p1', '小明')] });
       renderRoute('/penpals/p1', stateWith([]), storage);
       expect(screen.queryByText('已封存')).not.toBeInTheDocument();
 
-      await user.click(screen.getByRole('button', { name: '封存' }));
+      await saveArchived(user);
 
-      expect(await screen.findByText('已封存小明')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
       expect(screen.getByText('已封存')).toBeInTheDocument();
       expect(storage.stored.penpals[0]).toMatchObject({ archived: true });
-
-      await user.click(screen.getByRole('button', { name: '取消封存' }));
-
-      expect(await screen.findByText('已取消封存小明')).toBeInTheDocument();
-      expect(screen.queryByText('已封存')).not.toBeInTheDocument();
-      expect(storage.stored.penpals[0]).toMatchObject({ archived: false });
     });
 
-    it('keeps the pen pal as it was and says why when saving fails', async () => {
+    it('keeps the dialog open and the pen pal as it was when saving fails', async () => {
       const user = userEvent.setup();
       const storage = fakeStorage({ penpals: [penpal('p1', '小明')] });
       storage.updatePenpal.mockRejectedValueOnce(
@@ -184,15 +187,17 @@ describe('PenpalPage', () => {
       );
       renderRoute('/penpals/p1', stateWith([]), storage);
 
-      await user.click(screen.getByRole('button', { name: '封存' }));
+      await saveArchived(user);
 
       expect(
         await screen.findByText(
-          '無法連線到 Google，還沒有變更。請確認網路後再按一次。',
+          '無法連線到 Google，還沒有存下來。請確認網路後再按一次儲存。',
         ),
       ).toBeInTheDocument();
-      expect(screen.queryByText('已封存')).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: '封存' })).toBeEnabled();
+      expect(
+        screen.getByRole('switch', { name: '封存這位筆友' }),
+      ).toBeChecked();
+      expect(storage.stored.penpals[0]).toMatchObject({ archived: false });
     });
   });
 

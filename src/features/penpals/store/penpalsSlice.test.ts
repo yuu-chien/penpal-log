@@ -21,6 +21,7 @@ const values = {
   postalCode: '',
   address: '高雄市',
   note: '',
+  archived: false,
 };
 
 beforeEach(() => {

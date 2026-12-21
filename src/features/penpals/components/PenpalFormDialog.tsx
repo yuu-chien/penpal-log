@@ -1,8 +1,17 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useId, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { Alert, Button, Stack, TextField } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  FormControlLabel,
+  FormHelperText,
+  Stack,
+  Switch,
+  TextField,
+} from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -21,6 +30,7 @@ const emptyValues: PenpalFormValues = {
   postalCode: '',
   address: '',
   note: '',
+  archived: false,
 };
 
 interface PenpalFormDialogProps {
@@ -39,9 +49,11 @@ export function PenpalFormDialog({
   penpal,
 }: PenpalFormDialogProps) {
   const { t } = useTranslation();
+  const archiveHintId = useId();
   const [saveError, setSaveError] = useState<UpdateErrorCode | null>(null);
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
@@ -54,6 +66,7 @@ export function PenpalFormDialog({
           postalCode: penpal.postalCode,
           address: penpal.address,
           note: penpal.note,
+          archived: penpal.archived,
         }
       : emptyValues,
   });
@@ -128,6 +141,32 @@ export function PenpalFormDialog({
           minRows={3}
           {...field('note')}
         />
+        {penpal && (
+          <Box>
+            <Controller
+              name="archived"
+              control={control}
+              render={({ field: { value, onChange, ref, ...rest } }) => (
+                <FormControlLabel
+                  label={t('penpalForm.archive')}
+                  control={
+                    <Switch
+                      {...rest}
+                      checked={value}
+                      onChange={(event) => onChange(event.target.checked)}
+                      slotProps={{
+                        input: { ref, 'aria-describedby': archiveHintId },
+                      }}
+                    />
+                  }
+                />
+              )}
+            />
+            <FormHelperText id={archiveHintId} sx={{ mt: 0 }}>
+              {t('penpalForm.archiveHint')}
+            </FormHelperText>
+          </Box>
+        )}
       </Stack>
     </AppDialog>
   );

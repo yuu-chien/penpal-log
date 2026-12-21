@@ -63,8 +63,15 @@ describe('PenpalFormDialog', () => {
         postalCode: '100229',
         address: '台北市中正區',
         note: '喜歡貓',
+        archived: false,
       });
     });
+  });
+
+  it('offers archiving only when editing', () => {
+    renderDialog();
+
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 
   it('shows errors and does not save without a name and an address', async () => {
@@ -135,7 +142,26 @@ describe('PenpalFormDialog', () => {
           postalCode: '100',
           address: '高雄市',
           note: '喜歡貓',
+          archived: false,
         });
+      });
+    });
+
+    it('starts the archive switch from the pen pal and saves it with the rest', async () => {
+      const { onSave, user } = renderDialog({ ...ming, archived: true });
+      const archive = screen.getByRole('switch', { name: '封存這位筆友' });
+      expect(archive).toBeChecked();
+      expect(archive).toHaveAccessibleDescription(
+        '封存後，記錄信件時不會出現在筆友選單；往來紀錄會保留。',
+      );
+
+      await user.click(archive);
+      await user.click(screen.getByRole('button', { name: '儲存' }));
+
+      await waitFor(() => {
+        expect(onSave).toHaveBeenCalledWith(
+          expect.objectContaining({ archived: false }),
+        );
       });
     });
 
