@@ -8,7 +8,7 @@ describe('App', () => {
     render(<App />);
 
     expect(
-      screen.getByRole('heading', { name: '記錄和筆友往來的信件' }),
+      screen.getByRole('heading', { name: '與筆友們的往來紀錄' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: '用 Google 登入' }),
