@@ -142,19 +142,19 @@ export function PenpalPage() {
         </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
           <Button
+            variant="outlined"
+            startIcon={<UserRoundPen />}
+            onClick={openEdit}
+          >
+            {t('penpal.edit')}
+          </Button>
+          <Button
             variant="contained"
             startIcon={<MailPlus />}
             onClick={() => openRecord(penpal.id)}
             aria-label={t('recordLetter.title')}
           >
             {t('nav.add')}
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<UserRoundPen />}
-            onClick={openEdit}
-          >
-            {t('penpal.edit')}
           </Button>
         </Box>
       </Stack>
