@@ -18,10 +18,10 @@ describe('PrivacyPage', () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 2, name: '12. 聯絡我們' }),
+      screen.getByRole('heading', { level: 2, name: '12. 聯絡方式' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 3, name: '9.1 刪除試算表' }),
+      screen.getByRole('heading', { level: 3, name: '9-1. 刪除試算表' }),
     ).toBeInTheDocument();
   });
 
