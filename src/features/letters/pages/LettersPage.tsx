@@ -54,7 +54,7 @@ export function LettersPage() {
         <Button
           variant="contained"
           startIcon={<MailPlus />}
-          onClick={openRecord}
+          onClick={() => openRecord()}
           aria-label={t('recordLetter.title')}
         >
           {t('nav.add')}
@@ -67,7 +67,7 @@ export function LettersPage() {
           <Button
             variant="contained"
             startIcon={<MailPlus />}
-            onClick={openRecord}
+            onClick={() => openRecord()}
           >
             {t('letters.recordFirst')}
           </Button>

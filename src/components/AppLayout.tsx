@@ -21,7 +21,7 @@ import { SideNav } from './SideNav';
 
 // Given to pages through useOutletContext()
 export interface AppLayoutContext {
-  openRecord: () => void;
+  openRecord: (penpalId?: string) => void;
   showMessage: (message: string) => void;
 }
 
@@ -33,7 +33,9 @@ export function AppLayout() {
   const [isRecordOpen, setIsRecordOpen] = useState(false);
   // A new key on each opening rebuilds the dialog, instead of resetting it in an effect
   const [recordKey, setRecordKey] = useState(0);
-  const openRecord = () => {
+  const [recordPenpalId, setRecordPenpalId] = useState<string>();
+  const openRecord = (penpalId?: string) => {
+    setRecordPenpalId(penpalId);
     setRecordKey((key) => key + 1);
     setIsRecordOpen(true);
   };
@@ -99,6 +101,7 @@ export function AppLayout() {
         open={isRecordOpen}
         onClose={() => setIsRecordOpen(false)}
         onSaved={handleSaved}
+        penpalId={recordPenpalId}
       />
 
       <Snackbar

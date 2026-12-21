@@ -12,13 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 
-import {
-  Archive,
-  ArchiveRestore,
-  ArrowLeft,
-  MailPlus,
-  UserRoundPen,
-} from 'lucide-react';
+import { ArrowLeft, MailPlus, UserRoundPen } from 'lucide-react';
 
 import type { AppLayoutContext } from '@/components/AppLayout';
 import { LetterDetailDialog } from '@/features/letters/components/LetterDetailDialog';
@@ -29,7 +23,6 @@ import {
 } from '@/features/letters/store/letterQueries';
 import { selectLettersForPenpal } from '@/features/letters/store/lettersSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
-import type { UpdateErrorCode } from '@/storage/errors';
 
 import { PenpalFormDialog } from '../components/PenpalFormDialog';
 import { PenpalYearFilter } from '../components/PenpalYearFilter';
@@ -73,8 +66,6 @@ export function PenpalPage() {
     setDetailKey((key) => key + 1);
     setIsDetailOpen(true);
   };
-
-  const [isArchiving, setIsArchiving] = useState(false);
 
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editKey, setEditKey] = useState(0);
@@ -127,25 +118,6 @@ export function PenpalPage() {
     { label: t('recordLetter.sent'), count: sent },
   ];
 
-  const toggleArchived = async () => {
-    const archived = !penpal.archived;
-    setIsArchiving(true);
-    try {
-      await dispatch(
-        updatePenpal({ id: penpal.id, changes: { archived } }),
-      ).unwrap();
-      showMessage(
-        t(archived ? 'penpal.archiveDone' : 'penpal.unarchiveDone', {
-          name: penpal.name,
-        }),
-      );
-    } catch (code) {
-      showMessage(t(`penpal.archiveErrors.${code as UpdateErrorCode}`));
-    } finally {
-      setIsArchiving(false);
-    }
-  };
-
   return (
     <Stack spacing={2}>
       <Stack
@@ -168,27 +140,21 @@ export function PenpalPage() {
           {backLink}
           <Typography variant="h1">{penpal.name}</Typography>
         </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-          }}
-        >
-          <Button
-            variant="outlined"
-            startIcon={penpal.archived ? <ArchiveRestore /> : <Archive />}
-            onClick={() => void toggleArchived()}
-            disabled={isArchiving}
-          >
-            {t(penpal.archived ? 'penpal.unarchive' : 'penpal.archive')}
-          </Button>
+        <Box sx={{ display: 'flex', gap: 1 }}>
           <Button
             variant="outlined"
             startIcon={<UserRoundPen />}
             onClick={openEdit}
           >
             {t('penpal.edit')}
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<MailPlus />}
+            onClick={() => openRecord(penpal.id)}
+            aria-label={t('recordLetter.title')}
+          >
+            {t('nav.add')}
           </Button>
         </Box>
       </Stack>
@@ -247,7 +213,7 @@ export function PenpalPage() {
           <Button
             variant="contained"
             startIcon={<MailPlus />}
-            onClick={openRecord}
+            onClick={() => openRecord(penpal.id)}
           >
             {t('letters.recordFirst')}
           </Button>
@@ -255,8 +221,6 @@ export function PenpalPage() {
       ) : (
         <>
           <PenpalYearFilter
-            // Remounts when the years change, so a vanished year drops from the draft too
-            key={years.join()}
             years={years}
             value={year}
             onChange={setChosenYear}

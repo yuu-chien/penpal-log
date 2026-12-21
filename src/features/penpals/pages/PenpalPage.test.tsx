@@ -46,6 +46,18 @@ function stateWith(letters: Letter[]): Partial<RootState> {
   };
 }
 
+async function chooseYear(
+  user: ReturnType<typeof userEvent.setup>,
+  year: string,
+) {
+  await user.click(screen.getByRole('button', { name: /^年份：/ }));
+  await user.click(screen.getByRole('menuitemradio', { name: year }));
+  // While the menu fades out, MUI hides the rest of the page from queries
+  await waitFor(() => {
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+}
+
 describe('PenpalPage', () => {
   it("shows only this pen pal's letters, by month, newest first", () => {
     renderRoute(
@@ -157,26 +169,29 @@ describe('PenpalPage', () => {
   });
 
   describe('archiving', () => {
-    it('archives, marks the pen pal and says so, then unarchives', async () => {
+    async function saveArchived(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(screen.getByRole('button', { name: '編輯' }));
+      const dialog = within(screen.getByRole('dialog', { name: '編輯筆友' }));
+      await user.click(dialog.getByRole('switch', { name: '封存這位筆友' }));
+      await user.click(dialog.getByRole('button', { name: '儲存' }));
+    }
+
+    it('archives from the edit dialog and marks the pen pal', async () => {
       const user = userEvent.setup();
       const storage = fakeStorage({ penpals: [penpal('p1', '小明')] });
       renderRoute('/penpals/p1', stateWith([]), storage);
       expect(screen.queryByText('已封存')).not.toBeInTheDocument();
 
-      await user.click(screen.getByRole('button', { name: '封存' }));
+      await saveArchived(user);
 
-      expect(await screen.findByText('已封存小明')).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
       expect(screen.getByText('已封存')).toBeInTheDocument();
       expect(storage.stored.penpals[0]).toMatchObject({ archived: true });
-
-      await user.click(screen.getByRole('button', { name: '取消封存' }));
-
-      expect(await screen.findByText('已取消封存小明')).toBeInTheDocument();
-      expect(screen.queryByText('已封存')).not.toBeInTheDocument();
-      expect(storage.stored.penpals[0]).toMatchObject({ archived: false });
     });
 
-    it('keeps the pen pal as it was and says why when saving fails', async () => {
+    it('keeps the dialog open and the pen pal as it was when saving fails', async () => {
       const user = userEvent.setup();
       const storage = fakeStorage({ penpals: [penpal('p1', '小明')] });
       storage.updatePenpal.mockRejectedValueOnce(
@@ -184,15 +199,17 @@ describe('PenpalPage', () => {
       );
       renderRoute('/penpals/p1', stateWith([]), storage);
 
-      await user.click(screen.getByRole('button', { name: '封存' }));
+      await saveArchived(user);
 
       expect(
         await screen.findByText(
-          '無法連線到 Google，還沒有變更。請確認網路後再按一次。',
+          '無法連線到 Google，還沒有存下來。請確認網路後再按一次儲存。',
         ),
       ).toBeInTheDocument();
-      expect(screen.queryByText('已封存')).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: '封存' })).toBeEnabled();
+      expect(
+        screen.getByRole('switch', { name: '封存這位筆友' }),
+      ).toBeChecked();
+      expect(storage.stored.penpals[0]).toMatchObject({ archived: false });
     });
   });
 
@@ -272,61 +289,45 @@ describe('PenpalPage year filter', () => {
     letter({ id: 'c', date: '2025-03-02' }),
     letter({ id: 'hua', date: '2024-01-05', penpalId: 'p2' }),
   ]);
-  const panel = () => screen.getByRole('form', { name: '搜尋信件' });
   const months = () =>
     screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-  async function chooseYear(
-    user: ReturnType<typeof userEvent.setup>,
-    year: string,
-  ) {
-    await user.click(within(panel()).getByRole('combobox', { name: '年份' }));
-    await user.click(screen.getByRole('option', { name: year }));
-  }
 
-  it("lists only the years of this pen pal's letters", async () => {
+  it("lists only the years of this pen pal's letters, marking the chosen one", async () => {
     const user = userEvent.setup();
     renderRoute('/penpals/p1', state);
 
-    await user.click(within(panel()).getByRole('combobox', { name: '年份' }));
+    await user.click(screen.getByRole('button', { name: '年份：全部年份' }));
 
-    expect(
-      screen.getAllByRole('option').map((option) => option.textContent),
-    ).toEqual(['全部年份', '2026', '2025']);
+    const years = screen.getAllByRole('menuitemradio');
+    expect(years.map((year) => year.textContent)).toEqual([
+      '全部年份',
+      '2026',
+      '2025',
+    ]);
+    expect(years[0]).toHaveAttribute('aria-checked', 'true');
   });
 
-  it('shows only that year after Search', async () => {
+  it('shows only that year as soon as it is chosen, then every year again', async () => {
     const user = userEvent.setup();
     renderRoute('/penpals/p1', state);
 
     await chooseYear(user, '2025');
-    expect(months()).toEqual(['2026 年 12 月', '2025 年 6 月', '2025 年 3 月']);
-
-    await user.click(within(panel()).getByRole('button', { name: '搜尋' }));
 
     expect(months()).toEqual(['2025 年 6 月', '2025 年 3 月']);
-  });
+    expect(
+      screen.getByRole('button', { name: '年份：2025' }),
+    ).toBeInTheDocument();
 
-  it('shows every year again right away on Clear', async () => {
-    const user = userEvent.setup();
-    renderRoute('/penpals/p1', state);
-
-    await chooseYear(user, '2026');
-    await user.click(within(panel()).getByRole('button', { name: '搜尋' }));
-    expect(months()).toEqual(['2026 年 12 月']);
-
-    await user.click(within(panel()).getByRole('button', { name: '清除' }));
+    await chooseYear(user, '全部年份');
 
     expect(months()).toEqual(['2026 年 12 月', '2025 年 6 月', '2025 年 3 月']);
-    expect(
-      within(panel()).getByRole('combobox', { name: '年份' }),
-    ).toHaveTextContent('全部年份');
   });
 
   it('is not shown before there are any letters', () => {
     renderRoute('/penpals/p1', stateWith([]));
 
     expect(
-      screen.queryByRole('form', { name: '搜尋信件' }),
+      screen.queryByRole('button', { name: /^年份/ }),
     ).not.toBeInTheDocument();
   });
 });
@@ -335,7 +336,7 @@ describe('PenpalPage letter counts', () => {
   const count = (label: string) =>
     screen.getByText(label, { selector: 'p' }).nextElementSibling?.textContent;
 
-  it('counts letters received and sent, for the chosen year after Search', async () => {
+  it('counts letters received and sent, for the chosen year', async () => {
     const user = userEvent.setup();
     renderRoute(
       '/penpals/p1',
@@ -350,10 +351,7 @@ describe('PenpalPage letter counts', () => {
     expect(count('收到')).toBe('2');
     expect(count('寄出')).toBe('1');
 
-    const panel = screen.getByRole('form', { name: '搜尋信件' });
-    await user.click(within(panel).getByRole('combobox', { name: '年份' }));
-    await user.click(screen.getByRole('option', { name: '2025' }));
-    await user.click(within(panel).getByRole('button', { name: '搜尋' }));
+    await chooseYear(user, '2025');
 
     expect(count('收到')).toBe('1');
     expect(count('寄出')).toBe('0');

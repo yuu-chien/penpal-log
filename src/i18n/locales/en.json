@@ -162,6 +162,8 @@
     "note": "Note",
     "nameRequired": "Enter the recipient's name",
     "addressRequired": "Enter the address",
+    "archive": "Archive this pen pal",
+    "archiveHint": "Archived pen pals don't appear when recording letters; their letters are kept.",
     "saveErrors": {
       "notSignedIn": "Your sign-in has expired, so this wasn't saved. Reload the page and sign in again.",
       "network": "Couldn't reach Google, so this isn't saved yet. Check your connection and press Save again.",
@@ -174,16 +176,7 @@
     "edit": "Edit",
     "updated": "Pen pal updated",
     "archived": "Archived",
-    "archive": "Archive",
-    "unarchive": "Unarchive",
-    "archiveDone": "{{name}} archived",
-    "unarchiveDone": "{{name}} unarchived",
-    "archiveErrors": {
-      "notSignedIn": "Your sign-in has expired, so nothing changed. Reload the page and sign in again.",
-      "network": "Couldn't reach Google, so nothing changed yet. Check your connection and press it again.",
-      "unknown": "Something went wrong, so nothing changed yet. Press it again.",
-      "notFound": "This pen pal can't be found; they may have been deleted from the spreadsheet. Reload the page."
-    },
+    "yearButton": "Year: {{year}}",
     "empty": "No letters with {{name}} yet. Note them down as they come and go.",
     "notFound": "Pen pal not found",
     "notFoundHint": "They may have been deleted from the spreadsheet. Have a look at the pen pals list."

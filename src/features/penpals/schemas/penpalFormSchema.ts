@@ -7,6 +7,7 @@ export const penpalFormSchema = z.object({
   postalCode: z.string().trim(), // Any format: overseas codes differ
   address: z.string().trim().min(1),
   note: z.string().trim(),
+  archived: z.boolean(),
 });
 
 export type PenpalFormValues = z.infer<typeof penpalFormSchema>;

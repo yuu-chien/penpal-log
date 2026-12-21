@@ -17,7 +17,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { StickyNotePlus, StickyNoteX } from 'lucide-react';
 
 import { AppDialog } from '@/components/AppDialog';
-import { selectActivePenpals } from '@/features/penpals/store/penpalsSlice';
+import { selectAllPenpals } from '@/features/penpals/store/penpalsSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 import { todayLocal } from '@/lib/date';
 import type { StorageErrorCode } from '@/storage/errors';
@@ -30,16 +30,16 @@ import { addLetters } from '../store/lettersSlice';
 
 import { LetterFields } from './LetterFields';
 
-const emptyForm = (): RecordLettersValues => ({
-  letters: [
-    { direction: 'received', penpalId: '', date: todayLocal(), type: '' },
-  ],
+const emptyForm = (penpalId: string): RecordLettersValues => ({
+  letters: [{ direction: 'received', penpalId, date: todayLocal(), type: '' }],
 });
 
 interface RecordLetterDialogProps {
   open: boolean;
   onClose: () => void;
   onSaved: (count: number) => void;
+  // Chosen on every row, as when opened from a pen pal's page
+  penpalId?: string;
 }
 
 // Give it a new `key` on each opening, so it starts afresh (dated today even past
@@ -48,11 +48,20 @@ export function RecordLetterDialog({
   open,
   onClose,
   onSaved,
+  penpalId,
 }: RecordLetterDialogProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const penpals = useAppSelector(selectActivePenpals);
+  const allPenpals = useAppSelector(selectAllPenpals);
+  // An archived pen pal is offered when the dialog was opened for them
+  const penpals = allPenpals.filter(
+    (penpal) => !penpal.archived || penpal.id === penpalId,
+  );
+  // An unknown id would leave the field holding a value it has no option for
+  const chosenId = penpals.some((penpal) => penpal.id === penpalId)
+    ? (penpalId ?? '')
+    : '';
   const [saveError, setSaveError] = useState<StorageErrorCode | null>(null);
   const {
     control,
@@ -61,7 +70,7 @@ export function RecordLetterDialog({
     formState: { isSubmitting },
   } = useForm<RecordLettersValues>({
     resolver: zodResolver(recordLettersSchema),
-    defaultValues: emptyForm(),
+    defaultValues: emptyForm(chosenId),
   });
   // `id` in each field is React's key, not the letter's id
   const { fields, append, remove } = useFieldArray({
@@ -71,7 +80,7 @@ export function RecordLetterDialog({
 
   const addRow = () => {
     const last = getValues(`letters.${fields.length - 1}`);
-    append({ ...last, penpalId: '' });
+    append({ ...last, penpalId: chosenId });
   };
 
   const save = async (values: RecordLettersValues) => {
