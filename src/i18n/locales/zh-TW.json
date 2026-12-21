@@ -19,10 +19,16 @@
     "settings": "設定"
   },
   "signIn": {
-    "title": "記錄和筆友往來的信件",
-    "description": "資料存在你自己的 Google 雲端硬碟，App 只能存取它自己建立的那份試算表。",
+    "title": "與筆友們的往來紀錄",
     "button": "用 Google 登入",
     "signingIn": "登入中…",
+    "features": {
+      "database": "所有資料只儲存在你自己的 Google 雲端硬碟中",
+      "record": "記錄每一封收到與寄出的信",
+      "unreplied": "快速查看自己尚未回信的對象",
+      "penpals": "整理每位筆友的地址與資料"
+    },
+    "consent": "按下登入，即表示你已閱讀並同意<privacyLink>隱私權政策</privacyLink>。",
     "errors": {
       "scriptLoadFailed": "無法連線到 Google，請確認網路後再試一次。",
       "missingClientId": "App 還沒設定 Google 用戶端 ID（VITE_GOOGLE_CLIENT_ID）。",

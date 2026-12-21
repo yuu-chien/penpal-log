@@ -3,12 +3,13 @@ import { MemoryRouter } from 'react-router';
 import { ThemeProvider } from '@mui/material/styles';
 import { Provider } from 'react-redux';
 
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeStore, type RootState } from '@/app/store';
 import { theme } from '@/app/theme';
+import { setLanguage } from '@/i18n';
 
 import { AuthGate } from './AuthGate';
 import { AuthError, loadGis, requestAccessToken } from './googleAuth';
@@ -52,22 +53,44 @@ describe('sign-in', () => {
     renderGate();
 
     expect(
-      screen.getByRole('heading', { name: '記錄和筆友往來的信件' }),
+      screen.getByRole('heading', { name: '與筆友們的往來紀錄' }),
     ).toBeInTheDocument();
     expect(screen.queryByText('The app')).not.toBeInTheDocument();
     expect(mockedLoad).toHaveBeenCalledTimes(1);
   });
 
-  it('links to About and the privacy policy', () => {
+  it('lists what the app does', () => {
     renderGate();
 
-    expect(screen.getByRole('link', { name: '關於' })).toHaveAttribute(
-      'href',
-      '/about',
-    );
+    const items = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      '記錄每一封收到與寄出的信',
+      '快速查看自己尚未回信的對象',
+      '整理每位筆友的地址與資料',
+      '所有資料只儲存在你自己的 Google 雲端硬碟中',
+    ]);
+  });
+
+  it('says that signing in means agreeing to the privacy policy, with a link to it', () => {
+    renderGate();
+
+    expect(
+      screen.getByText(/按下登入，即表示你已閱讀並同意/),
+    ).toHaveTextContent('按下登入，即表示你已閱讀並同意隱私權政策。');
     expect(screen.getByRole('link', { name: '隱私權政策' })).toHaveAttribute(
       'href',
       '/privacy',
+    );
+  });
+
+  it('keeps the policy link where each language puts it', async () => {
+    await act(() => setLanguage('en'));
+    renderGate();
+
+    expect(
+      screen.getByRole('link', { name: 'privacy policy' }).parentElement,
+    ).toHaveTextContent(
+      'By signing in, you confirm that you have read and agree to the privacy policy.',
     );
   });
 

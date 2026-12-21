@@ -1,13 +1,41 @@
 import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 
-import { Alert, Box, Button, Link, Stack, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Button,
+  Grid,
+  Link,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  Stack,
+  Typography,
+} from '@mui/material';
 
+import {
+  ArrowRight,
+  Database,
+  Hourglass,
+  MailPlus,
+  UsersCollaboration,
+} from 'lucide-react';
+
+import lettersUrl from '@/assets/letters-with-ribbon.svg';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
 
 import { selectAuthError, selectAuthStatus, signIn } from './authSlice';
 import { loadGis } from './googleAuth';
+
+const features = [
+  { key: 'record', Icon: MailPlus },
+  { key: 'unreplied', Icon: Hourglass },
+  { key: 'penpals', Icon: UsersCollaboration },
+  { key: 'database', Icon: Database },
+] as const;
 
 export function SignInPage() {
   const { t } = useTranslation();
@@ -21,39 +49,74 @@ export function SignInPage() {
   }, []);
 
   return (
-    <Box
-      sx={{ display: 'flex', justifyContent: 'center', pt: { xs: 4, sm: 8 } }}
+    <Grid
+      container
+      spacing={3}
+      sx={{ alignItems: 'center', maxWidth: 960, mx: 'auto' }}
     >
-      <Stack spacing={3} sx={{ maxWidth: 400, textAlign: 'center' }}>
-        <Typography variant="h5" component="h1">
-          {t('signIn.title')}
-        </Typography>
-        <Typography color="text.secondary">
-          {t('signIn.description')}
-        </Typography>
-        {error && (
-          <Alert severity="error" sx={{ textAlign: 'left' }}>
-            {t(`signIn.errors.${error}`)}
-          </Alert>
-        )}
-        <Button
-          variant="contained"
-          size="large"
-          loading={status === 'signingIn'}
-          // Dispatch straight away: the popup may only open inside the click
-          onClick={() => dispatch(signIn())}
-        >
-          {t('signIn.button')}
-        </Button>
-        <Stack direction="row" spacing={3} sx={{ justifyContent: 'center' }}>
-          <Link component={RouterLink} to="/about">
-            {t('nav.about')}
-          </Link>
-          <Link component={RouterLink} to="/privacy">
-            {t('privacy.title')}
-          </Link>
+      <Grid size={{ xs: 12, md: 6 }} sx={{ order: { md: 2 } }}>
+        <Box
+          component="img"
+          src={lettersUrl}
+          alt=""
+          sx={{
+            display: 'block',
+            width: '100%',
+            maxWidth: { xs: 280, md: 420 },
+            mx: 'auto',
+          }}
+        />
+      </Grid>
+      <Grid size={{ xs: 12, md: 6 }}>
+        <Stack spacing={3} sx={{ textAlign: { xs: 'center', md: 'left' } }}>
+          <Typography variant="h5" component="h1">
+            {t('signIn.title')}
+          </Typography>
+          <List
+            disablePadding
+            // A flex child centres by alignSelf; Stack spacing would wipe mx: 'auto'
+            sx={{ alignSelf: { xs: 'center', md: 'flex-start' } }}
+          >
+            {features.map(({ key, Icon }) => (
+              <ListItem key={key} disableGutters>
+                <ListItemIcon sx={{ minWidth: 36, color: 'primary.main' }}>
+                  <Icon size={20} />
+                </ListItemIcon>
+                <ListItemText primary={t(`signIn.features.${key}`)} />
+              </ListItem>
+            ))}
+          </List>
+          {error && (
+            <Alert severity="error" sx={{ textAlign: 'left' }}>
+              {t(`signIn.errors.${error}`)}
+            </Alert>
+          )}
+          <Stack
+            direction="row"
+            spacing={3}
+            sx={{ justifyContent: { xs: 'center', md: 'flex-start' } }}
+          >
+            <Box>
+              <Button
+                startIcon={<ArrowRight />}
+                loading={status === 'signingIn'}
+                // Dispatch straight away: the popup may only open inside the click
+                onClick={() => dispatch(signIn())}
+              >
+                {t('signIn.button')}
+              </Button>
+              <Typography variant="body2" color="text.secondary">
+                <Trans
+                  i18nKey="signIn.consent"
+                  components={{
+                    privacyLink: <Link component={RouterLink} to="/privacy" />,
+                  }}
+                />
+              </Typography>
+            </Box>
+          </Stack>
         </Stack>
-      </Stack>
-    </Box>
+      </Grid>
+    </Grid>
   );
 }

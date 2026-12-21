@@ -31,3 +31,5 @@ The build is served from `/<repository>/`, set by `base` in `vite.config.ts`. Ch
 ## License
 
 [MIT](./LICENSE)
+
+The illustration on the sign-in page, [Stack of envelopes with red ribbon](https://unsplash.com/illustrations/stack-of-envelopes-with-red-ribbon-AuCnyxUfINQ) from Unsplash, is used under the [Unsplash License](https://unsplash.com/license), not the MIT License.

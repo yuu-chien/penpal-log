@@ -19,10 +19,16 @@
     "settings": "Settings"
   },
   "signIn": {
-    "title": "Keep track of letters with your pen pals",
-    "description": "Your data is kept in your own Google Drive. The app can only open the one spreadsheet it creates.",
+    "title": "Your letters with pen pals",
     "button": "Sign in with Google",
     "signingIn": "Signing in…",
+    "features": {
+      "database": "All your data is stored only in your own Google Drive",
+      "record": "Log every letter you receive and send",
+      "unreplied": "Quickly see who you still owe a reply",
+      "penpals": "Keep each pen pal's address and details in one place"
+    },
+    "consent": "By signing in, you confirm that you have read and agree to the <privacyLink>privacy policy</privacyLink>.",
     "errors": {
       "scriptLoadFailed": "Couldn't reach Google. Check your connection and try again.",
       "missingClientId": "The app's Google client ID isn't set (VITE_GOOGLE_CLIENT_ID).",
