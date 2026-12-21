@@ -140,13 +140,23 @@ export function PenpalPage() {
           {backLink}
           <Typography variant="h1">{penpal.name}</Typography>
         </Box>
-        <Button
-          variant="outlined"
-          startIcon={<UserRoundPen />}
-          onClick={openEdit}
-        >
-          {t('penpal.edit')}
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Button
+            variant="contained"
+            startIcon={<MailPlus />}
+            onClick={() => openRecord(penpal.id)}
+            aria-label={t('recordLetter.title')}
+          >
+            {t('nav.add')}
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<UserRoundPen />}
+            onClick={openEdit}
+          >
+            {t('penpal.edit')}
+          </Button>
+        </Box>
       </Stack>
 
       {penpal.archived && (
@@ -203,7 +213,7 @@ export function PenpalPage() {
           <Button
             variant="contained"
             startIcon={<MailPlus />}
-            onClick={openRecord}
+            onClick={() => openRecord(penpal.id)}
           >
             {t('letters.recordFirst')}
           </Button>

@@ -1,4 +1,10 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -287,5 +293,74 @@ describe('RecordLetterDialog', () => {
 
     expect(dateInputs()).toHaveLength(1);
     expect(within(dialog).getByRole('radio', { name: '收到' })).toBeChecked();
+  });
+
+  describe("opened from a pen pal's page", () => {
+    it('picks that pen pal on every row and saves them', async () => {
+      const user = userEvent.setup();
+      const { storage } = renderRoute('/penpals/p2', withPenpals);
+      const dialog = await openDialog(user);
+      expect(
+        within(dialog).getByRole('combobox', { name: /寄件人/ }),
+      ).toHaveTextContent('小華');
+      await pick(user, /種類/, '信函');
+
+      await user.click(
+        within(dialog).getByRole('button', { name: '再加一封' }),
+      );
+
+      expect(
+        within(dialog).getAllByRole('combobox', { name: /寄件人/ })[1],
+      ).toHaveTextContent('小華');
+
+      await user.click(within(dialog).getByRole('button', { name: '儲存' }));
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+      expect(storage.stored.letters.map((l) => l.penpalId)).toEqual([
+        'p2',
+        'p2',
+      ]);
+    });
+
+    it('offers that pen pal even when archived, but no other archived one', async () => {
+      const user = userEvent.setup();
+      renderRoute('/penpals/p2', {
+        penpals: {
+          ids: ['p1', 'p2', 'p3'],
+          entities: {
+            p1: penpal('p1', '小明'),
+            p2: { ...penpal('p2', '小華'), archived: true },
+            p3: { ...penpal('p3', '阿美'), archived: true },
+          },
+        },
+      });
+
+      const dialog = await openDialog(user);
+      const sender = within(dialog).getByRole('combobox', { name: /寄件人/ });
+      expect(sender).toHaveTextContent('小華');
+      await user.click(sender);
+
+      expect(
+        screen.getAllByRole('option').map((option) => option.textContent),
+      ).toEqual(['小明', '小華']);
+    });
+
+    it('picks nobody when opened again from elsewhere', async () => {
+      const user = userEvent.setup();
+      const { router } = renderRoute('/penpals/p2', withPenpals);
+      let dialog = await openDialog(user);
+      await user.click(within(dialog).getByRole('button', { name: '取消' }));
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+
+      await act(() => router.navigate('/letters'));
+      dialog = await openDialog(user);
+
+      expect(
+        within(dialog).getByRole('combobox', { name: /寄件人/ }),
+      ).not.toHaveTextContent('小華');
+    });
   });
 });
