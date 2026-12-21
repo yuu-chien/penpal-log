@@ -12,13 +12,15 @@ import {
   Typography,
 } from '@mui/material';
 
-import { MailOpen, MailSend } from 'lucide-react';
+import { Hourglass, MailOpen, MailSend } from 'lucide-react';
 
+import { useAppSelector } from '@/hooks/storeHooks';
 import { weekdayShort } from '@/lib/date';
 import type { Letter } from '@/storage/models';
 
 import { useLetterLabels } from '../hooks/useLetterLabels';
 import { groupByDay, groupByMonth } from '../store/letterQueries';
+import { selectUnrepliedLetterIds } from '../store/lettersSlice';
 
 type LetterListProps = {
   // Already sorted, newest first
@@ -34,6 +36,8 @@ export function LetterList({
 }: LetterListProps) {
   const { t } = useTranslation();
   const { monthLabel, dayLabel, typeLabel, penpalName } = useLetterLabels();
+  // From every letter, not just the shown ones: a filter mustn't hide a later reply
+  const unrepliedIds = useAppSelector(selectUnrepliedLetterIds);
 
   return groupByMonth(letters).map((group) => (
     <Box component="section" key={group.month} sx={{ mt: 3 }}>
@@ -120,9 +124,27 @@ export function LetterList({
                         </Typography>
                       )}
                     </Box>
-                    {showPenpalName && (
-                      <Typography>{typeLabel(letter.type)}</Typography>
-                    )}
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{ flexShrink: 0, alignItems: 'center' }}
+                    >
+                      {showPenpalName && (
+                        <Typography>{typeLabel(letter.type)}</Typography>
+                      )}
+                      {unrepliedIds.has(letter.id) && (
+                        <Box
+                          component={Hourglass}
+                          role="img"
+                          aria-label={t('letters.unreplied')}
+                          sx={{
+                            width: 18,
+                            height: 18,
+                            color: 'text.secondary',
+                          }}
+                        />
+                      )}
+                    </Stack>
                   </Stack>
                 </ListItemButton>
               </ListItem>
