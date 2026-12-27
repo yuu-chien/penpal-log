@@ -160,6 +160,7 @@ describe('parseRows: letters', () => {
         type: 'postcard',
         date: '2026-12-10',
         summary: '',
+        note: '',
         noReplyNeeded: false,
         createdAt: T1,
         updatedAt: T1,

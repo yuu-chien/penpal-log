@@ -45,6 +45,7 @@ export const letterSchema = z.object({
   type: requiredText,
   date: z.iso.date(), // Local date, not UTC
   summary: optionalText,
+  note: optionalText,
   noReplyNeeded: flag,
   createdAt: timestamp,
   updatedAt: timestamp,

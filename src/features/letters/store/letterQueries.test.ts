@@ -29,6 +29,7 @@ function letter(fields: Partial<Letter> & Pick<Letter, 'date'>): Letter {
     penpalId: 'p1',
     type: 'letter',
     summary: '',
+    note: '',
     noReplyNeeded: false,
     updatedAt: createdAt,
     ...fields,

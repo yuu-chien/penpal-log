@@ -27,6 +27,7 @@ export const LETTER_COLUMNS = [
   'noReplyNeeded',
   'createdAt',
   'updatedAt',
+  'note', // Last, where older sheets get it too
 ] as const satisfies readonly (keyof Letter)[];
 
 export type Cell = string | boolean;

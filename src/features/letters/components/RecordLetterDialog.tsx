@@ -31,7 +31,16 @@ import { addLetters } from '../store/lettersSlice';
 import { LetterFields } from './LetterFields';
 
 const emptyForm = (penpalId: string): RecordLettersValues => ({
-  letters: [{ direction: 'received', penpalId, date: todayLocal(), type: '' }],
+  letters: [
+    {
+      direction: 'received',
+      penpalId,
+      date: todayLocal(),
+      type: '',
+      summary: '',
+      note: '',
+    },
+  ],
 });
 
 interface RecordLetterDialogProps {
@@ -80,7 +89,7 @@ export function RecordLetterDialog({
 
   const addRow = () => {
     const last = getValues(`letters.${fields.length - 1}`);
-    append({ ...last, penpalId: chosenId });
+    append({ ...last, penpalId: chosenId, summary: '', note: '' });
   };
 
   const save = async (values: RecordLettersValues) => {

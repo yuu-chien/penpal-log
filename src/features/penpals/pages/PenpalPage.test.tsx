@@ -27,6 +27,7 @@ const letter = (fields: Partial<Letter> & Pick<Letter, 'id'>): Letter => ({
   date: '2026-12-01',
   type: 'letter',
   summary: '',
+  note: '',
   noReplyNeeded: false,
   createdAt: T1,
   updatedAt: T1,
@@ -273,7 +274,7 @@ describe('PenpalPage', () => {
           term.nextElementSibling?.textContent,
         ]);
 
-    it('lists the filled-in details, leaving out empty ones', () => {
+    it('lists the filled-in details, the note on one line, leaving out empty ones', () => {
       const state = stateWith([]);
       state.penpals!.entities.p1 = {
         ...penpal('p1', '小明'),
@@ -285,7 +286,7 @@ describe('PenpalPage', () => {
       expect(detailsOf()).toEqual([
         ['社群帳號', '@ming'],
         ['地址', '台北市'],
-        ['備註', '喜歡貓\n養了兩隻'],
+        ['備註', '喜歡貓 養了兩隻'],
       ]);
     });
 

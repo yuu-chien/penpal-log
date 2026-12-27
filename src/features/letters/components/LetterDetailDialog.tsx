@@ -1,16 +1,9 @@
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useParams } from 'react-router';
 
-import {
-  Alert,
-  Button,
-  Link,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Button, Link, Stack, Typography } from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MailPen, MailX } from 'lucide-react';
@@ -18,6 +11,7 @@ import { MailPen, MailX } from 'lucide-react';
 import { AppDialog } from '@/components/AppDialog';
 import { selectAllPenpals } from '@/features/penpals/store/penpalsSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
+import { toSingleLine } from '@/lib/text';
 import type { StorageErrorCode, UpdateErrorCode } from '@/storage/errors';
 import {
   BUILT_IN_LETTER_TYPES,
@@ -27,23 +21,24 @@ import {
 
 import { useLetterLabels } from '../hooks/useLetterLabels';
 import {
-  editLetterSchema,
-  type EditLetterValues,
-} from '../schemas/editLetterSchema';
+  letterRowSchema,
+  type RecordLetterRow,
+} from '../schemas/recordLettersSchema';
 import { deleteLetter, updateLetter } from '../store/lettersSlice';
 
 import { LetterFields } from './LetterFields';
 
 // A pen pal removed from the sheet by hand can't be picked, so that field starts empty
-function toFormValues(letter: Letter, penpals: Penpal[]): EditLetterValues {
-  const { direction, penpalId, date, type, summary } = letter;
+function toFormValues(letter: Letter, penpals: Penpal[]): RecordLetterRow {
+  const { direction, penpalId, date, type, summary, note } = letter;
   const penpalExists = penpals.some((penpal) => penpal.id === penpalId);
   return {
     direction,
     penpalId: penpalExists ? penpalId : '',
     date,
     type,
-    summary,
+    summary: toSingleLine(summary),
+    note,
   };
 }
 
@@ -90,7 +85,7 @@ export function LetterDetailDialog({
     handleSubmit,
     reset,
     formState: { isSubmitting },
-  } = useForm<EditLetterValues>({ resolver: zodResolver(editLetterSchema) });
+  } = useForm<RecordLetterRow>({ resolver: zodResolver(letterRowSchema) });
 
   const startEditing = () => {
     if (!letter) return;
@@ -122,7 +117,7 @@ export function LetterDetailDialog({
 
   const cancelEditing = () => setIsEditing(false);
 
-  const save = async (changes: EditLetterValues) => {
+  const save = async (changes: RecordLetterRow) => {
     if (!letterId) return;
     setSaveError(null);
     try {
@@ -164,7 +159,15 @@ export function LetterDetailDialog({
         { label: t('recordLetter.date'), value: fullDateLabel(letter.date) },
         { label: t('recordLetter.type'), value: typeLabel(letter.type) },
         ...(letter.summary
-          ? [{ label: t('letterDetail.summary'), value: letter.summary }]
+          ? [
+              {
+                label: t('letterDetail.summary'),
+                value: toSingleLine(letter.summary),
+              },
+            ]
+          : []),
+        ...(letter.note
+          ? [{ label: t('letterDetail.note'), value: letter.note }]
           : []),
       ]
     : [];
@@ -211,19 +214,6 @@ export function LetterDetailDialog({
             control={control}
             penpals={penpals}
             extraType={extraType}
-          />
-          <Controller
-            name="summary"
-            control={control}
-            render={({ field: { ref, ...field } }) => (
-              <TextField
-                multiline
-                minRows={3}
-                label={t('letterDetail.summary')}
-                {...field}
-                inputRef={ref}
-              />
-            )}
           />
         </Stack>
       ) : (

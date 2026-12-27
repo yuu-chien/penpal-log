@@ -36,6 +36,7 @@ const letter = (fields: Partial<Letter> & Pick<Letter, 'id'>): Letter => ({
   date: '2026-12-13',
   type: 'postcard',
   summary: '',
+  note: '',
   noReplyNeeded: false,
   createdAt: T1,
   updatedAt: T1,
@@ -99,18 +100,26 @@ describe('LetterDetailDialog', () => {
     expect(shownFields(dialog)[0]).toEqual(['收件人', '小明']);
   });
 
-  it('shows the summary with its line breaks', async () => {
-    await openLetter([letter({ id: 'a', summary: '聊到貓\n還有冬天' })]);
+  it('shows the summary on one line and the note with its line breaks', async () => {
+    await openLetter([
+      letter({ id: 'a', summary: '聊到貓\n還有冬天', note: '小花\n三歲' }),
+    ]);
 
     const fields = shownFields(screen.getByRole('dialog'));
-    expect(fields.at(-1)).toEqual(['摘要', '聊到貓\n還有冬天']);
+    expect(fields.slice(-2)).toEqual([
+      ['摘要', '聊到貓 還有冬天'],
+      ['備註', '小花\n三歲'],
+    ]);
   });
 
-  it('leaves the summary out when there is none', async () => {
+  it('leaves the summary and note out when there are none', async () => {
     await openLetter([letter({ id: 'a' })]);
 
     expect(
       within(screen.getByRole('dialog')).queryByText('摘要'),
+    ).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('dialog')).queryByText('備註'),
     ).not.toBeInTheDocument();
   });
 
@@ -183,6 +192,7 @@ describe('LetterDetailDialog', () => {
               date: '2026-12-10',
               type: 'postcard',
               summary: '新的摘要',
+              note: '',
             },
           }),
         )
@@ -216,6 +226,8 @@ describe('editing a letter', () => {
     dialog().querySelector<HTMLInputElement>('input[type="date"]')!;
   const summaryInput = () =>
     within(dialog()).getByRole('textbox', { name: '摘要' });
+  const noteInput = () =>
+    within(dialog()).getByRole('textbox', { name: '備註' });
 
   async function edit(user: User) {
     await user.click(button('編輯'));
@@ -223,7 +235,9 @@ describe('editing a letter', () => {
   }
 
   it('fills the form with the letter', async () => {
-    const { user } = await openLetter([letter({ id: 'a', summary: '聊到貓' })]);
+    const { user } = await openLetter([
+      letter({ id: 'a', summary: '聊到貓', note: '小花\n三歲' }),
+    ]);
 
     await edit(user);
 
@@ -232,6 +246,7 @@ describe('editing a letter', () => {
     expect(dateInput()).toHaveValue('2026-12-13');
     expect(select(/種類/)).toHaveTextContent('明信片');
     expect(summaryInput()).toHaveValue('聊到貓');
+    expect(noteInput()).toHaveValue('小花\n三歲');
     expect(button('取消')).toBeInTheDocument();
     expect(button('儲存')).toBeInTheDocument();
   });
@@ -244,7 +259,8 @@ describe('editing a letter', () => {
     await user.click(select(/收件人/));
     await user.click(screen.getByRole('option', { name: '小華' }));
     fireEvent.change(dateInput(), { target: { value: '2026-12-10' } });
-    await user.type(summaryInput(), '  聊到貓\n還有冬天  ');
+    await user.type(summaryInput(), '  聊到貓  ');
+    await user.type(noteInput(), '  小花\n三歲  ');
     await user.click(button('儲存'));
 
     const view = await screen.findByRole('dialog', { name: '寄出的信' });
@@ -252,8 +268,9 @@ describe('editing a letter', () => {
       ['收件人', '小華'],
       ['日期', '2026 年 12 月 10 日'],
       ['種類', '明信片'],
-      // Spaces around the summary are dropped
-      ['摘要', '聊到貓\n還有冬天'],
+      // Spaces around the text are dropped
+      ['摘要', '聊到貓'],
+      ['備註', '小花\n三歲'],
     ]);
     expect(storage.updateLetter).toHaveBeenCalledTimes(1);
     expect(storage.updateLetter).toHaveBeenCalledWith(
@@ -262,7 +279,8 @@ describe('editing a letter', () => {
         direction: 'sent',
         penpalId: 'p2',
         date: '2026-12-10',
-        summary: '聊到貓\n還有冬天',
+        summary: '聊到貓',
+        note: '小花\n三歲',
       }),
     );
   });
@@ -293,6 +311,42 @@ describe('editing a letter', () => {
     await user.click(button('儲存'));
 
     expect(within(dialog()).getByText('請選擇日期')).toBeInTheDocument();
+    expect(storage.updateLetter).not.toHaveBeenCalled();
+  });
+
+  it('counts the note and does not save one over the limit', async () => {
+    const { user, storage } = await openLetter([
+      letter({ id: 'a', note: '聊到貓' }),
+    ]);
+    await edit(user);
+    expect(within(dialog()).getByText('3 / 500')).toBeInTheDocument();
+
+    fireEvent.change(noteInput(), { target: { value: '貓'.repeat(501) } });
+
+    expect(
+      within(dialog()).getByText('最多 500 字，目前 501 字'),
+    ).toBeInTheDocument();
+    await user.click(button('儲存'));
+    await waitFor(() => expect(noteInput()).toHaveFocus());
+    expect(storage.updateLetter).not.toHaveBeenCalled();
+
+    fireEvent.change(noteInput(), { target: { value: '貓'.repeat(500) } });
+    await user.click(button('儲存'));
+    await screen.findByRole('dialog', { name: '收到的信' });
+    expect(storage.updateLetter).toHaveBeenCalledTimes(1);
+  });
+
+  it('says so when the summary is over its limit', async () => {
+    const { user, storage } = await openLetter([letter({ id: 'a' })]);
+    await edit(user);
+
+    fireEvent.change(summaryInput(), { target: { value: '貓'.repeat(101) } });
+
+    expect(
+      within(dialog()).getByText('最多 100 字，目前 101 字'),
+    ).toBeInTheDocument();
+    await user.click(button('儲存'));
+    await waitFor(() => expect(summaryInput()).toHaveFocus());
     expect(storage.updateLetter).not.toHaveBeenCalled();
   });
 

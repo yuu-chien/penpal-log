@@ -29,6 +29,7 @@ import {
 } from '@/features/letters/store/letterQueries';
 import { selectLettersForPenpal } from '@/features/letters/store/lettersSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
+import { toSingleLine } from '@/lib/text';
 
 import { PenpalFormDialog } from '../components/PenpalFormDialog';
 import { PenpalYearFilter } from '../components/PenpalYearFilter';
@@ -115,7 +116,7 @@ export function PenpalPage() {
     { label: t('penpalForm.social'), value: penpal.social },
     { label: t('penpalForm.postalCode'), value: penpal.postalCode },
     { label: t('penpalForm.address'), value: penpal.address },
-    { label: t('penpalForm.note'), value: penpal.note },
+    { label: t('penpalForm.note'), value: toSingleLine(penpal.note) },
   ].filter(({ value }) => value);
 
   const { received, sent } = countByDirection(shownLetters);

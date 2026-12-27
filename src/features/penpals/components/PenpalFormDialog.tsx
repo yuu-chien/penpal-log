@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -16,10 +16,12 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { AppDialog } from '@/components/AppDialog';
+import { textLength, toSingleLine } from '@/lib/text';
 import type { UpdateErrorCode } from '@/storage/errors';
 import type { Penpal } from '@/storage/models';
 
 import {
+  PENPAL_LIMITS,
   penpalFormSchema,
   type PenpalFormValues,
 } from '../schemas/penpalFormSchema';
@@ -65,17 +67,30 @@ export function PenpalFormDialog({
           social: penpal.social,
           postalCode: penpal.postalCode,
           address: penpal.address,
-          note: penpal.note,
+          note: toSingleLine(penpal.note),
           archived: penpal.archived,
         }
       : emptyValues,
   });
 
+  // Watched, so going over a limit shows while typing, not only after a failed save
+  const values = useWatch({ control });
+
   // TextField's ref is its outer <div>; RHF needs the <input>, or reset()
   // won't clear the screen
-  const field = (name: keyof PenpalFormValues) => {
+  const field = (name: keyof typeof PENPAL_LIMITS, requiredText?: string) => {
     const { ref, ...rest } = register(name);
-    return { ...rest, inputRef: ref };
+    const max = PENPAL_LIMITS[name];
+    const length = textLength(values[name] ?? '');
+    const isTooLong = length > max;
+    return {
+      ...rest,
+      inputRef: ref,
+      error: isTooLong || !!errors[name],
+      helperText: isTooLong
+        ? t('common.tooLong', { max, length })
+        : errors[name] && requiredText,
+    };
   };
 
   const handleClose = () => {
@@ -117,9 +132,7 @@ export function PenpalFormDialog({
         <TextField
           label={t('penpalForm.name')}
           required
-          {...field('name')}
-          error={!!errors.name}
-          helperText={errors.name && t('penpalForm.nameRequired')}
+          {...field('name', t('penpalForm.nameRequired'))}
         />
         <TextField label={t('penpalForm.social')} {...field('social')} />
         <TextField
@@ -131,16 +144,9 @@ export function PenpalFormDialog({
           required
           multiline
           minRows={2}
-          {...field('address')}
-          error={!!errors.address}
-          helperText={errors.address && t('penpalForm.addressRequired')}
+          {...field('address', t('penpalForm.addressRequired'))}
         />
-        <TextField
-          label={t('penpalForm.note')}
-          multiline
-          minRows={3}
-          {...field('note')}
-        />
+        <TextField label={t('penpalForm.note')} {...field('note')} />
         {penpal && (
           <Box>
             <Controller

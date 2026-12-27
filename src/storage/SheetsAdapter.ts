@@ -71,12 +71,17 @@ export class SheetsAdapter implements StorageAdapter {
   async addLetters(letters: Letter[]): Promise<void> {
     if (letters.length === 0) return;
     const id = await this.getSpreadsheetId();
+    const header = await ensureColumns(
+      id,
+      'letters',
+      await readTab(id, 'letters'),
+    );
     await googleFetch(
       `${SHEETS_API}/${id}/values/${range('letters', 'A1')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
       {
         method: 'POST',
         body: {
-          values: letters.map((letter) => toRow(letter, LETTER_COLUMNS)),
+          values: letters.map((letter) => toRowByHeader(letter, header)),
         },
       },
     );
@@ -101,11 +106,12 @@ export class SheetsAdapter implements StorageAdapter {
     if (index === null) {
       throw new NotFoundError(`No row in ${tab} with id ${item.id}`);
     }
+    const header = await ensureColumns(id, tab, values);
     await googleFetch(
       `${SHEETS_API}/${id}/values/${range(tab, `A${index + 1}`)}?valueInputOption=RAW`,
       {
         method: 'PUT',
-        body: { values: [toRowByHeader(item, values[0] ?? [])] },
+        body: { values: [toRowByHeader(item, header)] },
       },
     );
   }
@@ -144,6 +150,35 @@ async function readTab(spreadsheetId: string, tab: TabName) {
     `${SHEETS_API}/${spreadsheetId}/values/${range(tab)}`,
   );
   return values;
+}
+
+// Sheets made before a column existed lack it, and writing by header would drop its
+// value. Added past every used cell, so nothing the user wrote ends up under it.
+async function ensureColumns(
+  spreadsheetId: string,
+  tab: TabName,
+  values: string[][],
+): Promise<string[]> {
+  const header = values[0] ?? [];
+  const names = header.map((name) => name.trim());
+  const columns: readonly string[] = TABS[tab];
+  const missing = columns.filter((column) => !names.includes(column));
+  if (missing.length === 0) return header;
+
+  const width = values.reduce((max, row) => Math.max(max, row.length), 0);
+  await googleFetch(
+    `${SHEETS_API}/${spreadsheetId}/values/${range(tab, 'A1')}?valueInputOption=RAW`,
+    {
+      method: 'PUT',
+      // null leaves a cell as it is
+      body: { values: [[...Array<null>(width).fill(null), ...missing]] },
+    },
+  );
+  return [
+    ...header,
+    ...Array<string>(width - header.length).fill(''),
+    ...missing,
+  ];
 }
 
 async function getTabId(spreadsheetId: string, tab: TabName) {

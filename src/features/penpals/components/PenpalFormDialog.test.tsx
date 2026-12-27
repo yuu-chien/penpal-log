@@ -1,6 +1,6 @@
 import { ThemeProvider } from '@mui/material/styles';
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -85,6 +85,31 @@ describe('PenpalFormDialog', () => {
     expect(nameField()).toHaveFocus();
   });
 
+  it.each([
+    [/^收件姓名/, 50],
+    [/^社群帳號/, 100],
+    [/^郵遞區號/, 20],
+    [/^地址/, 100],
+    [/^備註/, 100],
+  ])('says so and does not save when %s is over %i', async (name, max) => {
+    const { onSave, user } = renderDialog(ming);
+    const input = screen.getByRole('textbox', { name });
+    const message = `最多 ${max} 字，目前 ${max + 1} 字`;
+
+    fireEvent.change(input, { target: { value: 'a'.repeat(max + 1) } });
+
+    expect(screen.getByText(message)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '儲存' }));
+    await waitFor(() => expect(input).toHaveFocus());
+    expect(onSave).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: 'a'.repeat(max) } });
+
+    expect(screen.queryByText(message)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '儲存' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+  });
+
   it('clears the form after saving', async () => {
     const { onSave, user } = renderDialog();
 
@@ -125,6 +150,14 @@ describe('PenpalFormDialog', () => {
       expect(addressField()).toHaveValue('台北市');
       expect(screen.getByRole('textbox', { name: '備註' })).toHaveValue(
         '喜歡貓',
+      );
+    });
+
+    it('puts an older note with line breaks on one line', () => {
+      renderDialog({ ...ming, note: '喜歡貓\n養了兩隻' });
+
+      expect(screen.getByRole('textbox', { name: '備註' })).toHaveValue(
+        '喜歡貓 養了兩隻',
       );
     });
 

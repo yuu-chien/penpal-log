@@ -252,6 +252,7 @@ describe('SheetsAdapter', () => {
       type: 'postcard',
       date: '2026-12-12',
       summary: '',
+      note: '',
       noReplyNeeded: false,
       createdAt: T1,
       updatedAt: T1,
@@ -272,8 +273,57 @@ describe('SheetsAdapter', () => {
       );
       expect(appends[0]?.body).toEqual({
         values: [
-          ['l1', 'p1', 'received', 'postcard', '2026-12-12', '', false, T1, T1],
-          ['l2', 'p1', 'sent', 'postcard', '2026-12-12', '', false, T1, T1],
+          [
+            'l1',
+            'p1',
+            'received',
+            'postcard',
+            '2026-12-12',
+            '',
+            false,
+            T1,
+            T1,
+            '',
+          ],
+          ['l2', 'p1', 'sent', 'postcard', '2026-12-12', '', false, T1, T1, ''],
+        ],
+      });
+    });
+
+    it("adds the note column past the user's own cells in an older sheet", async () => {
+      fakeGoogle({
+        letters: [
+          [...LETTER_COLUMNS.slice(0, -1), 'myNotes'],
+          // A cell with no header above it
+          [...letterRow, '自己的筆記', '沒有標題'],
+        ],
+      });
+
+      await new SheetsAdapter().addLetters([
+        { ...letter('l2', 'sent'), note: '貓叫小花' },
+      ]);
+
+      const [header, append] = calls().filter((c) => c.method !== 'GET');
+      expect(header?.body).toEqual({
+        values: [[...Array<null>(11).fill(null), 'note']],
+      });
+      expect(append?.url).toContain(':append');
+      expect(append?.body).toEqual({
+        values: [
+          [
+            'l2',
+            'p1',
+            'sent',
+            'postcard',
+            '2026-12-12',
+            '',
+            false,
+            T1,
+            T1,
+            null,
+            null,
+            '貓叫小花',
+          ],
         ],
       });
     });
@@ -295,6 +345,7 @@ describe('SheetsAdapter', () => {
       type: 'postcard',
       date: '2026-12-11',
       summary: '聊到貓',
+      note: '貓叫小花',
       noReplyNeeded: false,
       createdAt: T1,
       updatedAt: '2026-12-14T01:00:00.000Z',
@@ -324,6 +375,7 @@ describe('SheetsAdapter', () => {
             false,
             T1,
             '2026-12-14T01:00:00.000Z',
+            '貓叫小花',
           ],
         ],
       });
@@ -332,8 +384,8 @@ describe('SheetsAdapter', () => {
     it("writes in the sheet's column order and keeps columns it doesn't know", async () => {
       fakeGoogle({
         letters: [
-          ['date', 'myNotes', 'id', 'summary'],
-          ['2026-12-10', '自己的筆記', 'l2', ''],
+          ['note', 'myNotes', ...LETTER_COLUMNS.slice(0, -1)],
+          ['', '自己的筆記', 'l2'],
         ],
       });
 
@@ -342,7 +394,40 @@ describe('SheetsAdapter', () => {
       const write = calls().find((c) => c.method === 'PUT');
       expect(write?.url).toContain('letters!A2');
       expect(write?.body).toEqual({
-        values: [['2026-12-11', null, 'l2', '聊到貓']],
+        values: [
+          [
+            '貓叫小花',
+            null,
+            'l2',
+            'p1',
+            'sent',
+            'postcard',
+            '2026-12-11',
+            '聊到貓',
+            false,
+            T1,
+            '2026-12-14T01:00:00.000Z',
+          ],
+        ],
+      });
+    });
+
+    it('first adds the note column to a sheet made before it existed', async () => {
+      const oldColumns = LETTER_COLUMNS.slice(0, -1);
+      fakeGoogle({ letters: [[...oldColumns], letterRow, otherRow] });
+
+      await new SheetsAdapter().updateLetter(edited);
+
+      const [header, row, ...rest] = calls().filter((c) => c.method !== 'GET');
+      expect(rest).toHaveLength(0);
+      expect(header?.method).toBe('PUT');
+      expect(header?.url).toContain('letters!A1?valueInputOption=RAW');
+      expect(header?.body).toEqual({
+        values: [[...oldColumns.map(() => null), 'note']],
+      });
+      expect(row?.url).toContain('letters!A3');
+      expect(row?.body).toEqual({
+        values: [expect.arrayContaining(['l2', '貓叫小花'])],
       });
     });
 

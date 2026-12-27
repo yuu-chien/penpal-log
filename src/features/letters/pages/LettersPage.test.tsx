@@ -26,6 +26,7 @@ const letter = (fields: Partial<Letter> & Pick<Letter, 'id'>): Letter => ({
   date: '2026-12-01',
   type: 'letter',
   summary: '',
+  note: '',
   noReplyNeeded: false,
   createdAt: T1,
   updatedAt: T1,

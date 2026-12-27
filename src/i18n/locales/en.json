@@ -1,5 +1,6 @@
 {
   "common": {
+    "tooLong": "Up to {{max}} characters; now {{length}}",
     "backHome": "Back to home",
     "cancel": "Cancel",
     "clear": "Clear",
@@ -112,6 +113,7 @@
     "sentTitle": "Letter sent",
     "editTitle": "Edit letter",
     "summary": "Summary",
+    "note": "Note",
     "edit": "Edit",
     "delete": "Delete",
     "confirmDelete": "Delete for good?",

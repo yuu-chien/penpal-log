@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { todayLocal } from '@/lib/date';
 import { DIRECTIONS } from '@/storage/models';
 
+export const LETTER_LIMITS = { summary: 100, note: 500 } as const;
+
 export const letterRowSchema = z.object({
   direction: z.enum(DIRECTIONS),
   penpalId: z.string().min(1, 'penpalRequired'),
@@ -13,6 +15,8 @@ export const letterRowSchema = z.object({
     .refine((date) => date <= todayLocal(), 'dateInFuture'),
   // Any text, not just the built-in codes: custom kinds come later
   type: z.string().min(1, 'typeRequired'),
+  summary: z.string().trim().max(LETTER_LIMITS.summary),
+  note: z.string().trim().max(LETTER_LIMITS.note),
 });
 
 // useFieldArray needs the rows under a named field
