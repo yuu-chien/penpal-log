@@ -5,7 +5,7 @@ import { RequireSignIn } from '@/auth/RequireSignIn';
 import { AppLayout } from '@/components/AppLayout';
 import { NotFoundPage } from '@/components/NotFoundPage';
 import { RouteErrorPage } from '@/components/RouteErrorPage';
-import { AboutPage } from '@/features/about/AboutPage';
+import { AboutRoute } from '@/features/about/AboutRoute';
 import { LettersPage } from '@/features/letters/pages/LettersPage';
 import { PenpalPage } from '@/features/penpals/pages/PenpalPage';
 import { PenpalsPage } from '@/features/penpals/pages/PenpalsPage';
@@ -38,7 +38,7 @@ export const routes: RouteObject[] = [
             // Readable before signing in, as Google's verification asks
             element: <PublicPages />,
             children: [
-              { path: 'about', element: <AboutPage /> },
+              { path: 'about', element: <AboutRoute /> },
               { path: 'privacy', element: <PrivacyRoute /> },
             ],
           },

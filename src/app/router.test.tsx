@@ -8,7 +8,12 @@ import { renderRoute } from '@/test/renderRoute';
 import { setScreenWidth } from '@/test/setScreenWidth';
 
 // The first on-demand load compiles the Markdown renderer, slower than findBy waits
-beforeAll(() => import('@/features/privacy/PrivacyPage'));
+beforeAll(() =>
+  Promise.all([
+    import('@/features/about/AboutPage'),
+    import('@/features/privacy/PrivacyPage'),
+  ]),
+);
 
 describe('routes', () => {
   it('goes from / to the letters page', () => {
@@ -42,12 +47,12 @@ describe('routes', () => {
   });
 
   it.each([
-    ['/about', '關於'],
+    ['/about', '關於 PenpalLog'],
     ['/privacy', 'PenpalLog 隱私權政策'],
   ])('shows the page at %s', async (path, heading) => {
     renderRoute(path);
 
-    // The privacy page loads on demand
+    // These pages load on demand
     expect(
       await screen.findByRole('heading', { name: heading }),
     ).toBeInTheDocument();
@@ -106,7 +111,7 @@ describe('routes before signing in', () => {
   );
 
   it.each([
-    ['/about', '關於'],
+    ['/about', '關於 PenpalLog'],
     ['/privacy', 'PenpalLog 隱私權政策'],
   ])('shows the page at %s without signing in', async (path, heading) => {
     renderRoute(path, signedOut);
@@ -160,7 +165,9 @@ describe('routes before signing in', () => {
     renderRoute('/', signedOut);
 
     await user.click(screen.getByRole('link', { name: '關於' }));
-    expect(screen.getByRole('heading', { name: '關於' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: '關於 PenpalLog' }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: '回登入畫面' }));
     expect(

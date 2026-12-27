@@ -1,4 +1,5 @@
 import ReactMarkdown, { type Components } from 'react-markdown';
+import { Link as RouterLink } from 'react-router';
 
 import { Box, Divider, Link, Typography } from '@mui/material';
 
@@ -37,12 +38,16 @@ const components: Components = {
       {children}
     </Typography>
   ),
-  // Every link in these documents leads off the app
-  a: ({ href, children }) => (
-    <Link href={href} target="_blank" rel="noopener noreferrer">
-      {children}
-    </Link>
-  ),
+  a: ({ href, children }) =>
+    href?.startsWith('/') ? (
+      <Link component={RouterLink} to={href}>
+        {children}
+      </Link>
+    ) : (
+      <Link href={href} target="_blank" rel="noopener noreferrer">
+        {children}
+      </Link>
+    ),
   code: ({ children }) => (
     <Box
       component="code"

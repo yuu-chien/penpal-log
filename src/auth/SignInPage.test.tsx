@@ -75,7 +75,7 @@ describe('sign-in', () => {
     renderGate();
 
     expect(screen.getByText(/^登入即表示/)).toHaveTextContent(
-      '登入即表示你已閱讀「關於」，並同意隱私權政策。',
+      '登入即表示你已閱讀「關於」，並同意「隱私權政策」。',
     );
     expect(screen.getByRole('link', { name: '關於' })).toHaveAttribute(
       'href',

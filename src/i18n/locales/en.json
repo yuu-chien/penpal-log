@@ -185,10 +185,6 @@
     "language": "Language",
     "placeholder": "Sign-in status and export will go here."
   },
-  "about": {
-    "title": "About",
-    "placeholder": "An introduction to PenpalLog will go here."
-  },
   "privacy": {
     "title": "Privacy policy"
   },

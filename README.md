@@ -6,6 +6,12 @@ There is no backend. Each user's data lives in a Google Sheets spreadsheet in **
 
 > 🚧 Work in progress.
 
+## Built with
+
+React, TypeScript and Vite, with MUI for the interface, Redux Toolkit for state, React Hook Form and Zod for forms, and react-i18next for translations. Tested with Vitest and Testing Library.
+
+Developed with the help of [Claude](https://claude.com), Anthropic's AI assistant.
+
 ## Development
 
 Requirements: Node.js 24 (see `.nvmrc`).
@@ -32,6 +38,6 @@ The build is served from `/<repository>/`, set by `base` in `vite.config.ts`. Ch
 
 [MIT](./LICENSE)
 
-The illustration on the sign-in page, [Stack of envelopes with red ribbon](https://unsplash.com/illustrations/stack-of-envelopes-with-red-ribbon-AuCnyxUfINQ) from Unsplash, is used under the [Unsplash License](https://unsplash.com/license), not the MIT License.
+The illustration on the sign-in page, [Stack of envelopes with red ribbon](https://unsplash.com/illustrations/stack-of-envelopes-with-red-ribbon-AuCnyxUfINQ) by [Alghozy](https://unsplash.com/@artgho) on Unsplash, is used under the [Unsplash License](https://unsplash.com/license), not the MIT License.
 
 The favicon is based on the [Lucide](https://lucide.dev) icon `circle-letter-p`, used under the [ISC License](https://lucide.dev/license); the notice is kept in `public/favicon.svg`.
