@@ -18,8 +18,8 @@ import {
 
 import {
   ArrowRight,
+  Bird,
   Database,
-  Hourglass,
   MailPlus,
   UsersCollaboration,
 } from 'lucide-react';
@@ -32,7 +32,7 @@ import { loadGis } from './googleAuth';
 
 const features = [
   { key: 'record', Icon: MailPlus },
-  { key: 'unreplied', Icon: Hourglass },
+  { key: 'unreplied', Icon: Bird },
   { key: 'penpals', Icon: UsersCollaboration },
   { key: 'database', Icon: Database },
 ] as const;

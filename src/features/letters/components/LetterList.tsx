@@ -12,7 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 
-import { Hourglass, MailOpen, MailSend } from 'lucide-react';
+import { Bird, MailOpen, MailSend } from 'lucide-react';
 
 import { useAppSelector } from '@/hooks/storeHooks';
 import { weekdayShort } from '@/lib/date';
@@ -129,12 +129,9 @@ export function LetterList({
                       spacing={1}
                       sx={{ flexShrink: 0, alignItems: 'center' }}
                     >
-                      {showPenpalName && (
-                        <Typography>{typeLabel(letter.type)}</Typography>
-                      )}
                       {unrepliedIds.has(letter.id) && (
                         <Box
-                          component={Hourglass}
+                          component={Bird}
                           role="img"
                           aria-label={t('letters.unreplied')}
                           sx={{
@@ -143,6 +140,9 @@ export function LetterList({
                             color: 'text.secondary',
                           }}
                         />
+                      )}
+                      {showPenpalName && (
+                        <Typography>{typeLabel(letter.type)}</Typography>
                       )}
                     </Stack>
                   </Stack>
