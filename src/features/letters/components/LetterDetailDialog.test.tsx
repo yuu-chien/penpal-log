@@ -124,6 +124,26 @@ describe('LetterDetailDialog', () => {
     ]);
   });
 
+  it("goes to the pen pal's page from their name", async () => {
+    const { user, router } = await openLetter([letter({ id: 'a' })]);
+
+    await user.click(screen.getByRole('link', { name: '小明' }));
+
+    expect(router.state.location.pathname).toBe('/penpals/p1');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: '小明' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('does not link a pen pal who is gone', async () => {
+    await openLetter([letter({ id: 'a', penpalId: 'gone' })]);
+
+    expect(
+      within(screen.getByRole('dialog')).queryByRole('link'),
+    ).not.toBeInTheDocument();
+  });
+
   it('opens the letter that was tapped', async () => {
     await openLetter(
       [

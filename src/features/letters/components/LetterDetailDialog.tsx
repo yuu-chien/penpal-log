@@ -1,8 +1,16 @@
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink, useParams } from 'react-router';
 
-import { Alert, Button, Stack, TextField, Typography } from '@mui/material';
+import {
+  Alert,
+  Button,
+  Link,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MailPen, MailX } from 'lucide-react';
@@ -125,6 +133,13 @@ export function LetterDetailDialog({
     }
   };
 
+  // Set on a pen pal's page, where a link to that same page would do nothing
+  const { penpalId: currentPenpalId } = useParams();
+  const canOpenPenpal =
+    letter !== undefined &&
+    letter.penpalId !== currentPenpalId &&
+    allPenpals.some((penpal) => penpal.id === letter.penpalId);
+
   const isReceived = letter?.direction === 'received';
 
   const fields = letter
@@ -133,7 +148,18 @@ export function LetterDetailDialog({
           label: t(
             isReceived ? 'recordLetter.sender' : 'recordLetter.recipient',
           ),
-          value: penpalName(letter),
+          value: canOpenPenpal ? (
+            // From one pen pal's page to another's, the page stays mounted: close by hand
+            <Link
+              component={RouterLink}
+              to={`/penpals/${letter.penpalId}`}
+              onClick={onClose}
+            >
+              {penpalName(letter)}
+            </Link>
+          ) : (
+            penpalName(letter)
+          ),
         },
         { label: t('recordLetter.date'), value: fullDateLabel(letter.date) },
         { label: t('recordLetter.type'), value: typeLabel(letter.type) },
