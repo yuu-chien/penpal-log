@@ -224,6 +224,14 @@ describe('RecordLetterDialog', () => {
     const dialog = await openDialog(user);
     await pick(user, /寄件人/, '小明');
     await pick(user, /種類/, '信函');
+    await user.type(
+      within(dialog).getByRole('textbox', { name: '摘要' }),
+      '聊到貓',
+    );
+    await user.type(
+      within(dialog).getByRole('textbox', { name: '備註' }),
+      '小花\n三歲',
+    );
     await user.click(within(dialog).getByRole('button', { name: '再加一封' }));
     await user.click(
       within(dialog).getAllByRole('radio', { name: '寄出' })[1]!,
@@ -242,12 +250,17 @@ describe('RecordLetterDialog', () => {
         penpalId: 'p1',
         date: '2026-12-13',
         type: 'letter',
+        summary: '聊到貓',
+        note: '小花\n三歲',
       }),
       expect.objectContaining({
         direction: 'sent',
         penpalId: 'p2',
         date: '2026-12-13',
         type: 'letter',
+        // Each letter's own, so not carried over from the row above
+        summary: '',
+        note: '',
       }),
     ]);
     expect(store.getState().letters.ids).toHaveLength(2);

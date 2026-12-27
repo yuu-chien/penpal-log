@@ -1,5 +1,6 @@
 {
   "common": {
+    "tooLong": "最多 {{max}} 字，目前 {{length}} 字",
     "backHome": "回首頁",
     "cancel": "取消",
     "clear": "清除",
@@ -112,6 +113,7 @@
     "sentTitle": "寄出的信",
     "editTitle": "編輯信件",
     "summary": "摘要",
+    "note": "備註",
     "edit": "編輯",
     "delete": "刪除",
     "confirmDelete": "確定刪除？",

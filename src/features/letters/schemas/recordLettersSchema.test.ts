@@ -10,6 +10,8 @@ const row: RecordLetterRow = {
   penpalId: 'p1',
   date: '2026-12-13',
   type: 'letter',
+  summary: '',
+  note: '',
 };
 
 function errorsFor(...rows: object[]) {
@@ -69,6 +71,27 @@ describe('recordLettersSchema', () => {
       recordLettersSchema.safeParse({ letters: [{ ...row, type: '卡片' }] })
         .success,
     ).toBe(true);
+  });
+
+  it('drops spaces around the summary and note, keeping line breaks inside the note', () => {
+    const parsed = recordLettersSchema.parse({
+      letters: [{ ...row, summary: ' 聊到貓 ', note: '  聊到貓\n還有冬天 \n' }],
+    });
+
+    expect(parsed.letters[0]).toMatchObject({
+      summary: '聊到貓',
+      note: '聊到貓\n還有冬天',
+    });
+  });
+
+  it.each([
+    ['summary', 100],
+    ['note', 500],
+  ])('takes a %s of up to %i characters', (field, max) => {
+    expect(errorsFor({ ...row, [field]: '貓'.repeat(max) })).toHaveLength(0);
+    expect(errorsFor({ ...row, [field]: '貓'.repeat(max + 1) })).toHaveLength(
+      1,
+    );
   });
 
   it('points each error at its row and field', () => {

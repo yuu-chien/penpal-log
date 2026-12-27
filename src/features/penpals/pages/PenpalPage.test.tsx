@@ -27,6 +27,7 @@ const letter = (fields: Partial<Letter> & Pick<Letter, 'id'>): Letter => ({
   date: '2026-12-01',
   type: 'letter',
   summary: '',
+  note: '',
   noReplyNeeded: false,
   createdAt: T1,
   updatedAt: T1,
@@ -124,6 +125,36 @@ describe('PenpalPage', () => {
 
     expect(
       screen.getByRole('dialog', { name: '收到的信' }),
+    ).toBeInTheDocument();
+    // Already on this pen pal's page
+    expect(
+      within(screen.getByRole('dialog')).queryByRole('link'),
+    ).not.toBeInTheDocument();
+  });
+
+  it("closes the letter when following it to another pen pal's page", async () => {
+    const user = userEvent.setup();
+    const stored = [letter({ id: 'a' })];
+    renderRoute(
+      '/penpals/p1',
+      stateWith(stored),
+      fakeStorage({ letters: stored }),
+    );
+    await user.click(screen.getByRole('button', { name: /信函/ }));
+    // Queried each time: the dialog's element changes when editing starts or ends
+    const dialog = () => within(screen.getByRole('dialog'));
+    await user.click(dialog().getByRole('button', { name: '編輯' }));
+    await user.click(dialog().getByRole('combobox', { name: /寄件人/ }));
+    await user.click(screen.getByRole('option', { name: '小華' }));
+    await user.click(dialog().getByRole('button', { name: '儲存' }));
+
+    await user.click(await screen.findByRole('link', { name: '小華' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(
+      screen.getByRole('heading', { level: 1, name: '小華' }),
     ).toBeInTheDocument();
   });
 
@@ -243,7 +274,7 @@ describe('PenpalPage', () => {
           term.nextElementSibling?.textContent,
         ]);
 
-    it('lists the filled-in details, leaving out empty ones', () => {
+    it('lists the filled-in details, the note on one line, leaving out empty ones', () => {
       const state = stateWith([]);
       state.penpals!.entities.p1 = {
         ...penpal('p1', '小明'),
@@ -255,7 +286,7 @@ describe('PenpalPage', () => {
       expect(detailsOf()).toEqual([
         ['社群帳號', '@ming'],
         ['地址', '台北市'],
-        ['備註', '喜歡貓\n養了兩隻'],
+        ['備註', '喜歡貓 養了兩隻'],
       ]);
     });
 

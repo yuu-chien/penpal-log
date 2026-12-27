@@ -297,6 +297,7 @@ describe('PenpalsPage sort', () => {
     date,
     type: 'letter',
     summary: '',
+    note: '',
     noReplyNeeded: false,
     createdAt: T1,
     updatedAt: T1,

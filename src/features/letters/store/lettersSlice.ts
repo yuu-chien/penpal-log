@@ -25,7 +25,7 @@ const lettersAdapter = createEntityAdapter<Letter>();
 
 export type NewLetter = Pick<
   Letter,
-  'direction' | 'penpalId' | 'date' | 'type'
+  'direction' | 'penpalId' | 'date' | 'type' | 'summary' | 'note'
 >;
 
 // The store only changes once the spreadsheet has them, so a failed save keeps the form open
@@ -39,7 +39,6 @@ export const addLetters = createAppAsyncThunk(
       return {
         ...fields,
         id: crypto.randomUUID(),
-        summary: '',
         noReplyNeeded: false,
         createdAt,
         updatedAt: createdAt,
@@ -54,10 +53,7 @@ export const addLetters = createAppAsyncThunk(
   },
 );
 
-export type LetterChanges = Pick<
-  Letter,
-  'direction' | 'penpalId' | 'date' | 'type' | 'summary'
->;
+export type LetterChanges = NewLetter;
 
 // Changing an existing letter can also fail with notFound
 const createUpdateThunk = createAppAsyncThunk.withTypes<{

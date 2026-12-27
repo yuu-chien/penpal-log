@@ -17,6 +17,7 @@ import { UserRoundPlus } from 'lucide-react';
 import { useLetterLabels } from '@/features/letters/hooks/useLetterLabels';
 import { selectLastReceivedDates } from '@/features/letters/store/lettersSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
+import { toSingleLine } from '@/lib/text';
 
 import { PenpalFilters } from '../components/PenpalFilters';
 import { PenpalFormDialog } from '../components/PenpalFormDialog';
@@ -111,7 +112,10 @@ export function PenpalsPage() {
                     value: penpal.postalCode,
                   },
                   { label: t('penpalForm.address'), value: penpal.address },
-                  { label: t('penpalForm.note'), value: penpal.note },
+                  {
+                    label: t('penpalForm.note'),
+                    value: toSingleLine(penpal.note),
+                  },
                 ].filter(({ value }) => value);
 
                 return (

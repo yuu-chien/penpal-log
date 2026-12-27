@@ -18,9 +18,22 @@ import {
   updateLetter,
 } from './lettersSlice';
 
+const noText = { summary: '', note: '' };
 const rows: NewLetter[] = [
-  { direction: 'received', penpalId: 'p1', date: '2026-12-12', type: 'letter' },
-  { direction: 'sent', penpalId: 'p2', date: '2026-12-13', type: 'postcard' },
+  {
+    direction: 'received',
+    penpalId: 'p1',
+    date: '2026-12-12',
+    type: 'letter',
+    ...noText,
+  },
+  {
+    direction: 'sent',
+    penpalId: 'p2',
+    date: '2026-12-13',
+    type: 'postcard',
+    ...noText,
+  },
 ];
 
 beforeEach(() => {
@@ -45,7 +58,7 @@ describe('addLetters', () => {
     expect(letters.map((l) => l.penpalId)).toEqual(['p1', 'p2']);
   });
 
-  it('fills in an id, an empty summary, no-reply off and timestamps', async () => {
+  it('fills in an id, no-reply off and timestamps', async () => {
     const store = makeStore(undefined, fakeStorage());
 
     const [first] = await store.dispatch(addLetters(rows)).unwrap();
@@ -53,7 +66,6 @@ describe('addLetters', () => {
     expect(first).toEqual({
       ...rows[0],
       id: expect.stringMatching(/^[0-9a-f-]{36}$/),
-      summary: '',
       noReplyNeeded: false,
       createdAt: '2026-12-13T08:30:00.000Z',
       updatedAt: '2026-12-13T08:30:00.000Z',
@@ -118,6 +130,7 @@ async function storeWithLetters() {
       type: 'letter',
       date: '2026-12-10',
       summary: '',
+      note: '',
       noReplyNeeded: false,
       createdAt: '2026-12-10T01:00:00.000Z',
       updatedAt: '2026-12-10T01:00:00.000Z',
@@ -129,6 +142,7 @@ async function storeWithLetters() {
       type: 'postcard',
       date: '2026-12-11',
       summary: '',
+      note: '',
       noReplyNeeded: false,
       createdAt: '2026-12-11T01:00:00.000Z',
       updatedAt: '2026-12-11T01:00:00.000Z',
@@ -146,6 +160,7 @@ const changes: LetterChanges = {
   date: '2026-12-12',
   type: 'postcard',
   summary: '聊到貓',
+  note: '貓叫小花\n三歲',
 };
 
 describe('updateLetter', () => {
@@ -213,14 +228,28 @@ describe('selectLettersForPenpal', () => {
       penpalId: 'p1',
       date: '2026-12-01',
       type: 'letter',
+      ...noText,
     },
-    { direction: 'sent', penpalId: 'p2', date: '2026-12-05', type: 'letter' },
-    { direction: 'sent', penpalId: 'p1', date: '2026-12-08', type: 'postcard' },
+    {
+      direction: 'sent',
+      penpalId: 'p2',
+      date: '2026-12-05',
+      type: 'letter',
+      ...noText,
+    },
+    {
+      direction: 'sent',
+      penpalId: 'p1',
+      date: '2026-12-08',
+      type: 'postcard',
+      ...noText,
+    },
     {
       direction: 'received',
       penpalId: 'p1',
       date: '2026-12-08',
       type: 'letter',
+      ...noText,
     },
   ];
 

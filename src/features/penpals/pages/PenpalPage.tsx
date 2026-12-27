@@ -12,7 +12,13 @@ import {
   Typography,
 } from '@mui/material';
 
-import { ArrowLeft, MailPlus, UserRoundPen } from 'lucide-react';
+import {
+  ArrowLeft,
+  MailOpen,
+  MailPlus,
+  MailSend,
+  UserRoundPen,
+} from 'lucide-react';
 
 import type { AppLayoutContext } from '@/components/AppLayout';
 import { LetterDetailDialog } from '@/features/letters/components/LetterDetailDialog';
@@ -23,6 +29,7 @@ import {
 } from '@/features/letters/store/letterQueries';
 import { selectLettersForPenpal } from '@/features/letters/store/lettersSlice';
 import { useAppDispatch, useAppSelector } from '@/hooks/storeHooks';
+import { toSingleLine } from '@/lib/text';
 
 import { PenpalFormDialog } from '../components/PenpalFormDialog';
 import { PenpalYearFilter } from '../components/PenpalYearFilter';
@@ -109,13 +116,13 @@ export function PenpalPage() {
     { label: t('penpalForm.social'), value: penpal.social },
     { label: t('penpalForm.postalCode'), value: penpal.postalCode },
     { label: t('penpalForm.address'), value: penpal.address },
-    { label: t('penpalForm.note'), value: penpal.note },
+    { label: t('penpalForm.note'), value: toSingleLine(penpal.note) },
   ].filter(({ value }) => value);
 
   const { received, sent } = countByDirection(shownLetters);
   const counts = [
-    { label: t('recordLetter.received'), count: received },
-    { label: t('recordLetter.sent'), count: sent },
+    { label: t('recordLetter.received'), count: received, Icon: MailOpen },
+    { label: t('recordLetter.sent'), count: sent, Icon: MailSend },
   ];
 
   return (
@@ -141,11 +148,7 @@ export function PenpalPage() {
           <Typography variant="h1">{penpal.name}</Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button
-            variant="outlined"
-            startIcon={<UserRoundPen />}
-            onClick={openEdit}
-          >
+          <Button startIcon={<UserRoundPen />} onClick={openEdit}>
             {t('penpal.edit')}
           </Button>
           <Button
@@ -167,13 +170,16 @@ export function PenpalPage() {
         />
       )}
       <Grid container spacing={1}>
-        {counts.map(({ label, count }) => (
+        {counts.map(({ label, count, Icon }) => (
           <Grid key={label} size={{ xs: 6, md: 3 }}>
             <Stack
               sx={[boxSx, { justifyContent: 'center', alignItems: 'center' }]}
             >
-              <Typography>{label}</Typography>
-              <Typography sx={{ fontWeight: 'bold' }}>{count}</Typography>
+              <Box component={Icon} sx={{ color: 'text.secondary' }} />
+              <Stack direction="row" spacing={1}>
+                <Typography>{label}</Typography>
+                <Typography sx={{ fontWeight: 'bold' }}>{count}</Typography>
+              </Stack>
             </Stack>
           </Grid>
         ))}

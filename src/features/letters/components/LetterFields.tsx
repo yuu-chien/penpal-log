@@ -20,10 +20,13 @@ import {
 import { todayLocal } from '@/lib/date';
 import { BUILT_IN_LETTER_TYPES, type Penpal } from '@/storage/models';
 
-import type {
-  RecordLetterErrorKey,
-  RecordLetterRow,
+import {
+  LETTER_LIMITS,
+  type RecordLetterErrorKey,
+  type RecordLetterRow,
 } from '../schemas/recordLettersSchema';
+
+import { LetterTextField } from './LetterTextField';
 
 interface LetterFieldsProps<T extends FieldValues> {
   control: Control<T>;
@@ -144,6 +147,20 @@ export function LetterFields<T extends FieldValues>({
             {extraType && <MenuItem value={extraType}>{extraType}</MenuItem>}
           </TextField>
         )}
+      />
+
+      <LetterTextField
+        control={control}
+        name={name('summary')}
+        label={t('letterDetail.summary')}
+        max={LETTER_LIMITS.summary}
+      />
+      <LetterTextField
+        control={control}
+        name={name('note')}
+        label={t('letterDetail.note')}
+        max={LETTER_LIMITS.note}
+        long
       />
     </>
   );

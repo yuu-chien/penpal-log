@@ -34,6 +34,7 @@ const letter: Letter = {
   type: 'letter',
   date: '2026-12-10',
   summary: '',
+  note: '',
   noReplyNeeded: false,
   createdAt: T1,
   updatedAt: T1,
