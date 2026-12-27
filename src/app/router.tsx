@@ -1,5 +1,6 @@
 import { createHashRouter, type RouteObject } from 'react-router';
 
+import { PublicPages } from '@/auth/PublicPages';
 import { RequireSignIn } from '@/auth/RequireSignIn';
 import { AppLayout } from '@/components/AppLayout';
 import { NotFoundPage } from '@/components/NotFoundPage';
@@ -34,9 +35,14 @@ export const routes: RouteObject[] = [
               { path: 'settings', element: <SettingsPage /> },
             ],
           },
-          // Readable before signing in, as Google's verification asks
-          { path: 'about', element: <AboutPage /> },
-          { path: 'privacy', element: <PrivacyRoute /> },
+          {
+            // Readable before signing in, as Google's verification asks
+            element: <PublicPages />,
+            children: [
+              { path: 'about', element: <AboutPage /> },
+              { path: 'privacy', element: <PrivacyRoute /> },
+            ],
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

@@ -1,9 +1,11 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { signIn } from '@/auth/authSlice';
 import { fakeStorage } from '@/test/fakeStorage';
 import { renderRoute } from '@/test/renderRoute';
+import { setScreenWidth } from '@/test/setScreenWidth';
 
 // The first on-demand load compiles the Markdown renderer, slower than findBy waits
 beforeAll(() => import('@/features/privacy/PrivacyPage'));
@@ -98,7 +100,7 @@ describe('routes before signing in', () => {
       renderRoute(path, signedOut);
 
       expect(
-        screen.getByRole('heading', { name: '與筆友們的往來紀錄' }),
+        screen.getByRole('heading', { name: '信件往來紀錄小工具' }),
       ).toBeInTheDocument();
     },
   );
@@ -114,17 +116,53 @@ describe('routes before signing in', () => {
     ).toBeInTheDocument();
   });
 
-  it('lists only home, About and Privacy in the menu', async () => {
-    const user = userEvent.setup();
-    renderRoute('/about', signedOut);
+  it.each([375, 1000])(
+    'shows no header or navigation at %ipx until signed in',
+    async (width) => {
+      setScreenWidth(width);
+      const { store } = renderRoute('/letters', signedOut);
 
-    await user.click(screen.getByRole('button', { name: '開啟選單' }));
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+      expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+
+      act(() => {
+        store.dispatch(signIn.fulfilled(1_800_000_000_000, 'request'));
+      });
+
+      expect(screen.getByRole('banner')).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: '信件' }),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it('goes to About from the sign-in page and back', async () => {
+    const user = userEvent.setup();
+    renderRoute('/', signedOut);
+
+    await user.click(screen.getByRole('link', { name: '關於' }));
+    expect(screen.getByRole('heading', { name: '關於' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: '回登入畫面' }));
+    expect(
+      screen.getByRole('heading', { name: '信件往來紀錄小工具' }),
+    ).toBeInTheDocument();
+  });
+
+  it('offers the way back from the privacy policy only when signed out', async () => {
+    const { store } = renderRoute('/privacy', signedOut);
+    await screen.findByRole('heading', { name: 'PenpalLog 隱私權政策' });
+    expect(
+      screen.getByRole('link', { name: '回登入畫面' }),
+    ).toBeInTheDocument();
+
+    act(() => {
+      store.dispatch(signIn.fulfilled(1_800_000_000_000, 'request'));
+    });
 
     expect(
-      within(screen.getByRole('navigation'))
-        .getAllByRole('link')
-        .map((link) => link.textContent),
-    ).toEqual(['首頁', '關於', '隱私權']);
+      screen.queryByRole('link', { name: '回登入畫面' }),
+    ).not.toBeInTheDocument();
   });
 
   it('loads the spreadsheet only once, however often a signed-in page comes back', async () => {

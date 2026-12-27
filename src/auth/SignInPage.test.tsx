@@ -53,7 +53,7 @@ describe('sign-in', () => {
     renderGate();
 
     expect(
-      screen.getByRole('heading', { name: '與筆友們的往來紀錄' }),
+      screen.getByRole('heading', { name: '信件往來紀錄小工具' }),
     ).toBeInTheDocument();
     expect(screen.queryByText('The app')).not.toBeInTheDocument();
     expect(mockedLoad).toHaveBeenCalledTimes(1);
@@ -65,32 +65,36 @@ describe('sign-in', () => {
     const items = within(screen.getByRole('list')).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual([
       '記錄每一封收到與寄出的信',
-      '快速查看自己尚未回信的對象',
+      '快速查看自己尚未回覆的信件',
       '整理每位筆友的地址與資料',
-      '所有資料只儲存在你自己的 Google 雲端硬碟中',
+      '資料只儲存在你自己的 Google 雲端硬碟中',
     ]);
   });
 
-  it('says that signing in means agreeing to the privacy policy, with a link to it', () => {
+  it('says what signing in means, with links to About and the privacy policy', () => {
     renderGate();
 
-    expect(
-      screen.getByText(/按下登入，即表示你已閱讀並同意/),
-    ).toHaveTextContent('按下登入，即表示你已閱讀並同意隱私權政策。');
+    expect(screen.getByText(/^登入即表示/)).toHaveTextContent(
+      '登入即表示你已閱讀「關於」，並同意隱私權政策。',
+    );
+    expect(screen.getByRole('link', { name: '關於' })).toHaveAttribute(
+      'href',
+      '/about',
+    );
     expect(screen.getByRole('link', { name: '隱私權政策' })).toHaveAttribute(
       'href',
       '/privacy',
     );
   });
 
-  it('keeps the policy link where each language puts it', async () => {
+  it('keeps the links where each language puts it', async () => {
     await act(() => setLanguage('en'));
     renderGate();
 
     expect(
       screen.getByRole('link', { name: 'privacy policy' }).parentElement,
     ).toHaveTextContent(
-      'By signing in, you confirm that you have read and agree to the privacy policy.',
+      'By signing in, you confirm that you have read About and agree to the privacy policy.',
     );
   });
 

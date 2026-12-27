@@ -20,16 +20,17 @@
     "settings": "設定"
   },
   "signIn": {
-    "title": "與筆友們的往來紀錄",
+    "title": "信件往來紀錄小工具",
     "button": "用 Google 登入",
+    "back": "回登入畫面",
     "signingIn": "登入中…",
     "features": {
-      "database": "所有資料只儲存在你自己的 Google 雲端硬碟中",
+      "database": "資料只儲存在你自己的 Google 雲端硬碟中",
       "record": "記錄每一封收到與寄出的信",
-      "unreplied": "快速查看自己尚未回信的對象",
+      "unreplied": "快速查看自己尚未回覆的信件",
       "penpals": "整理每位筆友的地址與資料"
     },
-    "consent": "按下登入，即表示你已閱讀並同意<privacyLink>隱私權政策</privacyLink>。",
+    "consent": "登入即表示你已閱讀「<aboutLink>關於</aboutLink>」，並同意<privacyLink>隱私權政策</privacyLink>。",
     "errors": {
       "scriptLoadFailed": "無法連線到 Google，請確認網路後再試一次。",
       "missingClientId": "App 還沒設定 Google 用戶端 ID（VITE_GOOGLE_CLIENT_ID）。",

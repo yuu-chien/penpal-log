@@ -69,9 +69,14 @@ export function SignInPage() {
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>
         <Stack spacing={3} sx={{ textAlign: { xs: 'center', md: 'left' } }}>
-          <Typography variant="h5" component="h1">
-            {t('signIn.title')}
-          </Typography>
+          <Box>
+            <Typography variant="h6" component="p" color="primary">
+              PenpalLog
+            </Typography>
+            <Typography variant="h5" component="h1">
+              {t('signIn.title')}
+            </Typography>
+          </Box>
           <List
             disablePadding
             // A flex child centres by alignSelf; Stack spacing would wipe mx: 'auto'
@@ -109,6 +114,7 @@ export function SignInPage() {
                 <Trans
                   i18nKey="signIn.consent"
                   components={{
+                    aboutLink: <Link component={RouterLink} to="/about" />,
                     privacyLink: <Link component={RouterLink} to="/privacy" />,
                   }}
                 />

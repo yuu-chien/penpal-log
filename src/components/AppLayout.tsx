@@ -13,7 +13,9 @@ import {
 
 import { Menu } from 'lucide-react';
 
+import { selectAuthStatus } from '@/auth/authSlice';
 import { RecordLetterDialog } from '@/features/letters/components/RecordLetterDialog';
+import { useAppSelector } from '@/hooks/storeHooks';
 import { useIsTabletUp } from '@/hooks/useIsTabletUp';
 
 import { MenuDrawer } from './MenuDrawer';
@@ -28,6 +30,7 @@ export interface AppLayoutContext {
 export function AppLayout() {
   const isTabletUp = useIsTabletUp();
   const { t } = useTranslation();
+  const isSignedIn = useAppSelector(selectAuthStatus) === 'signedIn';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   // Lives here so that any page can open it through the outlet context
   const [isRecordOpen, setIsRecordOpen] = useState(false);
@@ -54,32 +57,35 @@ export function AppLayout() {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100dvh' }}>
-      {isTabletUp ? (
-        <SideNav />
-      ) : (
-        <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
-      )}
+      {isSignedIn &&
+        (isTabletUp ? (
+          <SideNav />
+        ) : (
+          <MenuDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+        ))}
 
       <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-        <AppBar position="sticky">
-          <Toolbar>
-            {!isTabletUp && (
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={() => setIsMenuOpen(true)}
-                aria-label={t('nav.openMenu')}
-                aria-expanded={isMenuOpen}
-                sx={{ mr: 1 }}
-              >
-                <Menu />
-              </IconButton>
-            )}
-            <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-              PenpalLog
-            </Typography>
-          </Toolbar>
-        </AppBar>
+        {isSignedIn && (
+          <AppBar position="sticky">
+            <Toolbar>
+              {!isTabletUp && (
+                <IconButton
+                  edge="start"
+                  color="inherit"
+                  onClick={() => setIsMenuOpen(true)}
+                  aria-label={t('nav.openMenu')}
+                  aria-expanded={isMenuOpen}
+                  sx={{ mr: 1 }}
+                >
+                  <Menu />
+                </IconButton>
+              )}
+              <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+                PenpalLog
+              </Typography>
+            </Toolbar>
+          </AppBar>
+        )}
 
         <Box
           component="main"
