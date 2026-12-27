@@ -11,10 +11,13 @@ import { setScreenWidth } from '@/test/setScreenWidth';
 beforeAll(() => import('@/features/privacy/PrivacyPage'));
 
 describe('routes', () => {
-  it('shows the home page at /', () => {
-    renderRoute('/');
+  it('goes from / to the letters page', () => {
+    const { router } = renderRoute('/');
 
-    expect(screen.getByRole('heading', { name: '首頁' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '信件' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/letters');
+    // Replaced, or Back would only lead here again
+    expect(router.state.historyAction).toBe('REPLACE');
   });
 
   it('shows the letters page at /letters', () => {
@@ -82,9 +85,6 @@ describe('routes', () => {
     await goTo('筆友');
     expect(screen.getByRole('heading', { name: '筆友' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/penpals');
-
-    await goTo('首頁');
-    expect(screen.getByRole('heading', { name: '首頁' })).toBeInTheDocument();
   });
 });
 
@@ -135,6 +135,25 @@ describe('routes before signing in', () => {
       ).toBeInTheDocument();
     },
   );
+
+  it.each([
+    ['/', '/letters'],
+    // Reloading signs out, so stay where the user was
+    ['/penpals', '/penpals'],
+  ])('after signing in at %s, shows %s', async (path, expected) => {
+    const { store, router } = renderRoute(path, signedOut);
+
+    act(() => {
+      store.dispatch(signIn.fulfilled(1_800_000_000_000, 'request'));
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { level: 1, name: /^(信件|筆友)$/ }),
+      ).toBeInTheDocument();
+    });
+    expect(router.state.location.pathname).toBe(expected);
+  });
 
   it('goes to About from the sign-in page and back', async () => {
     const user = userEvent.setup();

@@ -10,7 +10,7 @@ describe('AppLayout', () => {
     it('keeps the navigation in a menu, opened from the header', async () => {
       setScreenWidth(375);
       const user = userEvent.setup();
-      renderRoute('/');
+      renderRoute('/settings');
 
       expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
       const menuButton = within(screen.getByRole('banner')).getByRole(
@@ -22,14 +22,14 @@ describe('AppLayout', () => {
       await user.click(menuButton);
 
       const nav = screen.getByRole('navigation');
-      expect(within(nav).getAllByRole('link')).toHaveLength(6);
+      expect(within(nav).getAllByRole('link')).toHaveLength(5);
       expect(menuButton).toHaveAttribute('aria-expanded', 'true');
     });
 
     it('closes the menu once a page is picked', async () => {
       setScreenWidth(375);
       const user = userEvent.setup();
-      const { router } = renderRoute('/');
+      const { router } = renderRoute('/settings');
 
       await user.click(screen.getByRole('button', { name: '開啟選單' }));
       await user.click(
@@ -48,7 +48,7 @@ describe('AppLayout', () => {
     it('closes the menu with Esc', async () => {
       setScreenWidth(375);
       const user = userEvent.setup();
-      renderRoute('/');
+      renderRoute('/settings');
 
       await user.click(screen.getByRole('button', { name: '開啟選單' }));
       await user.keyboard('{Escape}');
@@ -78,7 +78,7 @@ describe('AppLayout', () => {
   describe('from 600px', () => {
     it('shows the navigation on the left, with no menu button', () => {
       setScreenWidth(600);
-      renderRoute('/');
+      renderRoute('/settings');
 
       expect(screen.getByRole('navigation')).toBeInTheDocument();
       expect(
@@ -89,7 +89,7 @@ describe('AppLayout', () => {
     it('switches pages with the side navigation', async () => {
       setScreenWidth(1000);
       const user = userEvent.setup();
-      const { router } = renderRoute('/');
+      const { router } = renderRoute('/settings');
 
       await user.click(
         within(screen.getByRole('navigation')).getByRole('link', {
@@ -133,7 +133,7 @@ describe('AppLayout', () => {
       expect(within(nav).getByRole('link', { name: '筆友' })).toHaveClass(
         'Mui-selected',
       );
-      expect(within(nav).getByRole('link', { name: '首頁' })).not.toHaveClass(
+      expect(within(nav).getByRole('link', { name: '信件' })).not.toHaveClass(
         'Mui-selected',
       );
     },

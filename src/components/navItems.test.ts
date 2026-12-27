@@ -4,7 +4,6 @@ import { getActiveNavKey } from './navItems';
 
 describe('getActiveNavKey', () => {
   it.each([
-    ['/', 'home'],
     ['/letters', 'letters'],
     ['/penpals', 'penpals'],
     ['/penpals/abc', 'penpals'],

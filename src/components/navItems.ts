@@ -2,7 +2,6 @@ import {
   BadgeInfo,
   BookKey,
   FolderOpen,
-  Mailbox,
   SlidersHorizontal,
   UsersCollaboration,
 } from 'lucide-react';
@@ -10,12 +9,6 @@ import {
 export const NAV_WIDTH = 160;
 
 export const navItems = [
-  {
-    key: 'home',
-    path: '/',
-    labelKey: 'nav.home',
-    icon: Mailbox,
-  },
   {
     key: 'letters',
     path: '/letters',
@@ -52,10 +45,8 @@ export type NavKey = (typeof navItems)[number]['key'];
 
 // A sub-page highlights its section: /penpals/abc highlights pen pals
 export function getActiveNavKey(pathname: string): NavKey | null {
-  const item = navItems.find(({ path }) =>
-    path === '/'
-      ? pathname === '/'
-      : pathname === path || pathname.startsWith(`${path}/`),
+  const item = navItems.find(
+    ({ path }) => pathname === path || pathname.startsWith(`${path}/`),
   );
   return item?.key ?? null;
 }

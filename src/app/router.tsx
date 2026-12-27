@@ -1,4 +1,4 @@
-import { createHashRouter, type RouteObject } from 'react-router';
+import { createHashRouter, Navigate, type RouteObject } from 'react-router';
 
 import { PublicPages } from '@/auth/PublicPages';
 import { RequireSignIn } from '@/auth/RequireSignIn';
@@ -6,7 +6,6 @@ import { AppLayout } from '@/components/AppLayout';
 import { NotFoundPage } from '@/components/NotFoundPage';
 import { RouteErrorPage } from '@/components/RouteErrorPage';
 import { AboutPage } from '@/features/about/AboutPage';
-import { HomePage } from '@/features/home/HomePage';
 import { LettersPage } from '@/features/letters/pages/LettersPage';
 import { PenpalPage } from '@/features/penpals/pages/PenpalPage';
 import { PenpalsPage } from '@/features/penpals/pages/PenpalsPage';
@@ -28,7 +27,7 @@ export const routes: RouteObject[] = [
           {
             element: <RequireSignIn />,
             children: [
-              { index: true, element: <HomePage /> },
+              { index: true, element: <Navigate to="/letters" replace /> },
               { path: 'letters', element: <LettersPage /> },
               { path: 'penpals', element: <PenpalsPage /> },
               { path: 'penpals/:penpalId', element: <PenpalPage /> },

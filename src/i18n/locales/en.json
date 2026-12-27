@@ -12,7 +12,6 @@
   "nav": {
     "about": "About",
     "add": "Record",
-    "home": "Home",
     "letters": "Letters",
     "openMenu": "Open menu",
     "penpals": "Pen pals",
@@ -50,10 +49,6 @@
       "network": "Couldn't reach Google. Check your connection and try again.",
       "unknown": "Something went wrong while loading your data. Please try again."
     }
-  },
-  "home": {
-    "title": "Home",
-    "placeholder": "Letters to reply to and letters you're waiting on will be listed here."
   },
   "recordLetter": {
     "title": "Record a letter",
