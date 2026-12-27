@@ -12,7 +12,6 @@
   "nav": {
     "about": "About",
     "add": "Record",
-    "home": "Home",
     "letters": "Letters",
     "openMenu": "Open menu",
     "penpals": "Pen pals",
@@ -20,16 +19,17 @@
     "settings": "Settings"
   },
   "signIn": {
-    "title": "Your letters with pen pals",
+    "title": "A little tool to keep track of your letters",
     "button": "Sign in with Google",
+    "back": "Back to sign-in",
     "signingIn": "Signing in…",
     "features": {
-      "database": "All your data is stored only in your own Google Drive",
+      "database": "Your data is stored only in your own Google Drive",
       "record": "Log every letter you receive and send",
-      "unreplied": "Quickly see who you still owe a reply",
+      "unreplied": "Quickly see which letters you haven't replied to",
       "penpals": "Keep each pen pal's address and details in one place"
     },
-    "consent": "By signing in, you confirm that you have read and agree to the <privacyLink>privacy policy</privacyLink>.",
+    "consent": "By signing in, you confirm that you have read <aboutLink>About</aboutLink> and agree to the <privacyLink>privacy policy</privacyLink>.",
     "errors": {
       "scriptLoadFailed": "Couldn't reach Google. Check your connection and try again.",
       "missingClientId": "The app's Google client ID isn't set (VITE_GOOGLE_CLIENT_ID).",
@@ -49,10 +49,6 @@
       "network": "Couldn't reach Google. Check your connection and try again.",
       "unknown": "Something went wrong while loading your data. Please try again."
     }
-  },
-  "home": {
-    "title": "Home",
-    "placeholder": "Letters to reply to and letters you're waiting on will be listed here."
   },
   "recordLetter": {
     "title": "Record a letter",
@@ -188,10 +184,6 @@
     "title": "Settings",
     "language": "Language",
     "placeholder": "Sign-in status and export will go here."
-  },
-  "about": {
-    "title": "About",
-    "placeholder": "An introduction to PenpalLog will go here."
   },
   "privacy": {
     "title": "Privacy policy"

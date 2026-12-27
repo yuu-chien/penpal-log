@@ -1,14 +1,19 @@
 import { useTranslation } from 'react-i18next';
 
-import { Stack, Typography } from '@mui/material';
+import { MarkdownDocument } from '@/components/MarkdownDocument';
+import type { Language } from '@/i18n';
+
+import en from './content/about.en.md?raw';
+import zhTW from './content/about.zh-TW.md?raw';
+
+const contentByLanguage: Record<Language, string> = { 'zh-TW': zhTW, en };
 
 export function AboutPage() {
-  const { t } = useTranslation();
+  const { i18n } = useTranslation();
 
   return (
-    <Stack spacing={2}>
-      <Typography variant="h1">{t('about.title')}</Typography>
-      <Typography color="text.secondary">{t('about.placeholder')}</Typography>
-    </Stack>
+    <MarkdownDocument
+      content={contentByLanguage[i18n.resolvedLanguage as Language]}
+    />
   );
 }
